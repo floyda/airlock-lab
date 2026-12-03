@@ -1,0 +1,7 @@
+# Planning repo: track only the docs and top-level files.
+# Every other folder here is its own git repo (engine, demo repos).
+/*
+!/.gitignore
+!/README.md
+!/docs/
+.DS_Store
