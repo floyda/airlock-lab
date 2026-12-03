@@ -45,7 +45,7 @@ Each piece gets its own design doc in `specs/`, written just before it is built.
 
 | # | Piece | Done when | Status |
 |---|---|---|---|
-| 1 | **Licence spec**: `SPEC.md`, `ACS.md`, `api/openapi.yaml` | 15 to 25 criteria exist, and two people could implement the format without talking | Design approved 2026-12-03 |
+| 1 | **Licence spec**: `SPEC.md`, `ACS.md`, `api/openapi.yaml` | 15 to 25 criteria exist, and two people could implement the format without talking | Done 2026-12-03 |
 | 2 | **Harness and first gates**: airlock harness; in `licence-holdouts`, the signer and device twins, reference script and hand-checked vectors, scenarios for the first tickets, broken builds | Every queued ticket has scenarios for its gate, and each broken build for those criteria fails | Not started |
 | 3 | **Two manual runs**: one Rust ticket, one Python ticket, each a headless Claude Code run in its own sandbox; validator started by hand | A file the Rust side issued has been checked by the Python side, and the cost of each run is known | Not started |
 | 4 | **Close the loop**: airlock engine (graph runner, repair edge, AC filter, ledger, budgets) | A ticket goes from queue to gate passed with no manual step | Not started |
@@ -66,7 +66,8 @@ Each piece gets its own design doc in `specs/`, written just before it is built.
 | 2026-12-03 | UK spelling, `licence-*`, for all demo repos and packages. |
 | 2026-12-03 | Engine name: **airlock**. (The name is taken on PyPI and crates.io; pick a package name such as `airlock-factory` only if it is ever published.) |
 | 2026-12-03 | Planning docs live in this private repo, not in the engine repo. |
-| 2026-12-03 | All repos start private. |
+| 2026-12-03 | All repos start private, under Andy's account `floyda` for now; a GitHub organisation may own them later (repos transfer with redirects). |
+| 2026-12-03 | Commits use the GitHub no-reply address, set per repo, so pushes never publish a personal email. |
 | 2026-12-03 | Agent teams build **airlock**, never the demo product. Use them where several components with fixed interfaces are built at once: piece 2 (runner, twins, vectors, scenario drafting from the spec only) and piece 4 (runner, filter, ledger, adapters). Never across the Rust and Python implementations: teammates share a filesystem and a lead, which breaks the clean room. Later, possibly inside one worker sandbox on one ticket. Never as the evaluator. |
 
 ## Open decisions
