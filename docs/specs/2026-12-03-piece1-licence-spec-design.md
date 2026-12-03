@@ -139,7 +139,7 @@ No hand-written cryptography.
 
 ## Draft acceptance criteria
 
-The final wording goes in `ACS.md`. Proposed: 22 criteria.
+The final wording is in `licence-spec/ACS.md`. Final: 23 criteria.
 
 | AC | Criterion |
 |---|---|
@@ -177,7 +177,7 @@ Updated from the brief for Python. Final numbers follow `ACS.md`.
 | T2 Rust: signer command and key IDs | AC-01, AC-13 | VECTORS, signer twin |
 | T3 Rust: issue rules for windows | AC-07, AC-11 | TIME, VECTORS |
 | T4 Rust: service and Dockerfile | AC-11, AC-13, AC-19, AC-20 | API, signer twin |
-| T5 Python: parser and size limits | AC-08, AC-15, AC-17 | VECTORS, FUZZ |
+| T5 Python: parser and size limits | AC-08, AC-15, AC-17, AC-23 | VECTORS, FUZZ |
 | T6 Python: signature and device | AC-01 to AC-03, AC-14, AC-22 | VECTORS, TAMPER |
 | T7 Python: windows and clock | AC-04 to AC-06, AC-10, AC-21 | TIME |
 | T8 Python: reason codes end to end | AC-12 | TAMPER |
