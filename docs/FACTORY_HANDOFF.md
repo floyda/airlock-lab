@@ -3,7 +3,7 @@
 > **Status (3 Dec 2026):** original brief, kept for history. `docs/ROADMAP.md` is the current overview. Changed since this was written:
 > - The device verifier is **Python**, not C++ (`licence-verifier-py`).
 > - The file format is **JWS with Ed25519**, payload in canonical JSON (RFC 8785), not a custom TLV.
-> - This file lives in the private planning repo (parent folder), not in `factory/`. `factory/` holds only the engine.
+> - The engine is named **airlock** and lives in `airlock/` (was `factory/`). This file lives in the private planning repo (parent folder).
 > - All repos start as **private** GitHub repos.
 
 Written 3 December 2026 from a design conversation. This file is the full context for a new Claude Code session on Andy's Mac. Read all of it before doing anything.
