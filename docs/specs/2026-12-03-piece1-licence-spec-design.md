@@ -195,3 +195,13 @@ The brief's T8 was a C++ device demo app. For Python, the verify command is the 
 
 - **`alg` value:** `Ed25519` (RFC 9864), because both Python JOSE libraries tested (`joserfc` 1.8.0, `jwcrypto` 1.6.3) sign and verify with it, and the Rust crates `jwt-simple` 0.15.1 and `jwt-compact` 0.8.0 accept it. `josekit` and `jsonwebtoken` accept only `EdDSA`, which does not matter here: the issuer builds the JWS by hand and has no signing code. The verifier accepts only `Ed25519`; `EdDSA` is rejected as `BAD_ALG`.
 - **Canonical JSON:** Rust `serde_json_canonicalizer` 0.4.1 (released 2026-10-13; RFC 8785 test vectors in its repo; integers up to 2^53 − 1 written in full through `ryu-js`). It silently rounds larger integers, so the issuer checks the 2^53 − 1 limit before canonicalising. Python `rfc8785` 0.1.4 (Trail of Bits) writes 9007199254740991 exactly and raises on 2^53. It is needed only by tooling, never by the verifier, which checks the received bytes and never re-serialises.
+
+## Changed after review
+
+The independent review (`docs/reviews/2026-12-03-piece1-review.md`) changed these approved points. `licence-spec/SPEC.md` is now the authority.
+
+- **Verification order** has 14 checks: the payload's version is checked before its other members.
+- **Last time seen** now moves forward for any licence that passes checks 1 to 11 (genuine, for this device, clock not gone back), even one then rejected for its window. Before, it moved only after every check passed, which let an expired licence be revived by winding the clock back.
+- **Signer** is called as `sign <kid>` and fails if that key is no longer current.
+- **Issuing** refuses licence windows over 366 days (`WINDOW_TOO_LONG`), enforcing "short validity and renewal".
+- **Acceptance criteria:** 25, adding AC-24 (short licences) and AC-25 (usage errors first). The ticket table above predates them: AC-24 belongs to T3, AC-25 to T7.
