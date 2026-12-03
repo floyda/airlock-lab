@@ -1,6 +1,6 @@
 # Piece 1 design: the licence spec
 
-Status: draft for Andy's review, 3 December 2026.
+Status: approved by Andy, 3 December 2026.
 Part of `docs/ROADMAP.md`, piece 1.
 
 ## Goal

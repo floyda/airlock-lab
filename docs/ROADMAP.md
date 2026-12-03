@@ -45,7 +45,7 @@ Each piece gets its own design doc in `specs/`, written just before it is built.
 
 | # | Piece | Done when | Status |
 |---|---|---|---|
-| 1 | **Licence spec**: `SPEC.md`, `ACS.md`, `api/openapi.yaml` | 15 to 25 criteria exist, and two people could implement the format without talking | Design written |
+| 1 | **Licence spec**: `SPEC.md`, `ACS.md`, `api/openapi.yaml` | 15 to 25 criteria exist, and two people could implement the format without talking | Design approved 2026-12-03 |
 | 2 | **Harness and first gates**: airlock harness; in `licence-holdouts`, the signer and device twins, reference script and hand-checked vectors, scenarios for the first tickets, broken builds | Every queued ticket has scenarios for its gate, and each broken build for those criteria fails | Not started |
 | 3 | **Two manual runs**: one Rust ticket, one Python ticket, each a headless Claude Code run in its own sandbox; validator started by hand | A file the Rust side issued has been checked by the Python side, and the cost of each run is known | Not started |
 | 4 | **Close the loop**: airlock engine (graph runner, repair edge, AC filter, ledger, budgets) | A ticket goes from queue to gate passed with no manual step | Not started |
