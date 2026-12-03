@@ -67,7 +67,7 @@ Each piece gets its own design doc in `specs/`, written just before it is built.
 | 2026-12-03 | Engine name: **airlock**. (The name is taken on PyPI and crates.io; pick a package name such as `airlock-factory` only if it is ever published.) |
 | 2026-12-03 | Planning docs live in this private repo, not in the engine repo. |
 | 2026-12-03 | All repos start private. |
-| 2026-12-03 | Agent teams: not for the spec. Candidates later: building piece 2 in parallel, and inside the worker sandbox. Never as the evaluator. |
+| 2026-12-03 | Agent teams build **airlock**, never the demo product. Use them where several components with fixed interfaces are built at once: piece 2 (runner, twins, vectors, scenario drafting from the spec only) and piece 4 (runner, filter, ledger, adapters). Never across the Rust and Python implementations: teammates share a filesystem and a lead, which breaks the clean room. Later, possibly inside one worker sandbox on one ticket. Never as the evaluator. |
 
 ## Open decisions
 
