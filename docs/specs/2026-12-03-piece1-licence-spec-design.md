@@ -190,3 +190,8 @@ The brief's T8 was a C++ device demo app. For Python, the verify command is the 
 - **`alg` value.** RFC 9864 (2025) registers `Ed25519` and deprecates `EdDSA` for new work. `EdDSA` is what most libraries accept today. Check what the chosen Rust and Python libraries support, then fix one value.
 - **RFC 8785 libraries.** Pick one per language and confirm they handle integers above 2^31 correctly.
 - **AC-09** is trivially true while only version 1 exists. Keep it so the ratchet holds it when version 2 arrives.
+
+## Resolved while planning
+
+- **`alg` value:** `Ed25519` (RFC 9864), because both Python JOSE libraries tested (`joserfc` 1.8.0, `jwcrypto` 1.6.3) sign and verify with it, and the Rust crates `jwt-simple` 0.15.1 and `jwt-compact` 0.8.0 accept it. `josekit` and `jsonwebtoken` accept only `EdDSA`, which does not matter here: the issuer builds the JWS by hand and has no signing code. The verifier accepts only `Ed25519`; `EdDSA` is rejected as `BAD_ALG`.
+- **Canonical JSON:** Rust `serde_json_canonicalizer` 0.4.1 (released 2026-10-13; RFC 8785 test vectors in its repo; integers up to 2^53 − 1 written in full through `ryu-js`). It silently rounds larger integers, so the issuer checks the 2^53 − 1 limit before canonicalising. Python `rfc8785` 0.1.4 (Trail of Bits) writes 9007199254740991 exactly and raises on 2^53. It is needed only by tooling, never by the verifier, which checks the received bytes and never re-serialises.
