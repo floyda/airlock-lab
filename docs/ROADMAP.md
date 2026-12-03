@@ -43,15 +43,17 @@ Rules carried over from the brief:
 
 Each piece gets its own design doc in `specs/`, written just before it is built.
 
-| # | Piece | Done when | Status |
-|---|---|---|---|
-| 1 | **Licence spec**: `SPEC.md`, `ACS.md`, `api/openapi.yaml` | 15 to 25 criteria exist, and two people could implement the format without talking | Done 2026-12-03 |
-| 2 | **Harness and first gates**: airlock harness; in `licence-holdouts`, the signer and device twins, reference script and hand-checked vectors, scenarios for the first tickets, broken builds | Every queued ticket has scenarios for its gate, and each broken build for those criteria fails | Not started |
-| 3 | **Two manual runs**: one Rust ticket, one Python ticket, each a headless Claude Code run in its own sandbox; validator started by hand | A file the Rust side issued has been checked by the Python side, and the cost of each run is known | Not started |
-| 4 | **Close the loop**: airlock engine (graph runner, repair edge, AC filter, ledger, budgets) | A ticket goes from queue to gate passed with no manual step | Not started |
-| 5 | **Harden the zones**: separate validator sandbox, default-deny network, credentials on host only, pinned base image | A worker told to find the holdouts comes back with nothing | Not started |
-| later | Widen: agent team inside the worker, parallel tickets, fresh-tier rotation, telemetry | Cost per verified merge can be quoted | |
-| later | Take it to work: Jira and GitLab adapters, a lane where a person approves every merge | One engine runs both projects from one `lanes.yaml` | |
+| # | Piece | Proven on | Done when | Status |
+|---|---|---|---|---|
+| 1 | **Licence spec**: `SPEC.md`, `ACS.md`, `api/openapi.yaml` | Demo | 15 to 25 criteria exist, and two people could implement the format without talking | Done 2026-12-03 |
+| 2 | **Test harness and sandboxes**: airlock harness (scenario format, runner, scorecard, twins, broken-build runner); sandbox image, worker and validator policies, launcher | Toy | The toy's hidden tests pass on the good build and every broken build fails, inside a validator sandbox; a worker told to find the hidden tests comes back with nothing | Design in review |
+| 3 | **Engine**: graph runner, repair loop, AC filter, ledger, budgets; GitHub plumbing (deploy keys, branches, pull requests). One toy ticket is run by hand first, to learn what to automate. | Toy | A toy ticket goes from queue to gate passed and a pull request, with a real worker and no manual step | Not started |
+| 4 | **Harden the zones**: default-deny everywhere, credentials on host only, pinned base image | Toy | A worker told to find the holdouts comes back with nothing, with the whole loop running | Not started |
+| 5 | **Licence demo**: in `licence-holdouts`, the signer and device twins, reference script and hand-checked vectors, scenarios, broken builds; then tickets through the finished factory | Demo | A file the Rust side issued has been checked by the Python side; the cost of each run is known; every airlock change the demo forced is recorded as a finding | Not started |
+| later | Widen: agent team inside the worker, parallel tickets, fresh-tier rotation, telemetry | | Cost per verified merge can be quoted | |
+| later | Take it to work: Jira and GitLab adapters, a lane where a person approves every merge | | One engine runs both projects from one `lanes.yaml` | |
+
+The machinery (pieces 2 to 4) is finished on a **toy project** before the demo resumes, so airlock is never tuned to the demo. The toy lives in `airlock/examples/toy/`; piece 3 gives it its own small repo and tickets.
 
 ## Decisions made
 
@@ -68,23 +70,29 @@ Each piece gets its own design doc in `specs/`, written just before it is built.
 | 2026-12-03 | Planning docs live in this private repo, not in the engine repo. |
 | 2026-12-03 | All repos start private, under Andy's account `floyda` for now; a GitHub organisation may own them later (repos transfer with redirects). |
 | 2026-12-03 | Commits use the GitHub no-reply address, set per repo, so pushes never publish a personal email. |
-| 2026-12-03 | Agent teams build **airlock**, never the demo product. Use them where several components with fixed interfaces are built at once: piece 2 (runner, twins, vectors, scenario drafting from the spec only) and piece 4 (runner, filter, ledger, adapters). Never across the Rust and Python implementations: teammates share a filesystem and a lead, which breaks the clean room. Later, possibly inside one worker sandbox on one ticket. Never as the evaluator. |
+| 2026-12-03 | Agent teams build **airlock**, never the demo product. Use them where several components with fixed interfaces are built at once: piece 2 (harness, image and launcher, toy scenarios drafted from the toy spec only) and piece 3 (runner, filter, ledger, adapters). Never across the Rust and Python implementations: teammates share a filesystem and a lead, which breaks the clean room. Later, possibly inside one worker sandbox on one ticket. Never as the evaluator. |
+
+| 2026-12-03 | **Machinery before demo.** Pieces 2 to 4 build and prove airlock on a toy project; the licence demo resumes in piece 5. Every airlock change the demo then forces is recorded as a finding. |
+| 2026-12-03 | airlock harness language: **Python 3.14** or later, with `uv`. |
+| 2026-12-03 | Hidden tests are **data files** (YAML) with a small fixed vocabulary; generators (commands that print scenario files) cover bulk cases. |
+| 2026-12-03 | Sandbox runtime: **OpenShell with the MicroVM driver**. Each sandbox is a small VM with its own kernel. No separate Linux VM is needed. Checked in `spikes/2026-12-03-openshell-sandbox-check.md`. |
+| 2026-12-03 | The worker in piece 2's sandbox test uses Andy's **Claude subscription token**. |
 
 ## Open decisions
 
 | Decision | Needed by |
 |---|---|
-| Judge model family (used only for error-message quality and API shape) | Piece 2 |
-| Language of the airlock harness (default: Python) | Piece 2 |
-| Which Linux VM hosts the sandboxes (Lima is installed), and how the compiler cache is shared | Piece 3 |
+| Subscription token or Console API key for unattended worker runs (cost per run, hiding the credential from the worker) | Piece 3 |
 | GitHub plan: rulesets that force pull requests on private repos need Pro or Team | Piece 3 |
-| Runner language, and fork zeroshot or build | Piece 4 |
+| Runner language, and fork zeroshot or build | Piece 3 |
+| Judge model family (used only for error-message quality and API shape) | Piece 5 |
+| How the compiler cache is shared between sandboxes | Piece 5 |
 
 ## Not yet verified
 
 From research on 2 December 2026; check before relying on them.
 
-- OpenShell: macOS support, `openshell sandbox create -- claude`, policy syntax. Expect it to need a Linux VM.
-- Claude Code headless flags: `claude -p`, `--output-format json`, `--max-budget-usd`, `--allowedTools`.
+- OpenShell: file limits and the network allow-list were checked on 3 December 2026 (see the spike note). Still unchecked: Claude Code inside a sandbox, custom images with the MicroVM driver, whether one sandbox can reach another.
+- Claude Code headless flags: `-p`, `--output-format json` and `--allowedTools` are in the official docs; `--max-budget-usd` was found only in community references.
 - Agent teams: experimental, `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`; teammates share the lead's permissions and are not isolated.
 - zeroshot: only its README was read.
