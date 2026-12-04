@@ -1,6 +1,6 @@
 # Piece 2 design: test harness and sandboxes
 
-Status: draft, awaiting Andy's approval. 3 December 2026.
+Status: approved by Andy, 4 December 2026.
 Part of `docs/ROADMAP.md`, piece 2.
 
 ## Goal
@@ -101,7 +101,7 @@ One JSON file:
 
 - **Run:** harness version, a hash of the hidden-tests folder, the build's label, the seed, start time and duration.
 - **Per scenario:** id, criteria, `pass`, `fail` or `error`, the failing step and the reason, duration.
-- **Per criterion:** `met`, `not_met` or `not_tested`. A criterion is met only if it has at least one scenario and all of them pass.
+- **Per criterion:** `met`, `not_met`, `not_tested` or `error`. A criterion is met only if it has at least one scenario and all of them pass. It is `error` when none of its scenarios failed but at least one could not be judged.
 
 `error` means the harness or a twin went wrong, not the build. It is kept separate so the engine never tells a worker "not met" for it.
 
@@ -129,7 +129,7 @@ Python 3.14, `uv`, PyYAML, pydantic (file checking), pytest (the harness's own t
 |---|---|---|
 | Image | `airlock-base`: Ubuntu 24.04, git, Python 3.14, Claude Code, the harness in its own virtual environment | Same |
 | Can write | Its working folder (a copy of one repo) and `/tmp` | Its working folder and `/tmp` |
-| Can read | The spec, read-only, outside the working folder | The built folder and the hidden tests |
+| Can read | A copy of the spec, inside the working area | The built folder and the hidden tests |
 | Network | `api.anthropic.com` only | None |
 | Credentials | The Claude subscription token | None |
 
@@ -165,7 +165,7 @@ In stage 2 the program under test runs beside the hidden tests, as it must. It h
 The spike left these open. They are the first tasks in the plan, because a failure changes the launcher.
 
 - A custom image works with the MicroVM driver. Fallback: the Docker driver, with the same policies.
-- A folder outside the working folder is truly read-only. (A read-only folder inside it was not.)
+- A folder built into the image (the harness) cannot be changed from inside a sandbox.
 - The subscription token works inside a sandbox, and whether a custom OpenShell provider can hide it from the worker.
 
 ## The toy project
@@ -210,3 +210,13 @@ The toy scenarios are drafted by an agent that has read only the toy spec, and A
 2. Fix the interfaces: manifest and scenario format, scorecard format, command lines.
 3. Three parallel tracks, suited to an agent team because the interfaces are fixed: the harness; the image and launcher; the toy and its scenarios (drafted from the toy spec only).
 4. Join up: the sandbox end-to-end run, then the real-worker test, which needs Andy to run `claude setup-token`.
+
+## Changed while planning
+
+4 December 2026. Planning exposed these; the plan follows them.
+
+- **The worker's spec is a disposable copy, not a read-only folder.** A sandbox can only receive files in places it can write, so a read-only spec would need a new image per run. The worker gets a copy at `/sandbox/spec`; only `/sandbox/repo` is copied back out, so changes to the spec copy go nowhere.
+- **Criteria can be `error`.** See the scorecard section.
+- **Tamper check.** In the test stage the program under test can write to the hidden tests, since both were copied into the same working area. The harness hashes the hidden-tests folder before and after a run; if it changed, every result becomes `error`. Stopping the write itself is the separate-user idea for the hardening piece.
+- **Exit codes of `airlock-sandbox validate`:** the harness's 0, 1 or 2, plus 3 when the build command fails.
+- **The subscription token is read from a file** on the host (`~/.config/airlock/claude-token`) and scrubbed from everything the launcher copies out of a worker sandbox.
