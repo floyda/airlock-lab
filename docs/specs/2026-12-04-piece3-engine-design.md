@@ -110,6 +110,7 @@ Write the `convert` program described in `spec/SPEC.md`.
 - The body is given to the worker as written.
 - No plan is needed; planning is the worker's job.
 - "The next ticket" is the first file, in name order, with no run in the ledger.
+- A ticket whose run failed is not picked up again by itself. Naming it (`airlock run --lane toy T-001`) starts a new run, `T-001-2`, from the base branch. `airlock list` shows failed tickets.
 
 The precondition that matters is outside the ticket: every criterion in the gate must already have hidden tests, written from the spec by someone other than the worker.
 
@@ -174,13 +175,26 @@ A stage is a Python function registered under a name. It is given the run's stat
 | `filter` | Reduces the scorecard to the gate criteria | `passed`, `not_passed`, `untestable` |
 | `deliver` | Opens the pull request, or finds the one already open for the branch | `delivered` |
 
+What each stage's output holds:
+
+| Stage | Output |
+|---|---|
+| `intake` | ticket id, title, gate, and the body's hash; or the reason it was refused |
+| `prepare` | the path of the host's clone, the branch name, the base commit |
+| `implement` | session id, whether fresh or resumed, exit status, turns, the path of the kept output and closing summary |
+| `collect` | the commit before and after, and whether it was pushed |
+| `validate` | the commit validated, the paths of the scorecard and build log, the harness's exit status |
+| `filter` | the verdict list (each gate criterion's id and `met` or `not met`) and the scorecard's `holdouts_hash` |
+| `deliver` | the pull request's number and URL, and whether it was opened or found |
+
 Details that matter:
 
 - **`implement` after a timeout.** The sandbox is still up, so the run goes on to `collect`. Work the worker committed before the time ran out is validated like any other.
 - **`collect` never trusts the worker's copy of git.** It fetches from the copied-out repo into the host's own clone and pushes from there, so the hooks and settings in the worker's `.git` are not used.
-- **`validate`** is piece 2's `validate`, unchanged: the build runs in a sandbox with no hidden tests, the tests in a second sandbox with no network.
+- **`prepare`** clones from GitHub, so GitHub faults can arise in `prepare`, `collect` and `deliver`.
+- **`validate`** is piece 2's `validate`, unchanged. The build runs in a sandbox with no hidden tests; the built folder comes back to the host and goes into a second sandbox with the hidden tests. Neither sandbox has any network.
 - **`filter`** gives `passed` when every gate criterion is `met`; `untestable` when any is `error` or `not_tested`, which is a fault in the tests and not in the work; otherwise `not_passed`.
-- **`deliver`** writes the pull request's body from the ticket's title, the verdict list, the number of iterations, and the time and cost. It never merges.
+- **`deliver`** opens a pull request titled `<ticket id>: <ticket title>`. Its body has the ticket's body, the verdict list as a table, the number of iterations, the time and cost, and the worker's closing summary under its own heading. It never merges.
 
 ### What may cross to a worker
 
@@ -199,7 +213,7 @@ The build log is safe to show: it comes from the build sandbox, which never hold
 - The first prompt is `prompts/implement.md` with the ticket. A repair prompt is `prompts/repair.md` with the ticket and what crossed from the last iteration. Both start from the prompts used in the hand run.
 - A fresh worker is started when: it is the first iteration; `fresh_after` is reached; the sandbox was lost; or the stage says `session: fresh`. A fresh worker in a later iteration gets the repair prompt and the repo at the last pushed commit.
 - The worker commits; it never pushes and has no route to GitHub.
-- The worker's closing summary is kept in the run's folder. It is where a worker says what it found unclear in the spec.
+- The worker's closing summary is kept in the run's folder, printed by `airlock report`, and included in the pull request. It is where a worker says what it found unclear in the spec.
 
 ## Faults
 
@@ -207,15 +221,15 @@ A fault is something other than the work failing. Each kind has one fixed respon
 
 | Fault | Response |
 |---|---|
-| The worker sandbox was lost, or was ended from inside | Start a fresh worker from the last pushed commit; at most twice per run |
-| Claude Code exited abnormally or its output could not be read | The same |
-| A build or test sandbox failed to start or was lost | Retry the stage; at most twice |
-| GitHub could not be reached | Retry after a wait; at most three times |
+| The worker sandbox was lost, or was ended from inside | Start a fresh worker from the last pushed commit |
+| Claude Code exited abnormally or its output could not be read | The same. The two share one count: at most two fresh-worker restarts per run |
+| A build or test sandbox failed to start or was lost, or validation ran past `stage_minutes` | Retry the stage; at most twice |
+| GitHub could not be reached | Retry the failed push or call, not the whole stage, after 30 seconds, 2 minutes and 5 minutes |
 | The login was rejected, or the usage limit was reached | Stop. Never retried automatically |
 | The hidden tests are faulty (`untestable`, or the harness exits 2) | Stop |
-| A budget is spent | End the run as `failed`, with the budget named |
+| The dollar budget is spent | End the run as `failed`, with the budget named |
 
-Fault retries do not count against the loop's `max`. A fault that is out of retries stops the run. Faults are told apart by structured signals (OpenShell's phase and conditions, Claude Code's result fields, exit statuses), not by matching message text.
+Fault retries do not count against the loop's `max`. A fault that is out of retries stops the run. Faults are told apart by structured signals (OpenShell's phase and conditions, Claude Code's result fields, exit statuses), not by matching message text. git gives the same exit status when GitHub is unreachable and when the login is rejected, so after a failed push or call the forge adapter asks `gh auth status`: a rejected login stops the run, anything else is treated as unreachable.
 
 A `stopped` run says what it needs from a person and can be continued with `airlock resume` once that is fixed.
 
@@ -237,6 +251,7 @@ Events are only ever added. A run id is the ticket id and a counter (`T-001-1`) 
 |---|---|
 | `run_started` | ticket, lane, graph hash, budgets |
 | `stage_started` | stage, iteration, what it was given (for a worker: the prompt's hash and whether fresh or resumed) |
+| `sandbox_started` | the sandbox's name and its role (worker, build or test) |
 | `model_call` | stage, iteration, session id, time, model, input, output, cache-read and cache-write tokens |
 | `stage_finished` | stage, iteration, signal, output, duration; for a worker: turns, the session's running cost, this stage's cost |
 | `fault` | kind, what was read from the sandbox or tool, the response taken |
@@ -252,7 +267,7 @@ What Claude Code reports was measured in the hand-run spike:
 - its cost and per-model figures are running totals for the session, so a stage's cost is the difference from the stage before;
 - its token counts are per run, and its streaming mode gives them per model call.
 
-So for each worker stage the ledger holds every model call, the stage's cost, and the gap since the session's previous call. The report marks a resumed stage **cold** when its first call read little from the cache and wrote most of the conversation instead, and prints the gap beside it.
+So for each worker stage the ledger holds every model call, the stage's cost, and the gap since the session's previous call. The report marks a resumed stage **cold** when its first call read less than half of its input from the cache, and prints the gap beside it. On the toy, rounds are about 30 seconds apart, so a cold stage will mostly follow a fault, a resume or a long validation; it will matter more when builds are slow.
 
 ```
 T-001-1                    time    turns   in / out     cache r / w        cost
@@ -262,10 +277,13 @@ iteration 1
   validate                 25 s
   filter                    0 s
 iteration 2
-  implement (resumed)      20 s      5     ...          ...               $0.06   cold after 7 min 40 s
+  implement (resumed)      20 s      5     ...          ...               $0.14   cold after 7 min 40 s
+    fault: GitHub could not be reached; retried twice
   ...
 total                     ...
 ```
+
+Every stage gets a row. A stage's time is the whole stage by the clock, including starting a sandbox and copying files. Faults are listed under the stage they happened in. A cold stage costs more than a warm one, because the conversation is written to the cache again.
 
 With the subscription token, the dollar figures are what the tokens would cost at API prices; nothing is billed per run.
 
@@ -275,7 +293,8 @@ Set per lane: `iterations`, `ticket_usd`, `stage_minutes`. Turns are set per sta
 
 - `iterations` is the loop's `max`.
 - `ticket_usd` is checked before each worker stage starts. A stage already running is limited by its turns and minutes, since it cannot be stopped at an exact dollar figure.
-- `stage_minutes` is the time limit on a worker stage and on validation.
+- `stage_minutes` is a time limit, not a budget that ends a run. A worker stage that reaches it gives the signal `timeout` and the run carries on to `collect`. Validation that reaches it is a fault and is retried.
+- Only the dollar budget and the loop's `max` end a run: the first as a fault, the second through the graph's `exhausted` branch.
 
 ## Resume
 
@@ -286,6 +305,7 @@ Set per lane: `iterations`, `ticket_usd`, `stage_minutes`. Turns are set per sta
 - A worker stage whose sandbox is gone starts a fresh worker from the last pushed commit.
 - The name of every sandbox a run starts is recorded in the ledger, and `resume` first deletes any that are still there.
 - A lock file per run stops two runners working on the same run.
+- A `stopped` run has no unfinished stage. `resume` runs again the stage that stopped it: `intake` after a refused ticket, `validate` after faulty hidden tests, and otherwise the stage the fault happened in. The ticket, lane and hidden tests are read afresh, and the new graph hash is recorded.
 
 ## Commands
 
@@ -300,11 +320,15 @@ airlock list
 
 `run` exits 0 when the run passed, 1 when it failed, 2 when it stopped or could not start.
 
+- `list` prints one line per ticket in the lane: its id, title, and the state of its latest run (none, running, passed, failed, stopped).
+- `status` prints, for one run or the latest, the stage it is in, the iteration, the time and cost so far, and for a stopped run what it needs from a person.
+
 ## Changes to the sandbox package
 
 - **The launcher fixes** found in the hand run (say why a sandbox failed; keep the worker's output when the copy-out fails; a keep-alive not called `sleep`) are being made now on `fix/launcher-diagnostics` and merge before this piece's work starts.
 - **A worker that can be held open.** A worker session object: start a sandbox with the repo and spec; run a command and get its exit status and output; copy the repo out; read the sandbox's state; close. Output redaction and the scan of the returned repo stay as they are and apply to every command and every copy-out. `airlock-sandbox worker` keeps its contract and is rebuilt on the session.
 - **A second provider profile** for a Console API key, chosen by the lane's credential kind.
+- **Sandbox names are reported.** The worker session and `validate` tell their caller the name of each sandbox as it starts, so the engine can record it.
 
 ## GitHub
 
