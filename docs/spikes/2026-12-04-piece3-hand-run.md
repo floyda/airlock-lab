@@ -123,6 +123,22 @@ That last point matters for the plan. A toy ticket this small will usually pass 
 - The host ran git against a repo a worker had written to. I fetched from it into a clean clone and never ran `git push` inside it, so its hooks and settings were not used. A hostile `.git` is already on the piece 4 list.
 - Sandbox start, copy in and copy out cost about 7 seconds a run when all is well; validation about 25 seconds.
 
+## Resuming a worker's conversation
+
+Checked after the hand run, because keeping a worker alive across repair rounds is now wanted. Three headless runs in one worker sandbox:
+
+| Run | Command | Reply |
+|---|---|---|
+| 1 | `claude -p "<a code word>"` | noted |
+| 2 | `claude -p --resume <session id from run 1> "what was the code word?"` | the code word |
+| 3 | `claude -p "what was the code word?"` with no resume | none |
+
+So `--resume` works in the sandbox through the provider, and a run without it starts with no memory. The session id is in the JSON of the first run. The conversation is a file under the worker's home folder, `/tmp/home/.claude/projects/`, which is held in memory and lasts only as long as the sandbox.
+
+Not settled: run 2 reported about twice the cost of run 1 ($0.032 against $0.017). Whether the cost of a resumed run is for that run alone or for the whole conversation so far was not worked out, and the engine's budget sums depend on it.
+
+Today's launcher deletes the sandbox after one command, so keeping a worker alive needs a change to it.
+
 ## What is left behind
 
 - `floyda/airlock-toy`, private, with branches `main`, `ticket/T-001` and `ticket/T-001-b`, and pull request 1 (open, not for merging).
