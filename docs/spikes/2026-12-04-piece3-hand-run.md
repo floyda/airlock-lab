@@ -135,7 +135,21 @@ Checked after the hand run, because keeping a worker alive across repair rounds 
 
 So `--resume` works in the sandbox through the provider, and a run without it starts with no memory. The session id is in the JSON of the first run. The conversation is a file under the worker's home folder, `/tmp/home/.claude/projects/`, which is held in memory and lasts only as long as the sandbox.
 
-Not settled: run 2 reported about twice the cost of run 1 ($0.032 against $0.017). Whether the cost of a resumed run is for that run alone or for the whole conversation so far was not worked out, and the engine's budget sums depend on it.
+### What Claude Code reports for a resumed run
+
+A second check chained three runs on one session and printed the figures from each run's JSON:
+
+| Run | `total_cost_usd` | `usage` cache read / write | `modelUsage` cache read |
+|---|---|---|---|
+| 1 | $0.0017 | 16,858 / 0 | 16,858 |
+| 2, resumed | $0.0171 | 13,371 / 3,499 | 30,229 |
+| 3, resumed, two turns | $0.0219 | 33,771 / 127 | 64,000 |
+
+- `total_cost_usd` and `modelUsage` are running totals for the whole session. The cost of one run is the difference from the run before: $0.0017, $0.0154 and $0.0048 here.
+- `usage` is for that run alone, summed over its turns: input, output, cache read and cache write tokens.
+- The JSON also gives `num_turns`, `duration_ms`, `duration_api_ms`, `session_id` and the model's context window. The transcript file has the same token counts for every single message.
+- The same first prompt cost $0.0165 in the earlier check and $0.0017 in this one, ten minutes later. The difference is the prompt cache: the second time, Claude Code's own instructions were already cached and were read, not written. So the cost of an identical step depends on what ran shortly before it.
+- With the subscription token these dollar figures are what the same tokens would cost at API prices. Nothing is billed per run.
 
 Today's launcher deletes the sandbox after one command, so keeping a worker alive needs a change to it.
 
