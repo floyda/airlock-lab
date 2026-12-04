@@ -351,7 +351,7 @@ This task is a check as much as a build. If a step marked **STOP** fails, stop a
 - Create: `images/Dockerfile`, `images/policies/validator.yaml`, `docs/openshell-notes.md`
 
 **Interfaces:**
-- Produces: `images/dist/airlock-base.tar` (a root filesystem archive, not committed); inside a sandbox made from it, `python3` (3.14), `git`, `tar`, `node`, `claude` and `airlock-harness` are on `PATH`, the user is not root, and `/opt` cannot be written.
+- Produces: the local Docker image `airlock-base:dev` (amended 4 December: the exported archive in Step 2 is not used, see Track B); inside a sandbox made from it, `python3` (3.14), `git`, `tar`, `node`, `claude` and `airlock-harness` are on `PATH`, the user is not root, and `/opt` cannot be written.
 
 - [ ] **Step 1: Write the Dockerfile**
 
@@ -406,8 +406,8 @@ If `npm install` cannot find version 2.1.314, change the pin to the newest versi
 version: 1
 filesystem_policy:
   include_workdir: true
-  read_only: [/usr, /lib, /etc, /bin, /sbin, /opt]
-  read_write: [/tmp]
+  read_only: [/usr, /lib, /etc, /bin, /sbin, /opt, /proc, /dev/urandom]
+  read_write: [/tmp, /dev/null]
 landlock:
   compatibility: hard_requirement
 ```
@@ -415,7 +415,7 @@ landlock:
 - [ ] **Step 4: Start a sandbox from the archive (STOP if this fails)**
 
 ```bash
-openshell sandbox create --name airlock-check --from "$PWD/images/dist/airlock-base.tar" \
+openshell sandbox create --name airlock-check --from airlock-base:dev \
   --policy images/policies/validator.yaml --detach --no-tty -- sleep infinity
 until openshell sandbox list | grep -q 'airlock-check.*Ready'; do sleep 1; done; openshell sandbox list
 ```
@@ -523,8 +523,8 @@ Never print, log or commit the file's contents.
 version: 1
 filesystem_policy:
   include_workdir: true
-  read_only: [/usr, /lib, /etc, /bin, /sbin, /opt]
-  read_write: [/tmp]
+  read_only: [/usr, /lib, /etc, /bin, /sbin, /opt, /proc, /dev/urandom]
+  read_write: [/tmp, /dev/null]
 landlock:
   compatibility: hard_requirement
 network_policies:
@@ -541,7 +541,7 @@ network_policies:
 
 ```bash
 CLAUDE_CODE_OAUTH_TOKEN="$(cat ~/.config/airlock/claude-token)" \
-openshell sandbox create --name airlock-claude --from "$PWD/images/dist/airlock-base.tar" \
+openshell sandbox create --name airlock-claude --from airlock-base:dev \
   --policy images/policies/worker.yaml --env-from CLAUDE_CODE_OAUTH_TOKEN \
   --env CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 --detach --no-tty -- sleep infinity
 until openshell sandbox list | grep -q 'airlock-claude.*Ready'; do sleep 1; done
@@ -2373,13 +2373,20 @@ Co-Authored-By: Claude <noreply@anthropic.com>"
 
 Work in `../airlock-wt/sandbox` on branch `track/sandbox`. Touch only `images/`.
 
-The image archive is not in git. Point the code at the one Task 2 built:
+Sandboxes start from the local Docker image Task 2 built (see the amendments below). Point the code at it:
 
 ```bash
-export AIRLOCK_IMAGE=<workspace>/airlock/images/dist/airlock-base.tar
+export AIRLOCK_IMAGE=airlock-base:dev
 ```
 
 Read `docs/openshell-notes.md` first: it records how OpenShell behaved in Tasks 2 and 3.
+
+**Amendments from Task 2 (4 December).** Where code or tests below disagree with these, these win:
+
+- Sandboxes start from the local Docker image `airlock-base:dev`, not an exported archive. Starting from an archive needs a gateway setting (`allow_driver_config`) we have not turned on; the MicroVM driver reads a local image by name without it. `paths.IMAGE` is a string, and `build_image` only runs `docker build`.
+- `openshell sandbox download` refuses any path outside `/sandbox`, so `pull_dir` stages its archive under `/sandbox`. Never pull `/sandbox` itself.
+- A single file uploaded to a path that does not exist lands at exactly that path.
+- Policies must list `/proc` and `/dev/urandom` as read-only and `/dev/null` as read-write, or Python, git and node fail.
 
 ### Task 12: Talking to OpenShell and moving folders
 
@@ -2389,7 +2396,7 @@ Read `docs/openshell-notes.md` first: it records how OpenShell behaved in Tasks 
 
 **Interfaces:**
 - Produces:
-  - `paths.HERE` (the `images/` folder), `paths.IMAGE` (`$AIRLOCK_IMAGE` or `images/dist/airlock-base.tar`), `paths.POLICIES`, `paths.TOKEN_FILE` (`~/.config/airlock/claude-token`), `paths.TOKEN_ENV` (`"CLAUDE_CODE_OAUTH_TOKEN"`).
+  - `paths.HERE` (the `images/` folder), `paths.IMAGE` (a string: `$AIRLOCK_IMAGE` or `"airlock-base:dev"`), `paths.POLICIES`, `paths.TOKEN_FILE` (`~/.config/airlock/claude-token`), `paths.TOKEN_ENV` (`"CLAUDE_CODE_OAUTH_TOKEN"`).
   - `openshell.SandboxError(RuntimeError)`
   - `openshell.sandbox(prefix: str, *, image: Path, policy: Path, env: dict[str, str] | None = None)`: context manager yielding the sandbox name; always deletes it.
   - `openshell.exec(name: str, argv: list[str], *, timeout: int = 600) -> subprocess.CompletedProcess[bytes]`: does not raise on a non-zero status.
@@ -2407,7 +2414,7 @@ import os
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parents[2]
-IMAGE = Path(os.environ.get("AIRLOCK_IMAGE", HERE / "dist" / "airlock-base.tar"))
+IMAGE = os.environ.get("AIRLOCK_IMAGE", "airlock-base:dev")
 POLICIES = HERE / "policies"
 TOKEN_FILE = Path.home() / ".config" / "airlock" / "claude-token"
 TOKEN_ENV = "CLAUDE_CODE_OAUTH_TOKEN"
@@ -2701,7 +2708,8 @@ def push_dir(name: str, local: Path, dest: str) -> None:
 
 def pull_dir(name: str, remote: str, local: Path) -> None:
     """The contents of remote, inside the sandbox, appear in local."""
-    stage = f"/tmp/airlock-out-{uuid.uuid4().hex[:8]}"
+    # OpenShell only downloads from under /sandbox.
+    stage = f"/sandbox/.airlock-out-{uuid.uuid4().hex[:8]}"
     _must(openshell.exec(name, ["sh", "-c", PACK, "sh", stage, remote]), f"packing {remote}")
     with tempfile.TemporaryDirectory() as tmp:
         openshell.download(name, f"{stage}/out.tar", Path(tmp) / "dl")
@@ -2741,8 +2749,8 @@ Co-Authored-By: Claude <noreply@anthropic.com>"
 - Produces:
   - `launcher.BuildFailed(Exception)`
   - `launcher.WorkerResult`: frozen dataclass `exit_code: int`, `token_seen: bool`.
-  - `launcher.validate(*, source: Path, build_cmd: str, built_dir: str, holdouts: Path, out: Path, image: Path = paths.IMAGE, label: str = "unlabelled", seed: int = 0, mutants: bool = False) -> int`
-  - `launcher.worker(*, repo: Path, spec: Path, command: list[str], out: Path, image: Path = paths.IMAGE, token_file: Path | None = paths.TOKEN_FILE, timeout: int = 3600) -> WorkerResult`
+  - `launcher.validate(*, source: Path, build_cmd: str, built_dir: str, holdouts: Path, out: Path, image: str = paths.IMAGE, label: str = "unlabelled", seed: int = 0, mutants: bool = False) -> int`
+  - `launcher.worker(*, repo: Path, spec: Path, command: list[str], out: Path, image: str = paths.IMAGE, token_file: Path | None = paths.TOKEN_FILE, timeout: int = 3600) -> WorkerResult`
   - `launcher.build_image() -> Path`
   - `cli.main(argv: list[str] | None = None) -> int`
 
@@ -2943,7 +2951,7 @@ class WorkerResult:
 
 
 def validate(*, source: Path, build_cmd: str, built_dir: str, holdouts: Path, out: Path,
-             image: Path = paths.IMAGE, label: str = "unlabelled", seed: int = 0, mutants: bool = False) -> int:
+             image: str = paths.IMAGE, label: str = "unlabelled", seed: int = 0, mutants: bool = False) -> int:
     """Build in one sandbox, test in another. Returns the harness's exit status."""
     rel = PurePosixPath(built_dir)
     if not built_dir or rel.is_absolute() or ".." in rel.parts:
@@ -2986,7 +2994,7 @@ def _redact(folder: Path, secret: str) -> bool:
     return seen
 
 
-def worker(*, repo: Path, spec: Path, command: list[str], out: Path, image: Path = paths.IMAGE,
+def worker(*, repo: Path, spec: Path, command: list[str], out: Path, image: str = paths.IMAGE,
            token_file: Path | None = paths.TOKEN_FILE, timeout: int = 3600) -> WorkerResult:
     """Run a command in a worker sandbox holding one repo and its spec."""
     token = token_file.read_text().strip() if token_file is not None and token_file.is_file() else ""
@@ -3002,16 +3010,9 @@ def worker(*, repo: Path, spec: Path, command: list[str], out: Path, image: Path
     return WorkerResult(proc.returncode, _redact(out, token) if token else False)
 
 
-def build_image() -> Path:
-    """Build the image with Docker and export it as the archive OpenShell starts sandboxes from."""
-    tag = "airlock-base:dev"
-    subprocess.run(["docker", "build", "-f", str(paths.HERE / "Dockerfile"), "-t", tag, str(paths.HERE.parent)], check=True)
-    paths.IMAGE.parent.mkdir(parents=True, exist_ok=True)
-    container = subprocess.run(["docker", "create", tag], check=True, capture_output=True, text=True).stdout.strip()
-    try:
-        subprocess.run(["docker", "export", container, "-o", str(paths.IMAGE)], check=True)
-    finally:
-        subprocess.run(["docker", "rm", container], check=True, capture_output=True)
+def build_image() -> str:
+    """Build the local Docker image OpenShell starts sandboxes from."""
+    subprocess.run(["docker", "build", "-f", str(paths.HERE / "Dockerfile"), "-t", paths.IMAGE, str(paths.HERE.parent)], check=True)
     return paths.IMAGE
 ```
 
