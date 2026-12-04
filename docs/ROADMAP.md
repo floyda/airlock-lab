@@ -46,7 +46,7 @@ Each piece gets its own design doc in `specs/`, written just before it is built.
 | # | Piece | Proven on | Done when | Status |
 |---|---|---|---|---|
 | 1 | **Licence spec**: `SPEC.md`, `ACS.md`, `api/openapi.yaml` | Demo | 15 to 25 criteria exist, and two people could implement the format without talking | Done 2026-12-03 |
-| 2 | **Test harness and sandboxes**: airlock harness (scenario format, runner, scorecard, twins, broken-build runner); sandbox image, worker and validator policies, launcher | Toy | The toy's hidden tests pass on the good build and every broken build fails, inside a validator sandbox; a worker told to find the hidden tests comes back with nothing | Design in review |
+| 2 | **Test harness and sandboxes**: airlock harness (scenario format, runner, scorecard, twins, broken-build runner); sandbox image, worker and validator policies, launcher | Toy | The toy's hidden tests pass on the good build and every broken build fails, inside a validator sandbox; a worker told to find the hidden tests comes back with nothing | Done 2026-12-04 |
 | 3 | **Engine**: graph runner, repair loop, AC filter, ledger, budgets; GitHub plumbing (deploy keys, branches, pull requests). One toy ticket is run by hand first, to learn what to automate. | Toy | A toy ticket goes from queue to gate passed and a pull request, with a real worker and no manual step | Not started |
 | 4 | **Harden the zones**: default-deny everywhere, credentials on host only, pinned base image | Toy | A worker told to find the holdouts comes back with nothing, with the whole loop running | Not started |
 | 5 | **Licence demo**: in `licence-holdouts`, the signer and device twins, reference script and hand-checked vectors, scenarios, broken builds; then tickets through the finished factory | Demo | A file the Rust side issued has been checked by the Python side; the cost of each run is known; every airlock change the demo forced is recorded as a finding | Not started |
@@ -82,7 +82,7 @@ The machinery (pieces 2 to 4) is finished on a **toy project** before the demo r
 
 | Decision | Needed by |
 |---|---|
-| Subscription token or Console API key for unattended worker runs (cost per run, hiding the credential from the worker) | Piece 3 |
+| Subscription token or Console API key for unattended worker runs (cost per run) — hiding the credential from the worker is answered: an OpenShell provider keeps the real token out of the sandbox (`spikes/2026-12-04-piece2-sandbox-test.md`) | Piece 3 |
 | GitHub plan: rulesets that force pull requests on private repos need Pro or Team | Piece 3 |
 | Runner language, and fork zeroshot or build | Piece 3 |
 | Judge model family (used only for error-message quality and API shape) | Piece 5 |
@@ -92,7 +92,7 @@ The machinery (pieces 2 to 4) is finished on a **toy project** before the demo r
 
 From research on 2 December 2026; check before relying on them.
 
-- OpenShell: file limits and the network allow-list were checked on 3 December 2026 (see the spike note). Still unchecked: Claude Code inside a sandbox, custom images with the MicroVM driver, whether one sandbox can reach another.
+- OpenShell: file limits and the network allow-list were checked on 3 December 2026 (`spikes/2026-12-03-openshell-sandbox-check.md`). Everything else listed here was settled building piece 2: custom MicroVM images, Claude Code headless inside a sandbox on the subscription token, and whether a worker can reach another sandbox or the hidden tests (it cannot) — see `spikes/2026-12-04-piece2-sandbox-test.md` and `airlock/docs/openshell-notes.md`.
 - Claude Code headless flags: `-p`, `--output-format json` and `--allowedTools` are in the official docs; `--max-budget-usd` was found only in community references.
 - Agent teams: experimental, `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`; teammates share the lead's permissions and are not isolated.
 - zeroshot: only its README was read.
