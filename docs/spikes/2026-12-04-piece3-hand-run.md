@@ -2,7 +2,7 @@
 
 4 December 2026. A spike before piece 3's design: run one toy ticket by hand through a real worker, the validator, a hand-made verdict, a repair round and a pull request, to learn what the engine must automate. Everything scripted for it was throwaway and lives outside the repos.
 
-**Answer:** the loop works with the two commands piece 2 built, and nothing in them has to change for a first engine. The engine's own work is the glue listed below. Three decisions came out of it: the host should push, not the worker; the account's GitHub plan cannot protect `main`; and a sandbox can die mid-run, so the engine must retry.
+**Answer:** the loop works with the two commands piece 2 built, and nothing in them has to change for a first engine. The engine's own work is the glue listed below. Three decisions came out of it: the host should push, not the worker; the account's GitHub plan cannot protect `main`; and a worker can end its own sandbox by accident, which the launcher must report and recover from.
 
 ## What was run
 
@@ -65,12 +65,31 @@ The account is on the free plan. Creating a ruleset on the private toy repo is r
 
 ## The sandbox that died
 
-The first worker run failed after 56 seconds: the sandbox went into an error state while the worker was running, and the launcher reported `sandbox ... is not ready (phase: Error)`. Run again, alone, the same command worked. I had been starting and deleting other sandboxes at the time, but a later test doing exactly that next to an idle sandbox did not disturb it, so the cause is not known.
+The first worker run failed after 56 seconds. The launcher reported `sandbox ... is not ready (phase: Error)` when it tried to copy the repo out, and kept nothing. Run again, the same command worked.
 
-Two things follow for the engine:
+**Most likely cause: the worker killed the sandbox's keep-alive process.** Every sandbox is started with `sleep infinity` as its main process, running as the same user as the worker. The toy spec has a 5-second timeout, so a worker testing it starts `sleep` commands of its own. Running `pkill -x sleep` inside a test sandbox reproduced the failure exactly: the same error text, and OpenShell reports `phase: Error`, `exit_code: 143`, and the condition `MainProcessFailed: Canonical main process exited with status 143`.
 
-- A sandbox error is not a worker failure. It should be retried, and counted separately from repair attempts.
-- When this happens the launcher keeps nothing, by design, so there was no output to diagnose from. Piece 3 should decide whether the launcher keeps the output it already holds when the repo cannot be copied out.
+This cannot be proved for the run that failed, because its output and its sandbox were both gone before anyone looked. What the gateway log does show fits: the worker's command ran for 52 seconds and returned normally, and the very next command was refused. It also rules out my first guess; the log shows no fault from the other sandboxes I was starting at the time.
+
+How it was tracked down, for next time:
+
+- `openshell sandbox get NAME -o json` gives `phase`, `exit_code` and a list of conditions with a reason and message. This is where the cause is stated. It is gone once the sandbox is deleted.
+- `openshell logs NAME` gives the sandbox's own log; its last line was `Canonical process exited`.
+- The gateway log is `/opt/homebrew/var/log/openshell/openshell-gateway.out.log`. It records every command sent to a sandbox with a timestamp, but not why a sandbox failed.
+- Each live sandbox has a folder under `~/.local/state/openshell/vm-driver/sandboxes/<id>/` with a console log and a supervisor log. Deleted with the sandbox.
+
+What the launcher should do about it, for piece 3's design:
+
+- **Say why.** When a sandbox command is refused, read the sandbox's phase, exit code and conditions before deleting it, and put them in the error. Today the launcher deletes first and the reason is lost.
+- **Keep the output.** The worker's output was already in the launcher's hands when the copy-out failed, and was thrown away.
+- **Recover the work.** `openshell sandbox stop` then `start` brought the test sandbox back to Ready. The help text says stop preserves the workspace; whether the repo is really still there was not checked. If it is, the launcher can restart and copy the repo out, and no work is lost.
+- **Make the accident less likely.** A keep-alive that is not called `sleep` would not be caught by a worker tidying up its own `sleep` commands. It cannot be made safe against a worker that means to kill it, since both run as the same user.
+- **Count it correctly.** The engine should record this as "the worker ended its own sandbox", distinct from a failed gate and from a fault in OpenShell.
+
+Other facts found on the way:
+
+- A sandbox has 2 CPUs and 2 GB of memory with no swap. `/tmp` is held in memory (995 MB), and the worker's home folder is under `/tmp`. `sandbox create` takes `--cpu` and `--memory`.
+- A process that used up all the memory was killed and the sandbox carried on, so running out of memory in one process does not by itself produce this failure.
 
 ## The repair round
 
