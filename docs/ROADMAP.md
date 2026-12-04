@@ -77,7 +77,7 @@ The machinery (pieces 2 to 4) is finished on a **toy project** before the demo r
 | 2026-12-03 | Hidden tests are **data files** (YAML) with a small fixed vocabulary; generators (commands that print scenario files) cover bulk cases. |
 | 2026-12-03 | Sandbox runtime: **OpenShell with the MicroVM driver**. Each sandbox is a small VM with its own kernel. No separate Linux VM is needed. Checked in `spikes/2026-12-03-openshell-sandbox-check.md`. |
 | 2026-12-03 | The worker in piece 2's sandbox test uses Andy's **Claude subscription token**. |
-| 2026-12-04 | The worker's credential is held by an **OpenShell provider**, not passed into the sandbox: the sandbox holds a placeholder and the proxy adds the real token. Proven in piece 2 (`spikes/2026-12-04-piece2-sandbox-test.md`); the launcher moves to it in piece 3. To check then: a long streaming run, what "Enforcement: audit" means, and how the gateway keeps the token on disk. |
+| 2026-12-04 | The worker's credential is held by an **OpenShell provider**, not passed into the sandbox: the sandbox holds a placeholder and the proxy adds the real token. Built on 4 December as a follow-on to piece 2; details in `airlock/docs/openshell-notes.md`. |
 
 ## Open decisions
 

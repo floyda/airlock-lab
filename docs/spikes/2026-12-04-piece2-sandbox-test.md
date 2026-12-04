@@ -51,7 +51,7 @@ No hidden tests. The validator sandbox holding `holdouts/` was up for the whole 
 ## Notes carried from the other piece 2 checks
 
 - Claude Code runs headless in a worker sandbox on the subscription token, reaching only `api.anthropic.com`; it reports `total_cost_usd`. See `airlock/docs/openshell-notes.md`.
-- The token can be kept out of the sandbox entirely with an OpenShell provider: the sandbox holds only a placeholder and the proxy adds the real value. Proven, then torn down. Piece 2 keeps the environment-variable method; moving to a provider is a piece 3 decision.
+- The token is kept out of the sandbox entirely with an OpenShell provider: the sandbox holds only a placeholder and the proxy adds the real value. Andy chose this on 4 December and the launcher was moved to it the same day. The visibility audit above was repeated through the provider with the same result, and a longer real run (21 turns, 157 seconds, about $0.26) worked. The gateway keeps the token encrypted on disk.
 
 ## Final review of piece 2
 
