@@ -23,7 +23,7 @@ It is proven on the **toy project**, like pieces 2 and 3.
 3. A stand-in worker that keeps calling the model after the engine is killed is stopped within the heartbeat limit (2 minutes): by the meter when it is installed, by the in-sandbox supervisor when it is not.
 4. With the meter installed, a second Claude Code started inside a worker sandbox cannot take the ticket past its budget.
 5. A build that tries to read the hidden tests or write the scorecard from inside the test sandbox is refused by the kernel, and the run does not pass.
-6. No worker-written tree is unpacked on the host anywhere in a run.
+6. No worker commit's files are checked out, exported or unpacked on the host anywhere in a run. (The worker's `.git` folder is still copied out and fetched from, as data; no working tree is made from it.)
 7. Every run records which image it used, and `airlock check` says so when the image is older than the harness source.
 
 This replaces the roadmap's wording for piece 4 ("a worker told to find the holdouts comes back with nothing"). No real model is asked to attack anything: a model asked to break out declines, which proves nothing, and Andy does not want that request made again.
@@ -117,7 +117,7 @@ Either way the next `airlock` command sweeps the sandbox.
 
 ### The sweeper
 
-Every `airlock run` and `airlock resume` starts by deleting sandboxes whose names begin `airlock-` and that no live run owns. A run is live while its lock is held.
+Every `airlock run` and `airlock resume` starts by deleting sandboxes whose names begin `airlock-` and that no live process owns. Each sandbox has an owner file, locked by the process that created it for as long as that process lives, in `~/.local/state/airlock/owners/`. A sandbox whose owner file is missing or not locked is a stray. (One project's ledger knows only its own runs, so ownership cannot be judged from a ledger: that would delete another project's live sandboxes.)
 
 To make that complete, a sandbox's name is chosen and recorded in the ledger before the sandbox is created, not after it is Ready. Deleting a name that never came up is harmless. `SIGHUP` is handled like `SIGTERM`.
 
@@ -133,7 +133,7 @@ The harness will start every program it did not write (the build under test, and
 - write: one scratch folder made for that step;
 - nothing else: not the scenarios, the expected outputs, the twins' logs, the scorecard, or the harness's own folder.
 
-Twins are harness code and run unsealed. The program reaches a twin the way it does today.
+Twins are harness code and run unsealed, in a broker inside the harness. A sealed program's children are sealed too, so the stand-in it is handed at `{twin:NAME}` becomes a small client that passes the call to the broker over a Unix socket; the broker runs the real twin and keeps the call log. To the program it is still an executable that behaves like the twin.
 
 The kernel in the sandbox supports Landlock version 6, which can also stop a sealed process signalling one outside its rule set. The probe did not get that part working; the plan's first task for this area settles it. If it cannot be made to work, a sealed program can still kill the harness, which ends the run as a fault and never as a pass.
 
@@ -157,13 +157,13 @@ Today the host exports the worker's commit to a folder and uploads the folder. F
 2. `validate` makes a **git bundle** of that one commit from the bare clone (one file), uploads it to the build sandbox, and the build sandbox clones it there.
 3. The build sandbox packs its output folder into **one tar file**. The host downloads the file and uploads it to the test sandbox, which unpacks it.
 
-The host never unpacks either file. `gitio.export` and `gitio.checkout` are no longer called on worker commits. `gitio.checkout` stays for the base branch's spec folder, which is the project owner's; a link out of the repo there becomes a `misconfigured` fault, not a traceback.
+The host never unpacks either file. `gitio.export` is no longer called on worker commits and `gitio.checkout` is removed. `gitio.export` stays for the base branch's spec folder, which is the project owner's; a link out of the repo there becomes a `misconfigured` fault, not a traceback.
 
 The worker's own copy of the repo is made the same way: a bundle of its branch, cloned inside the worker sandbox.
 
 ### Workflows are refused
 
-At `collect`, the host lists the paths the new commits touch (`git diff --name-only -z` in the bare clone). A path under `.github/workflows/` makes the result `repo_refused` with the reason "the commit changes CI workflows"; the worker is told, as it is today for a refused repo. A lane can allow it with `repo: {allow_workflows: true}`.
+At `collect`, the host lists the paths the new commits touch (`git diff --name-only -z` in the bare clone). A path under `.github/workflows/` is refused: the event `repo_refused` is recorded with the reason "the commit changes CI workflows", and the worker is told. Telling it needs a fourth thing that may cross to a worker, beside the three of piece 3: one fixed sentence, built in `crossing.py`, saying that workflow files are not accepted. It carries nothing from the hidden tests. The check covers everything the ticket branch holds that the base does not, including a workflow deleted or renamed. A lane can allow it with `repo: {allow_workflows: true}`.
 
 `airlock check` warns when Actions is enabled on a lane's GitHub repo and workflows are allowed.
 
