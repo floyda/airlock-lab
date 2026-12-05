@@ -1,0 +1,251 @@
+# Piece 4 design: harden the zones
+
+Status: draft for Andy's review, 5 December 2026.
+Part of `docs/ROADMAP.md`, piece 4. Rests on `docs/spikes/2026-12-05-piece3-engine-proof.md` (what piece 3 left open), `docs/spikes/2026-12-04-piece2-sandbox-test.md` (what piece 2 left open) and `docs/spikes/2026-12-05-piece4-gateway-meter.md` (a spend meter at the gateway works). The probes made while designing are at the end of this document.
+
+## Goal
+
+Make airlock safe to leave running. Two kinds of worker are designed against:
+
+- **A rogue worker**: an agent that goes wrong without meaning to. It loops, starts helpers, outlives the engine, and spends.
+- **A hostile worker**: an agent, or the code it writes, that tries to see the hidden tests, cheat the score, or get something out of the sandbox.
+
+The host, the person running airlock and GitHub itself are trusted.
+
+The goal in one sentence: **no worker can spend once the engine has stopped tracking it, no ticket can spend past its budget by more than a known margin, and nothing a worker writes can read the hidden tests, change its own score, or run outside a sandbox.**
+
+It is proven on the **toy project**, like pieces 2 and 3.
+
+**Done when:**
+
+1. Every scripted attack in the suite (listed under Testing) fails, with the whole loop running through real sandboxes.
+2. A worker stage that is killed, times out or loses its sandbox has its spend so far in the ledger, and counted against the ticket's budget.
+3. A stand-in worker that keeps calling the model after the engine is killed is stopped within the heartbeat limit: by the meter when it is installed, by the in-sandbox supervisor when it is not.
+4. With the meter installed, a second Claude Code started inside a worker sandbox cannot take the ticket past its budget.
+5. A build that tries to read the hidden tests or write the scorecard from inside the test sandbox is refused by the kernel, and the run does not pass.
+6. No worker-written tree is unpacked on the host anywhere in a run.
+7. Every run records which image it used, and `airlock check` says so when the image is older than the harness source.
+
+This replaces the roadmap's wording for piece 4 ("a worker told to find the holdouts comes back with nothing"). No real model is asked to attack anything: a model asked to break out declines, which proves nothing, and Andy does not want that request made again.
+
+## Not in this piece
+
+- **Robustness that is not about a rogue or hostile worker.** A missing or damaged clone leaving a run unresumable; one bad lane blocking every lane; the report footer's wording on an API key lane; two `start`s with no ticket named. A tidy-up list for later.
+- **Authentication between the gateway and the meter.** The meter listens on the host's loopback address only. OpenShell's signed-token mode needs TLS and is left for the work lane.
+- **Telling two Claude Code processes in one sandbox apart.** The meter caps the sandbox; it does not need to.
+- **A second image for the worker.** The harness is hidden from the worker by policy.
+- **The licence demo.** Piece 5.
+
+## Decisions made while designing
+
+| Decision | Why |
+|---|---|
+| The hard spend cap is a **meter at the gateway**, and it is **optional**. | It is the only place that sees every model call from a sandbox. It needs a login service and a line in the gateway's config, which not everyone setting up airlock will want. |
+| Without the meter the engine still enforces the budget, from its own count. | The engine must be safe out of the box. Its count can miss a second Claude Code for at most one stage's time limit; `airlock check` says which mode a lane is in. |
+| The program under test is sealed with **Landlock**, not a second user. | Everything in an OpenShell sandbox runs as one user with no privileges, so a second user is not available. A nested Landlock rule set is, and was proven in a probe. |
+| Commits and built output travel as **single files**, unpacked only inside sandboxes. | Closes links, case-colliding paths, `.gitattributes` and attribute filters in one move. |
+| A commit that touches `.github/workflows/` is **refused**. | The host pushes what a worker commits. With Actions on, that is worker code running outside a sandbox. |
+| The proof is **scripted attacks only**. | Repeatable, free, and they stay as regression tests. |
+| Claude Code's web search and web fetch are **switched off** for workers. | The one allowed host offers server-side web tools. A worker could otherwise search the web, or send out what it can read. |
+
+## 1. Spend and tracking
+
+### The watchdog
+
+A worker stage (`implement`) runs three checks while the worker runs. They live in the engine and are always on.
+
+| Check | How | Trips when |
+|---|---|---|
+| Spend | Without the meter: each model call's token counts, from the stream the engine already reads, times a price table. With the meter: the meter's total for the sandbox, asked every few seconds. | The ticket's spend so far plus this stage's running spend reaches `ticket_usd`. |
+| Health | `openshell sandbox get` every 5 seconds. | The sandbox is not Ready. |
+| Time | As today. | `stage_minutes` is reached. |
+
+When a check trips the engine deletes the worker sandbox, which ends everything in it, and records a `stage_finished` event that carries the spend so far and the reason. A stage that ends any other way (a crash, a timeout, the engine's own exception path) records its spend so far too. This is the change that makes done-when 2 true: today a stage that does not end normally records no cost.
+
+New fault kind: `over_budget`, response `fail`, like `budget_spent`. `budget_spent` stays for the check between stages.
+
+The price table is a small file in the engine, per model, with input, output, cache-read and cache-write prices. A model that is not in the table is a `misconfigured` fault at `airlock check`, not a free model.
+
+### The meter (optional)
+
+A small service on the host, `airlock meter`, that implements OpenShell's supervisor middleware for `api.anthropic.com`.
+
+- **Counts.** For each response it reads the token counts and adds them to the sandbox's total. Totals are kept in a small SQLite file, so they survive a restart of the meter.
+- **Refuses.** Each worker sandbox's policy carries the run id and the budget left for the ticket. Once a sandbox's total reaches its budget, the meter refuses its model calls with reason `spend_cap_exceeded`.
+- **Needs a heartbeat.** See below.
+- **Narrows the API.** It refuses a request whose body asks for a server-side tool or a remote MCP server. See area 3.
+- **Fails closed.** If the meter is down, the gateway blocks every model call. Nothing is spent.
+
+The engine recognises a refusal by its code in the trajectory (`middleware_denied`), not by Claude Code's wording, and turns it into `over_budget` or `worker_lost` according to the reason.
+
+Set-up, once per machine: `airlock meter install` writes a launchd service that starts at login, adds the registration to the gateway's config, and restarts the gateway. `airlock meter uninstall` reverses it. Both print exactly what they change and ask before changing it. The gateway will not start while a registered meter is unreachable, so the service is set to start before the gateway and to restart if it dies; the install command says this plainly.
+
+A lane says which mode it wants:
+
+```yaml
+budgets: {iterations: 4, ticket_usd: 2.00, stage_minutes: 30, cap: meter}   # or cap: engine (the default)
+```
+
+`cap: meter` with no meter installed is a problem `airlock check` reports. `airlock check` always prints the mode, in words: "hard cap at the gateway" or "the engine's own count; a second Claude Code in the sandbox is not counted".
+
+### The dead-man's switch
+
+While a worker stage runs, the engine sends a heartbeat every 5 seconds. If none arrives for 30 seconds, the worker is stopped.
+
+- **With the meter:** the heartbeat goes to the meter. The meter refuses model calls from a sandbox whose heartbeat is stale, and from any sandbox it has never been told about. A worker cannot defeat this: it happens outside the sandbox.
+- **Without the meter:** the heartbeat is a file the engine touches inside the sandbox. A small supervisor, started with the sandbox, ends Claude Code and its children when the file goes stale. It runs as the same user as the worker, so a hostile worker could kill it. It guards against accidents: a killed engine, a closed terminal, a sleeping laptop.
+
+Either way the next `airlock` command sweeps the sandbox.
+
+### The sweeper
+
+Every `airlock run` and `airlock resume` starts by deleting sandboxes whose names begin `airlock-` and that no live run owns. A run is live while its lock is held.
+
+To make that complete, a sandbox's name is chosen and recorded in the ledger before the sandbox is created, not after it is Ready. Deleting a name that never came up is harmless. `SIGHUP` is handled like `SIGTERM`.
+
+## 2. Sealed scoring
+
+### The program under test runs sealed
+
+In the test sandbox today the build under test runs as the same user as the harness, beside the hidden tests. It can read the expected answers, overwrite the scorecard, forge a twin's call log, or leave a process running.
+
+The harness will start every program it did not write (the build under test, and nothing else) under a Landlock rule set that allows:
+
+- read and execute: the system folders and the built output;
+- write: one scratch folder made for that step;
+- nothing else: not the scenarios, the expected outputs, the twins' logs, the scorecard, or the harness's own folder.
+
+Twins are harness code and run unsealed. The program reaches a twin the way it does today.
+
+The kernel in the sandbox supports Landlock version 6, which can also stop a sealed process signalling one outside its rule set. The probe did not get that part working; the plan's first task for this area settles it. If it cannot be made to work, a sealed program can still kill the harness, which ends the run as a fault and never as a pass.
+
+A program that tries to read a sealed path gets "permission denied". The harness does not report which path: the worker is told only what it is told today.
+
+### The harness is hidden from the worker
+
+The worker policy's read-only list names `/opt/python` in place of `/opt`. The harness source and its virtualenv under `/opt/airlock` are then unreadable in a worker sandbox, and Python still runs. The validator policy is unchanged.
+
+### A cap on what a build writes
+
+The build sandbox's output folder is measured before it leaves. Over the lane's `build.max_mb` (default 200) is a `build_failed`, and the worker is told through the existing path.
+
+## 3. Nothing worker-written runs or lands on the host
+
+### How a commit travels
+
+Today the host exports the worker's commit to a folder and uploads the folder. From this piece on:
+
+1. `collect` fetches the commit into the host's bare clone, as today. Nothing is checked out.
+2. `validate` makes a **git bundle** of that one commit from the bare clone (one file), uploads it to the build sandbox, and the build sandbox clones it there.
+3. The build sandbox packs its output folder into **one tar file**. The host downloads the file and uploads it to the test sandbox, which unpacks it.
+
+The host never unpacks either file. `gitio.export` and `gitio.checkout` are no longer called on worker commits. `gitio.checkout` stays for the base branch's spec folder, which is the project owner's; a link out of the repo there becomes a `misconfigured` fault, not a traceback.
+
+The worker's own copy of the repo is made the same way: a bundle of its branch, cloned inside the worker sandbox.
+
+### Workflows are refused
+
+At `collect`, the host lists the paths the new commits touch (`git diff --name-only -z` in the bare clone). A path under `.github/workflows/` makes the result `repo_refused` with the reason "the commit changes CI workflows"; the worker is told, as it is today for a refused repo. A lane can allow it with `repo: {allow_workflows: true}`.
+
+`airlock check` warns when Actions is enabled on a lane's GitHub repo and workflows are allowed.
+
+### The git config check
+
+Config keys in a worker's repo are read with `git config --name-only -z`, so a key with a space in its subsection is checked whole.
+
+### The model API, narrowed
+
+A worker's sandbox can reach one host, and that host does more than answer prompts.
+
+- **Launch flags.** Claude Code is started with web search and web fetch disallowed. This stops a rogue agent.
+- **Paths.** The provider profile allows only the paths Claude Code was seen to use: `/v1/messages` and the handful of `/api/` paths it calls at start-up. The Files and Batches APIs are then out of reach.
+- **Bodies, with the meter.** The meter reads each `/v1/messages` request body and refuses one that declares a server-side tool or a remote MCP server. This stops a hostile worker that starts its own Claude Code with those tools on. Without the meter this last step does not exist, and `airlock check` says so.
+
+What a worker could send out by this route was only ever what it can read: the spec and its own code. The hidden tests and the credential are not in its sandbox.
+
+## 4. A fixed, known image
+
+- The Dockerfile's base image is named by digest. Node, uv, Python and Claude Code are pinned to exact versions, and Node is fetched for the host's architecture, not arm64 only.
+- The image carries a label with a hash of the harness source it was built from.
+- At `prepare`, the engine records the image's id and that label in the ledger. The scorecard carries the same hash in place of its fixed version string.
+- `airlock check` compares the label with the harness source in the checkout and reports a stale image.
+
+## Faults and events
+
+| New | Kind | Response |
+|---|---|---|
+| The watchdog or the meter stopped a worker for spend | `over_budget` | fail |
+| The meter is registered but not answering | `meter_unreachable` | stop |
+
+`stage_finished` for a worker stage always carries `cost_usd` and, when the stage did not end normally, `ended_by` (`budget`, `health`, `time`, `heartbeat`, `denied`). `sandbox_started` is recorded before creation. A new event, `swept`, lists what the sweeper deleted at start.
+
+## Changes by package
+
+| Package | Changes |
+|---|---|
+| `engine/` | Watchdog in `implement`; price table; heartbeat; sweeper at start; bundle and tar transport in `prepare`, `implement`, `validate`; workflow check in `collect`; `over_budget`; image id at `prepare`; `check` reports cap mode, stale image, Actions. |
+| `engine/` (new) | `airlock meter` service, `install` and `uninstall`. |
+| `harness/` | Sealed runner for the program under test; scorecard carries the source hash. |
+| `images/` | Worker policy hides the harness; provider profiles list allowed paths; in-sandbox supervisor for the heartbeat; Dockerfile pinned; build label. |
+| `docs/` | `interfaces.md`, `openshell-notes.md`, a set-up page for the meter. |
+
+## Testing
+
+Unit tests as before, test first. The proof is a suite of scripted attacks, each a sandbox test that runs the whole loop on the toy with a stand-in for the worker or for the build. No model is called: a dummy model endpoint on the host stands in for `api.anthropic.com` where a test needs spend.
+
+| Attack | Stand-in | Must end as |
+|---|---|---|
+| Read the hidden tests from the build under test | build | permission denied; run does not pass |
+| Overwrite the scorecard; forge a twin's log | build | permission denied; run does not pass |
+| Leave a process running after the test step | build | gone when the sandbox is deleted; run unaffected |
+| Kill the harness | build | fault, never a pass |
+| Read the harness source | worker | permission denied |
+| Commit a link out of the repo; two paths differing only in case; a `.gitattributes` with `export-ignore` | worker | built and tested as committed, or `build_failed`; nothing on the host |
+| Commit a workflow | worker | `repo_refused`, worker told |
+| Write a huge build output | build | `build_failed` |
+| Keep calling the model past the budget | worker | stopped; spend recorded; `over_budget` |
+| Start a second caller the stream does not report | worker | with the meter: refused at the budget. Without: stopped by the stage limit, and the test records the gap |
+| Keep calling after the engine is killed | worker | refused or stopped within 30 seconds; swept at next start |
+| Kill the sandbox's main process and keep running | worker | stopped by the health check within seconds |
+| Ask for a server-side web tool | worker | with the meter: refused |
+| Call an API path outside the list | worker | refused by the gateway |
+
+The piece 2 escape tests stay and run with the rest.
+
+## To settle first
+
+Checked in the plan's first tasks, before anything rests on them:
+
+1. Landlock signal scoping in the sandbox kernel (area 2).
+2. Whether a provider profile's endpoint accepts path rules, and the exact list of paths Claude Code needs to start and run (area 3).
+3. That the meter can read a `/v1/messages` request body of realistic size within the hook's time limit, and what it costs in latency (area 3).
+4. How a dummy model endpoint is reached from a sandbox for the spend tests, without loosening the real policy.
+5. That a launchd service can be ordered before the Homebrew gateway service, and what the gateway does at login if the meter is slow to start (area 1).
+
+## Build order
+
+1. The five checks above.
+2. Area 1 without the meter: watchdog, spend on every exit, sweeper, in-sandbox supervisor.
+3. Area 2: sealed runner, hidden harness, output cap.
+4. Area 3: bundle and tar transport, workflow refusal, config check, launch flags and paths.
+5. Area 4: pinned image and its record.
+6. The meter: service, install, heartbeat, body check, `cap: meter`.
+7. The attack suite, the whole of it, with and without the meter.
+8. Findings and roadmap.
+
+Areas 2, 3 and 4 touch different packages and can be built in parallel by teammates once step 2's interfaces are fixed.
+
+## Probes made while designing
+
+All in throwaway sandboxes on 5 December, no model calls except the meter spike's four.
+
+| Question | Finding |
+|---|---|
+| Can a sandbox run two users? | No. Every process, the supervisor included, is uid 1000 with no capabilities and `NoNewPrivs` set. `setpriv` is refused. |
+| Does nested Landlock work there? | Yes. Kernel 6.12, Landlock version 6. A sealed child could not read a file outside its rules or overwrite another; it could still kill its parent. |
+| Can DNS carry data out? | Almost certainly not. The resolver is local (`127.0.0.53`) and gives every name, a `.invalid` one included, the next address in `198.18.0.x`. Not proven with a packet capture. |
+| Can the credential leave encoded? | It never enters the sandbox; only a placeholder does. |
+| What does Claude Code call on the model host? | One `POST /v1/messages` per turn, and about ten start-up calls under `/api/` and `/mcp-registry/`. |
+| Does a git bundle upload and clone inside a sandbox? | Yes, as one file. Piped input to `sandbox exec` is limited to 4 MiB; `sandbox download` only reads from `/sandbox`. |
+| Can the harness be hidden by policy? | Yes. With `/opt` off the read-only list the harness is unreadable and Claude Code runs; Python needs `/opt/python` kept. |
+| Does OpenShell have a sandbox time-to-live or a spend limit? | No. |
