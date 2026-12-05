@@ -1,6 +1,6 @@
 # Piece 3 design: the engine
 
-Status: draft for Andy's review, 4 December 2026.
+Status: draft for Andy's review, 4 December 2026. "Observing a run" added 5 December.
 Part of `docs/ROADMAP.md`, piece 3. Rests on two spikes: `docs/spikes/2026-12-04-piece3-hand-run.md` (one toy ticket run by hand) and `docs/spikes/2026-12-04-zeroshot-study.md` (ideas borrowed from zeroshot).
 
 ## Goal
@@ -16,6 +16,7 @@ It is proven on the **toy project**, like piece 2.
 3. A run killed part-way finishes after `airlock resume`.
 4. `airlock report` shows time, tokens and cost per stage per iteration, the total, and a flag where a resumed worker's cache had gone cold.
 5. One real ticket has run on a Console API key in place of the subscription token.
+6. `airlock watch` follows a real run as it happens, and every worker stage leaves a trajectory file on the host.
 
 ## Not in this piece
 
@@ -25,6 +26,7 @@ It is proven on the **toy project**, like piece 2.
 - **A stage where a person approves.** Later, for the work lane. The graph format leaves room for it.
 - **Jira and GitLab.** Later. Intake and forge are written as adapters with one implementation each.
 - **A judge model.** Piece 5.
+- **Dashboards, OpenTelemetry export, and trends across runs.** Later, once there are many real runs to look at. "Observing a run" keeps the door open.
 - **Anything licence-related.** Piece 5.
 
 ## Decisions made while designing
@@ -37,6 +39,7 @@ It is proven on the **toy project**, like piece 2.
 | The flow is a **small declared graph** in `lanes.yaml` | A different lane can use a different flow without changing the runner. Sequence, one loop, one choice; no parallel branches |
 | Credential is a lane setting: subscription token or Console API key | Andy stays on the subscription for now and wants both to work |
 | Costs are recorded per model call | So the report can show cost per stage per iteration and where the prompt cache went cold |
+| Every worker stage's **trajectory** is kept, and a run can be **watched live** | Without it, what a worker did inside a stage is lost and a long stage shows nothing until it ends. Cheap now, awkward to add later |
 | The ratchet is left to piece 5 | It needs the base commit validated first, and the toy does not exercise it |
 
 Borrowed from zeroshot: an append-only ledger with status worked out from it; resuming only at stage boundaries; worker outcomes kept apart from infrastructure faults, each fault with one fixed response; one contract for every stage; the graph's result recorded before clean-up; a check-only mode; a hash identifying the graph a run used; model names passed through as written; per-stage choice of fresh or continued conversation.
@@ -57,6 +60,7 @@ airlock/
       ledger.py                SQLite: runs and events
       forge.py                 forge adapter: GitHub through git and gh
       report.py                status and the cost table
+      watch.py                 follow a run live; reads only
       cli.py
       prompts/                 implement.md, repair.md
     tests/
@@ -69,7 +73,7 @@ airlock/
 
 The engine imports the sandbox package (`airlock_sandbox`) and calls its functions. It reads scorecards as JSON and the hidden-tests manifest as YAML; it does not import the harness.
 
-Run files live beside `lanes.yaml` in `.airlock/`, ignored by git: `ledger.db`, and one folder per run holding the host's clone, each worker's output, each scorecard and each build log. Scorecards never leave the host.
+Run files live beside `lanes.yaml` in `.airlock/`, ignored by git: `ledger.db`, and one folder per run holding the host's clone, each worker's output and trajectory, each scorecard and each build log. Scorecards never leave the host.
 
 ## A lane
 
@@ -181,7 +185,7 @@ What each stage's output holds:
 |---|---|
 | `intake` | ticket id, title, gate, and the body's hash; or the reason it was refused |
 | `prepare` | the path of the host's clone, the branch name, the base commit |
-| `implement` | session id, whether fresh or resumed, exit status, turns, the path of the kept output and closing summary |
+| `implement` | session id, whether fresh or resumed, exit status, turns, tool calls, the paths of the trajectory and closing summary |
 | `collect` | the commit before and after, and whether it was pushed |
 | `validate` | the commit validated, the paths of the scorecard and build log, the harness's exit status |
 | `filter` | the verdict list (each gate criterion's id and `met` or `not met`) and the scorecard's `holdouts_hash` |
@@ -189,7 +193,7 @@ What each stage's output holds:
 
 Details that matter:
 
-- **`implement` after a timeout.** The sandbox is still up, so the run goes on to `collect`. Work the worker committed before the time ran out is validated like any other.
+- **`implement` after a timeout.** The sandbox is still up, so the run goes on to `collect`. Work the worker committed before the time ran out is validated like any other, and the trajectory up to that point is already on the host.
 - **`collect` never trusts the worker's copy of git.** It fetches from the copied-out repo into the host's own clone and pushes from there, so the hooks and settings in the worker's `.git` are not used.
 - **`prepare`** clones from GitHub, so GitHub faults can arise in `prepare`, `collect` and `deliver`.
 - **`validate`** is piece 2's `validate`, unchanged. The build runs in a sandbox with no hidden tests; the built folder comes back to the host and goes into a second sandbox with the hidden tests. Neither sandbox has any network.
@@ -212,6 +216,7 @@ The build log is safe to show: it comes from the build sandbox, which never hold
 - The first iteration starts a worker sandbox and runs `claude -p <prompt>` in streaming JSON mode. Later iterations run `claude -p --resume <session id> <prompt>` in the same sandbox.
 - The first prompt is `prompts/implement.md` with the ticket. A repair prompt is `prompts/repair.md` with the ticket and what crossed from the last iteration. Both start from the prompts used in the hand run.
 - A fresh worker is started when: it is the first iteration; `fresh_after` is reached; the sandbox was lost; or the stage says `session: fresh`. A fresh worker in a later iteration gets the repair prompt and the repo at the last pushed commit.
+- Each line Claude Code prints is redacted and added to the stage's trajectory file on the host as it arrives (see Observing a run).
 - The worker commits; it never pushes and has no route to GitHub.
 - The worker's closing summary is kept in the run's folder, printed by `airlock report`, and included in the pull request. It is where a worker says what it found unclear in the spec.
 
@@ -250,15 +255,15 @@ Events are only ever added. A run id is the ticket id and a counter (`T-001-1`) 
 | Event | Holds |
 |---|---|
 | `run_started` | ticket, lane, graph hash, budgets |
-| `stage_started` | stage, iteration, what it was given (for a worker: the prompt's hash and whether fresh or resumed) |
+| `stage_started` | stage, iteration, what it was given (for a worker: the prompt's hash, whether fresh or resumed, and the path of its trajectory file) |
 | `sandbox_started` | the sandbox's name and its role (worker, build or test) |
 | `model_call` | stage, iteration, session id, time, model, input, output, cache-read and cache-write tokens |
-| `stage_finished` | stage, iteration, signal, output, duration; for a worker: turns, the session's running cost, this stage's cost |
+| `stage_finished` | stage, iteration, signal, output, duration; for a worker: turns, tool calls, the session's running cost, this stage's cost |
 | `fault` | kind, what was read from the sandbox or tool, the response taken |
 | `graph_result` | `passed`, `failed` or `stopped`, with the reason |
 | `run_closed` | what clean-up did |
 
-`graph_result` is written before any clean-up, so a failed clean-up cannot change it. Status, totals and reports are worked out by reading the events; nothing is stored twice.
+`graph_result` is written before any clean-up, so a failed clean-up cannot change it. Status, totals and reports are worked out by reading the events; nothing is stored twice. The file is opened in write-ahead mode, so a reader never blocks the runner.
 
 ## Costs and the cache
 
@@ -287,6 +292,45 @@ Every stage gets a row. A stage's time is the whole stage by the clock, includin
 
 With the subscription token, the dollar figures are what the tokens would cost at API prices; nothing is billed per run.
 
+## Observing a run
+
+One rule: **everything a viewer needs is an event in the ledger or a file an event points to, and a viewer only reads.** `status`, `report` and `watch` follow it now. A dashboard or an export to another tool can be added later without touching the runner.
+
+### The trajectory
+
+Every worker stage leaves a trajectory: the lines Claude Code prints in streaming JSON mode, one JSON object per line. They hold each thing the worker said, each tool call with its input, each tool result, and the token counts of each model call.
+
+- The file is `trajectory-<seq>.jsonl` in the run's folder, where `<seq>` is the number of the stage's `stage_started` event. A stage run again after a fault or a resume gets a new file; the old one stays.
+- Lines are written as they arrive, so a stage that times out or loses its sandbox still leaves what it did up to then.
+- Every line is redacted for the credential before it is written, like all other worker output.
+- The ledger holds the file's path and the counts (turns, tool calls). It does not hold the lines.
+- A trajectory cannot hold anything from the hidden tests, because the worker never sees them. It stays on the host all the same, and nothing from it crosses to a later worker.
+
+The build and test sandboxes have no trajectory. Their record is the build log and the scorecard, which stay on the host as now.
+
+### Watching
+
+`airlock watch` follows a run until it closes. It can be started and stopped at any time, in another terminal, without affecting the run.
+
+```
+T-001-1  toy  iteration 2 of 4  12 min 05 s  $0.10 so far
+10:41:07  iteration 1  implement (fresh)   started
+10:41:19    read   spec/SPEC.md
+10:41:31    edit   src/convert.py
+10:41:40    bash   sh build.sh                         ok
+10:42:09    bash   git commit -m "Write convert"       ok
+10:42:11  iteration 1  implement           done   62 s  9 turns  $0.10
+10:42:14  iteration 1  collect             new_commit 9016b75
+10:42:39  iteration 1  validate            scored
+10:42:39  iteration 1  filter              not_passed  4 of 6 met
+10:42:40  iteration 2  implement (resumed) started
+```
+
+- Stage lines come from the ledger. The indented lines come from the trajectory of the worker stage now running: the tool, a short form of its input, and whether it succeeded. What the worker says is shown as its first line only.
+- Faults and their responses are printed as they happen.
+- Token counts are live. Dollars are as of the last finished worker stage, because Claude Code reports its cost when a run of it ends.
+- During `validate` there is only a stage line and a clock. `watch` never reads a scorecard, so it shows no more of the hidden tests than the verdict list.
+
 ## Budgets
 
 Set per lane: `iterations`, `ticket_usd`, `stage_minutes`. Turns are set per stage.
@@ -313,6 +357,7 @@ Set per lane: `iterations`, `ticket_usd`, `stage_minutes`. Turns are set per sta
 airlock check   [--lanes FILE]
 airlock run     --lane NAME [TICKET]        the named ticket, or the next one
 airlock status  [RUN]
+airlock watch   [RUN]                       follow a run live; the latest if none is named
 airlock report  RUN
 airlock resume  RUN
 airlock list
@@ -321,6 +366,7 @@ airlock list
 `run` exits 0 when the run passed, 1 when it failed, 2 when it stopped or could not start.
 
 - `list` prints one line per ticket in the lane: its id, title, and the state of its latest run (none, running, passed, failed, stopped).
+- `run` prints the same live view as `watch`; `--quiet` prints only the result.
 - `status` prints, for one run or the latest, the stage it is in, the iteration, the time and cost so far, and for a stopped run what it needs from a person.
 
 ## Changes to the sandbox package
@@ -328,6 +374,7 @@ airlock list
 - **The launcher fixes** found in the hand run (say why a sandbox failed; keep the worker's output when the copy-out fails; a keep-alive not called `sleep`) are being made now on `fix/launcher-diagnostics` and merge before this piece's work starts.
 - **A worker that can be held open.** A worker session object: start a sandbox with the repo and spec; run a command and get its exit status and output; copy the repo out; read the sandbox's state; close. Output redaction and the scan of the returned repo stay as they are and apply to every command and every copy-out. `airlock-sandbox worker` keeps its contract and is rebuilt on the session.
 - **A second provider profile** for a Console API key, chosen by the lane's credential kind.
+- **Output as it arrives.** The worker session can hand a command's output to its caller line by line while the command runs, each line redacted first. The token has no line break in it, so redacting by line misses nothing.
 - **Sandbox names are reported.** The worker session and `validate` tell their caller the name of each sandbox as it starts, so the engine can record it.
 
 ## GitHub
@@ -341,15 +388,16 @@ airlock list
 
 Small checks before the build, because the design leans on them:
 
-1. Claude Code's streaming JSON mode works in a worker sandbox and gives token counts per model call, and the cost difference between resumed runs still holds in that mode.
+1. Claude Code's streaming JSON mode works in a worker sandbox and gives token counts per model call, and the cost difference between resumed runs still holds in that mode. Also whether `openshell sandbox exec` passes the lines to the host as they are printed or holds them until the command ends.
 2. A Console API key held by a provider reaches the model API from a worker sandbox. The key travels in a different header from the subscription token.
 3. Whether killing a process group behaves the same in a worker sandbox and the test sandbox. The first hand-run worker reported it was denied.
 
-If 1 fails, the per-call figures come from the session's transcript file, copied out with the repo. If 2 fails, the API key is out of this piece and done-when 5 with it; Andy decides.
+If 1 fails, the per-call figures and the trajectory come from the session's transcript file, copied out with the repo. If the lines arrive only when the command ends, the trajectory is still kept, but `watch` shows a worker stage's actions only once it finishes. If 2 fails, the API key is out of this piece and done-when 5 with it; Andy decides.
 
 ## Testing
 
 - **Unit tests** with fakes for the sandbox package and GitHub: graph checks, the runner's routing, the ledger, the filter, what crosses, budgets, fault responses, resume.
+- **Observing**: the trajectory file is written line by line and redacted; `watch` prints the same lines from a ledger and trajectory read part-way and read whole; nothing in `watch` or `report` writes to the ledger.
 - **A scripted worker**: a plain program, used in place of Claude Code, that commits a wrong answer on the first round and the right one on the second. It drives the whole loop through real sandboxes and a local bare repo, with no model and no cost.
 - **Fault tests** with the scripted worker: a worker sandbox killed mid-stage gets a fresh worker; an engine killed mid-stage finishes after `resume`.
 - **One real end-to-end test** against `floyda/airlock-toy`, run only on request because it spends money and opens a pull request.
@@ -364,7 +412,7 @@ A toy ticket usually passes first time, which is why the repair loop is proven w
 3. Ledger, lanes and graph checks, tickets.
 4. Runner and stages, against fakes; then the scripted worker through real sandboxes.
 5. Forge adapter and `deliver`; reset the toy repo.
-6. Report and cold-cache flag.
+6. Report, cold-cache flag, trajectory and `watch`.
 7. Resume and fault tests.
 8. The real end-to-end run on the subscription; then one on the API key.
 9. Sandbox findings and roadmap update. Stop and review with Andy before piece 4.
