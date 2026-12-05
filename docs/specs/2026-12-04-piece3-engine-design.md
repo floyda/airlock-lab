@@ -1,6 +1,6 @@
 # Piece 3 design: the engine
 
-Status: draft for Andy's review, 4 December 2026. "Observing a run" added 5 December.
+Status: approved by Andy, 5 December 2026.
 Part of `docs/ROADMAP.md`, piece 3. Rests on two spikes: `docs/spikes/2026-12-04-piece3-hand-run.md` (one toy ticket run by hand) and `docs/spikes/2026-12-04-zeroshot-study.md` (ideas borrowed from zeroshot).
 
 ## Goal

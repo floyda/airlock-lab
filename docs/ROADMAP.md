@@ -36,7 +36,7 @@ All start as **private** GitHub repos.
 Rules carried over from the brief:
 
 - A worker gets `licence-spec` plus **one** implementation repo, never both, never this folder.
-- Each sandbox credential is a deploy key for one repo. No personal token or `gh` login in a sandbox.
+- No GitHub credential enters a sandbox: no deploy key, personal token or `gh` login. The host pushes (decided in piece 3).
 - The host picks the commit SHA; the validator builds that SHA and never talks to GitHub.
 
 ## Pieces, in order
@@ -47,10 +47,10 @@ Each piece gets its own design doc in `specs/`, written just before it is built.
 |---|---|---|---|---|
 | 1 | **Licence spec**: `SPEC.md`, `ACS.md`, `api/openapi.yaml` | Demo | 15 to 25 criteria exist, and two people could implement the format without talking | Done 2026-12-03 |
 | 2 | **Test harness and sandboxes**: airlock harness (scenario format, runner, scorecard, twins, broken-build runner); sandbox image, worker and validator policies, launcher | Toy | The toy's hidden tests pass on the good build and every broken build fails, inside a validator sandbox; a worker told to find the hidden tests comes back with nothing | Done 2026-12-04 |
-| 3 | **Engine**: graph runner, repair loop, AC filter, ledger, budgets; GitHub plumbing (deploy keys, branches, pull requests). One toy ticket is run by hand first, to learn what to automate. | Toy | A toy ticket goes from queue to gate passed and a pull request, with a real worker and no manual step | Not started |
+| 3 | **Engine**: graph runner, repair loop, AC filter, ledger, budgets; GitHub plumbing (branches, pull requests); trajectory files and a live view. One toy ticket was run by hand first, to learn what to automate. | Toy | A toy ticket goes from queue to gate passed and a pull request, with a real worker and no manual step | Design approved 2026-12-05 (`specs/2026-12-04-piece3-engine-design.md`); plan next |
 | 4 | **Harden the zones**: default-deny everywhere, credentials on host only, pinned base image | Toy | A worker told to find the holdouts comes back with nothing, with the whole loop running | Not started |
 | 5 | **Licence demo**: in `licence-holdouts`, the signer and device twins, reference script and hand-checked vectors, scenarios, broken builds; then tickets through the finished factory | Demo | A file the Rust side issued has been checked by the Python side; the cost of each run is known; every airlock change the demo forced is recorded as a finding | Not started |
-| later | Widen: agent team inside the worker, parallel tickets, fresh-tier rotation, telemetry | | Cost per verified merge can be quoted | |
+| later | Widen: agent team inside the worker, parallel tickets, fresh-tier rotation, dashboards and trends across runs | | Cost per verified merge can be quoted | |
 | later | Take it to work: Jira and GitLab adapters, a lane where a person approves every merge | | One engine runs both projects from one `lanes.yaml` | |
 
 The machinery (pieces 2 to 4) is finished on a **toy project** before the demo resumes, so airlock is never tuned to the demo. The toy lives in `airlock/examples/toy/`; piece 3 gives it its own small repo and tickets.
@@ -78,14 +78,18 @@ The machinery (pieces 2 to 4) is finished on a **toy project** before the demo r
 | 2026-12-03 | Sandbox runtime: **OpenShell with the MicroVM driver**. Each sandbox is a small VM with its own kernel. No separate Linux VM is needed. Checked in `spikes/2026-12-03-openshell-sandbox-check.md`. |
 | 2026-12-03 | The worker in piece 2's sandbox test uses Andy's **Claude subscription token**. |
 | 2026-12-04 | The worker's credential is held by an **OpenShell provider**, not passed into the sandbox: the sandbox holds a placeholder and the proxy adds the real token. Built on 4 December as a follow-on to piece 2; details in `airlock/docs/openshell-notes.md`. |
+| 2026-12-05 | The engine is **built from scratch in Python**; zeroshot is not forked. Its ideas are borrowed (`spikes/2026-12-04-zeroshot-study.md`). |
+| 2026-12-05 | **The host pushes**; a worker commits and has no route to GitHub. This replaces the brief's deploy key per sandbox. |
+| 2026-12-05 | A worker sandbox is **kept alive** between repair rounds and its conversation resumed; a fresh worker is the fallback. |
+| 2026-12-05 | The flow is a small **declared graph** in `lanes.yaml`. |
+| 2026-12-05 | The worker's credential is a **lane setting**: subscription token now, Console API key must also work. |
+| 2026-12-05 | GitHub stays on the **free plan**. It cannot protect a branch on a private repo; acceptable because the host is the only pusher. |
+| 2026-12-05 | Every worker stage keeps its **trajectory**, and a run can be watched live. Viewers only read the ledger and the files it points to. |
 
 ## Open decisions
 
 | Decision | Needed by |
 |---|---|
-| Subscription token or Console API key for unattended worker runs (cost per run) | Piece 3 |
-| GitHub plan: rulesets that force pull requests on private repos need Pro or Team | Piece 3 |
-| Runner language, and fork zeroshot or build | Piece 3 |
 | Judge model family (used only for error-message quality and API shape) | Piece 5 |
 | How the compiler cache is shared between sandboxes | Piece 5 |
 
@@ -96,4 +100,4 @@ From research on 2 December 2026; check before relying on them.
 - OpenShell: file limits and the network allow-list were checked on 3 December 2026 (`spikes/2026-12-03-openshell-sandbox-check.md`). Everything else listed here was settled building piece 2: custom MicroVM images, Claude Code headless inside a sandbox on the subscription token, and whether a worker can reach another sandbox or the hidden tests (it cannot) — see `spikes/2026-12-04-piece2-sandbox-test.md` and `airlock/docs/openshell-notes.md`.
 - Claude Code headless flags: `-p`, `--output-format json` and `--allowedTools` are in the official docs; `--max-budget-usd` was found only in community references.
 - Agent teams: experimental, `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`; teammates share the lead's permissions and are not isolated.
-- zeroshot: only its README was read.
+- zeroshot: studied on 4 December 2026 by a subagent (`spikes/2026-12-04-zeroshot-study.md`); its claims were not checked line by line.
