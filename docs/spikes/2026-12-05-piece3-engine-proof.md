@@ -4,7 +4,7 @@
 
 **Answer:** it does, on the subscription and on an API key. Both real runs passed on the first round in under a minute and a half, for under ten cents each. Two things were not seen with a real worker, because it got the work right first time: a repair round, and a cold cache. Both rest on tests. The final review found one clean-room hole (a worker's `.git` held earlier runs' branches); it is fixed.
 
-The code is on `airlock` branch `piece3-engine` at `9ac4005` (40 commits on `723bbda`), not yet merged.
+The code was merged to `airlock` `main` on 5 December (`809c9fa`).
 
 ## Done when
 
@@ -143,7 +143,7 @@ New from piece 3:
 - `resume`'s rule for rerunning `implement` looks at every iteration, not only the latest; `control` reaches into a private function of the runner.
 - About forty smaller notes from the reviews (test gaps, cosmetic output, unbounded buffers in the stream reader) are in the build ledger and were read by the final reviewer, who graded none above minor.
 
-## Still open on the toy
+## How the toy was left
 
-- Pull requests `#2` and `#3` on `floyda/airlock-toy` are open. `#1` (the hand run) was closed and its branches deleted before the runs.
-- The gateway provider `airlock-model-key` holds Andy's API key, encrypted, until it is deleted.
+- Pull requests `#2` and `#3` on `floyda/airlock-toy` were closed and their branches deleted after the merge; only `main` is left. Actions is off.
+- The gateway provider `airlock-model-key` keeps Andy's API key, encrypted, for the real demo.
