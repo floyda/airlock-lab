@@ -370,7 +370,7 @@ Expected: FAIL, `AttributeError: module 'airlock_sandbox.openshell' has no attri
 
 In `images/src/airlock_sandbox/openshell.py`, add `import threading` and change `from collections.abc import Iterator, Sequence` to `from collections.abc import Callable, Iterator, Sequence`.
 
-Rename `_state_note` to `state_note` everywhere in the file (its definition and the call in `_explained`), and in `images/tests/test_openshell.py` if a test calls it by name.
+Rename `_state_note` to `state_note` everywhere in the file (its definition and the call in `_explained`), and wherever a test calls it by name (`images/tests/test_sandbox_exec.py` does, and `images/tests/test_openshell.py` may).
 
 Add after `exec`:
 
