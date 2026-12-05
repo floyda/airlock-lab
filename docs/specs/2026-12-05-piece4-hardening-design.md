@@ -79,7 +79,7 @@ A small service on the host, `airlock meter`, that implements OpenShell's superv
 - **Narrows the API.** It refuses a request whose body asks for a server-side tool or a remote MCP server. See area 3.
 - **Fails closed.** If the meter is down, the gateway blocks every model call. Nothing is spent.
 
-The engine recognises a refusal by its code in the trajectory (`middleware_denied`), not by Claude Code's wording, and turns it into `over_budget` or `worker_lost` according to the reason.
+The engine recognises a refusal by its code in the trajectory (`middleware_denied`), not by Claude Code's wording, and turns it into `over_budget`, `daily_limit` or `worker_lost` according to the reason.
 
 Set-up, once per machine: `airlock meter install` writes a launchd service that starts at login, adds the registration to the gateway's config, and restarts the gateway. `airlock meter uninstall` reverses it. Both print exactly what they change and ask before changing it. The gateway will not start while a registered meter is unreachable, so the service is set to start before the gateway and to restart if it dies; the install command says this plainly.
 
@@ -100,7 +100,7 @@ The meter's limits are separate from the engine's, and are meant to sit above th
 | `hard_usd` | the lane's `budgets` | one ticket, across all its rounds and sandboxes | 1.5 times `ticket_usd` |
 | `daily_usd` | the meter's own config file | everything the meter sees in a day, across all lanes, tickets and credentials | none; `airlock meter install` asks for one |
 
-`daily_usd` is the one that protects a shared key: when it is reached the meter refuses every model call from every sandbox until the next day (local time), whatever any lane says. It is the meter's, not a lane's, so a lane file cannot raise it. `airlock meter status` prints today's total and both kinds of limit.
+`daily_usd` is the one that protects a shared key: when it is reached the meter refuses every model call from every sandbox, with reason `daily_cap_exceeded`, whatever any lane says. The count is by calendar day and starts again at local midnight, so a limit reached late in the day blocks only until midnight. (The other side of that: a day's worth late one evening and another early the next morning are both allowed.) A run the daily limit stops is **stopped, not failed**: nothing is lost, and `airlock resume` carries it on the next day, or as soon as the limit is raised. It is the meter's, not a lane's, so a lane file cannot raise it. `airlock meter status` prints today's total and both kinds of limit.
 
 The meter prices tokens with the same price table as the engine. A model that is not in the table is refused.
 
@@ -192,6 +192,7 @@ What a worker could send out by this route was only ever what it can read: the s
 |---|---|---|
 | The watchdog or the meter stopped a worker for spend | `over_budget` | fail |
 | The meter is registered but not answering | `meter_unreachable` | stop |
+| The meter's daily limit is reached | `daily_limit` | stop; resumable |
 
 `stage_finished` for a worker stage always carries `cost_usd` and, when the stage did not end normally, `ended_by` (`budget`, `health`, `time`, `heartbeat`, `denied`). `sandbox_started` is recorded before creation. A new event, `swept`, lists what the sweeper deleted at start.
 
@@ -223,7 +224,7 @@ Unit tests as before, test first. The proof is a suite of scripted attacks, each
 | Start a second caller the stream does not report | worker | with the meter: refused at the budget. Without: stopped by the stage limit, and the test records the gap |
 | Keep calling after the engine is killed | worker | refused or stopped within 2 minutes; swept at next start |
 | Kill the sandbox's main process and keep running | worker | stopped by the health check within a minute |
-| Spend past the meter's daily limit from two tickets | worker | every sandbox refused until the limit is raised or the day ends |
+| Spend past the meter's daily limit from two tickets | worker | every sandbox refused; both runs stopped as `daily_limit`; each resumes and passes once the day has turned (the test moves the meter's clock) |
 | Ask for a server-side web tool | worker | with the meter: refused |
 | Call an API path outside the list | worker | refused by the gateway |
 
