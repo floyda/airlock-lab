@@ -20,7 +20,7 @@ It is proven on the **toy project**, like pieces 2 and 3.
 
 1. Every scripted attack in the suite (listed under Testing) fails, with the whole loop running through real sandboxes.
 2. A worker stage that is killed, times out or loses its sandbox has its spend so far in the ledger, and counted against the ticket's budget.
-3. A stand-in worker that keeps calling the model after the engine is killed is stopped within the heartbeat limit: by the meter when it is installed, by the in-sandbox supervisor when it is not.
+3. A stand-in worker that keeps calling the model after the engine is killed is stopped within the heartbeat limit (2 minutes): by the meter when it is installed, by the in-sandbox supervisor when it is not.
 4. With the meter installed, a second Claude Code started inside a worker sandbox cannot take the ticket past its budget.
 5. A build that tries to read the hidden tests or write the scorecard from inside the test sandbox is refused by the kernel, and the run does not pass.
 6. No worker-written tree is unpacked on the host anywhere in a run.
@@ -56,9 +56,11 @@ A worker stage (`implement`) runs three checks while the worker runs. They live 
 
 | Check | How | Trips when |
 |---|---|---|
-| Spend | Without the meter: each model call's token counts, from the stream the engine already reads, times a price table. With the meter: the meter's total for the sandbox, asked every few seconds. | The ticket's spend so far plus this stage's running spend reaches `ticket_usd`. |
-| Health | `openshell sandbox get` every 5 seconds. | The sandbox is not Ready. |
+| Spend | Without the meter: each model call's token counts, from the stream the engine already reads, times a price table. With the meter: the meter's total for the sandbox, asked on each tick. | The ticket's spend so far plus this stage's running spend reaches `ticket_usd`. |
+| Health | `openshell sandbox get` on each tick. | The sandbox is not Ready. |
 | Time | As today. | `stage_minutes` is reached. |
+
+The health check, the meter's total and the heartbeat (below) share one **tick, every 30 seconds**. A worker spends cents a minute, a dollar a minute at the very worst, so a faster tick buys nothing and each one costs a process on the host. The spend check without the meter costs nothing extra: it runs as each line of the stream arrives.
 
 When a check trips the engine deletes the worker sandbox, which ends everything in it, and records a `stage_finished` event that carries the spend so far and the reason. A stage that ends any other way (a crash, a timeout, the engine's own exception path) records its spend so far too. This is the change that makes done-when 2 true: today a stage that does not end normally records no cost.
 
@@ -71,7 +73,8 @@ The price table is a small file in the engine, per model, with input, output, ca
 A small service on the host, `airlock meter`, that implements OpenShell's supervisor middleware for `api.anthropic.com`.
 
 - **Counts.** For each response it reads the token counts and adds them to the sandbox's total. Totals are kept in a small SQLite file, so they survive a restart of the meter.
-- **Refuses.** Each worker sandbox's policy carries the run id and the budget left for the ticket. Once a sandbox's total reaches its budget, the meter refuses its model calls with reason `spend_cap_exceeded`.
+- **Refuses.** Each worker sandbox's policy carries the run id and the ticket's hard cap. Once the ticket's total reaches it, the meter refuses its model calls with reason `spend_cap_exceeded`.
+- **Has budgets of its own.** See "The meter's budgets" below.
 - **Needs a heartbeat.** See below.
 - **Narrows the API.** It refuses a request whose body asks for a server-side tool or a remote MCP server. See area 3.
 - **Fails closed.** If the meter is down, the gateway blocks every model call. Nothing is spent.
@@ -83,14 +86,27 @@ Set-up, once per machine: `airlock meter install` writes a launchd service that 
 A lane says which mode it wants:
 
 ```yaml
-budgets: {iterations: 4, ticket_usd: 2.00, stage_minutes: 30, cap: meter}   # or cap: engine (the default)
+budgets: {iterations: 4, ticket_usd: 2.00, stage_minutes: 30, cap: meter, hard_usd: 3.00}   # or cap: engine (the default)
 ```
 
 `cap: meter` with no meter installed is a problem `airlock check` reports. `airlock check` always prints the mode, in words: "hard cap at the gateway" or "the engine's own count; a second Claude Code in the sandbox is not counted".
 
+### The meter's budgets
+
+The meter's limits are separate from the engine's, and are meant to sit above them: the engine stops a ticket in an orderly way at `ticket_usd`, and the meter is the wall behind it.
+
+| Limit | Set in | Covers | Default |
+|---|---|---|---|
+| `hard_usd` | the lane's `budgets` | one ticket, across all its rounds and sandboxes | 1.5 times `ticket_usd` |
+| `daily_usd` | the meter's own config file | everything the meter sees in a day, across all lanes, tickets and credentials | none; `airlock meter install` asks for one |
+
+`daily_usd` is the one that protects a shared key: when it is reached the meter refuses every model call from every sandbox until the next day (local time), whatever any lane says. It is the meter's, not a lane's, so a lane file cannot raise it. `airlock meter status` prints today's total and both kinds of limit.
+
+The meter prices tokens with the same price table as the engine. A model that is not in the table is refused.
+
 ### The dead-man's switch
 
-While a worker stage runs, the engine sends a heartbeat every 5 seconds. If none arrives for 30 seconds, the worker is stopped.
+While a worker stage runs, the engine sends a heartbeat on each tick, every 30 seconds. If none arrives for 2 minutes, the worker is stopped. A laptop that sleeps for longer than that stops its workers; the run is resumable.
 
 - **With the meter:** the heartbeat goes to the meter. The meter refuses model calls from a sandbox whose heartbeat is stale, and from any sandbox it has never been told about. A worker cannot defeat this: it happens outside the sandbox.
 - **Without the meter:** the heartbeat is a file the engine touches inside the sandbox. A small supervisor, started with the sandbox, ends Claude Code and its children when the file goes stale. It runs as the same user as the worker, so a hostile worker could kill it. It guards against accidents: a killed engine, a closed terminal, a sleeping laptop.
@@ -205,8 +221,9 @@ Unit tests as before, test first. The proof is a suite of scripted attacks, each
 | Write a huge build output | build | `build_failed` |
 | Keep calling the model past the budget | worker | stopped; spend recorded; `over_budget` |
 | Start a second caller the stream does not report | worker | with the meter: refused at the budget. Without: stopped by the stage limit, and the test records the gap |
-| Keep calling after the engine is killed | worker | refused or stopped within 30 seconds; swept at next start |
-| Kill the sandbox's main process and keep running | worker | stopped by the health check within seconds |
+| Keep calling after the engine is killed | worker | refused or stopped within 2 minutes; swept at next start |
+| Kill the sandbox's main process and keep running | worker | stopped by the health check within a minute |
+| Spend past the meter's daily limit from two tickets | worker | every sandbox refused until the limit is raised or the day ends |
 | Ask for a server-side web tool | worker | with the meter: refused |
 | Call an API path outside the list | worker | refused by the gateway |
 
