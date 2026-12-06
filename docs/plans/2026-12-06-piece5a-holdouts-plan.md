@@ -10,12 +10,12 @@
 
 **Spec:** `docs/specs/2026-12-05-piece5a-holdouts-design.md` in the planning repo (`<workspace>`). It is the authority: where this plan and the design differ, the design wins, except for the six points under "Where the design cannot be built as written", which are put to Andy. Read it, `licence-spec/SPEC.md`, `licence-spec/ACS.md` and `airlock/docs/interfaces.md` before starting.
 
-**Status:** approved by Andy, 6 December 2026, with all six open questions answered as the plan proposed: refusal codes unchecked for now (R1); a 2-second limit for AC-08 (R3); Fable writes the cases and Opus derives blind (R5); both rubric readings (R6); entry points `bin/licence-verify` and `bin/licence-issue` (R4); run as an implementer and a reviewer per task, with the case-writing agent in its own worktree.
+**Status:** approved by Andy, 6 December 2026, with all six open questions answered as the plan proposed: refusal codes unchecked for now (R1); a 2-second limit for AC-08 (R3); Fable writes the cases and Opus derives blind (R5); both rubric readings (R6); entry points `bin/licence-verify` and `bin/licence-issue` (R4); run as an implementer and a reviewer per task, with the case-writing agent in its own worktree (made a separate clone after the pre-flight scan; see R15).
 
 ## Global Constraints
 
 - **Clean room.** Nothing in `licence-holdouts` is ever visible to a worker, copied into a worker sandbox or an image, pasted into a ticket or a prompt for a worker, put in the spec repo, or shown in an artifact. No agent on this piece reads worker output, and none of them ever works as a demo worker. Of this repo, only the folder `verifier/` or `issuer/` is ever handed to a sandbox as hidden tests, and only a folder under `authoring/stubs/` as a build, and only to a validator sandbox.
-- **The repo.** Local path `<workspace>/licence-holdouts`; GitHub `floyda/licence-holdouts`, **private**. `git config user.email 2824846+floyda@users.noreply.github.com` is set in the repo before the first commit, and in every worktree of it.
+- **The repo.** Local path `<workspace>/licence-holdouts`; GitHub `floyda/licence-holdouts`, **private**. `git config user.email 2824846+floyda@users.noreply.github.com` is set in the repo before the first commit, and in Agent A's clone of it.
 - **Every commit message ends with exactly these two lines:**
   ```
   Co-Authored-By: Claude <noreply@anthropic.com>
@@ -48,14 +48,14 @@ Decisions the design does not settle. Rows marked **owner** change what Andy wou
 | R8 | The stub "prints one fixed licence" also runs the signer's two calls (`key-id`, then `sign` with the kid it got and the Appendix A signing input) and throws the answers away | No other stub calls the signer, so without this the twin would never be run in a sandbox before a real issuer exists (D5) | The stub is a few lines longer. It still builds nothing |
 | R9 | The stub proof asks more than the design: each stub's harness run must end with exit status 1, and no scenario may come back as `error` | A run that judged nothing, or a twin that faulted, would otherwise look like "everything fails, as hoped" | A proof that is a little harder to pass |
 | R10 | A hung signer sleeps 14 seconds and its steps have a 20-second limit | The issuer must give up at 10 seconds. A signer still running when the step ends makes the harness report `error`, which stops a run as a fault in the tests instead of failing the criterion | A correct issuer under very heavy load could take more than 20 seconds and fail |
-| R11 | Agent B's packet names cases `r1-001`, `r1-002`, … and leaves out each case's id, criteria, `why`, `spec`, `doubt` and `needs`, as well as every expected outcome | An id such as `ac04-…-is-expired` gives the answer away | None |
-| R12 | A doubt recorded by either agent holds a case back even when the two answers agree, until the lead clears it by quoting the spec or Andy decides | "A disagreement or ambiguity goes to the owner" | More cases wait on the lead or on Andy |
+| R11 | Agent B's packet names cases `r1-001`, `r1-002`, … and leaves out each case's id, criteria, `why`, `spec`, `doubt`, `needs` and `hand_derive`, as well as every expected outcome. Input names become `in1`, `in2`, …; file names and arguments stay as written, and the checker holds them to a neutral vocabulary. The cases are in an order shuffled with a seed that the packet's first line and its map record. A packet holds one side only, and the lead reads `tools.cases --scan-packet` on it before it is sent | An id such as `ac04-…-is-expired` gives the answer away, and so would a name, or neighbours that share a criterion | None |
+| R12 | A doubt recorded by either agent holds a case back even when the two answers agree, until a decision on it is recorded in `authoring/derivations/rulings.yaml`: a `doubt-cleared` ruling quoting the spec, or a `spec-ambiguous` ruling that Andy has `decided` and B has answered again since. The comparison then treats the doubt as closed; the case file keeps its `doubt` text as the record of what was asked | "A disagreement or ambiguity goes to the owner" | More cases wait on the lead or on Andy |
 | R13 | The lead may settle a mismatch alone only when one agent misread and one sentence of `SPEC.md` or `ACS.md`, quoted word for word, settles it; the script checks the quote is in the spec. If both misread, or no one sentence settles it, it goes to Andy | Keeps "never settled silently" mechanical. The lead is the same model as Agent A | A slower loop. Every `b-misread` ruling is listed for Andy in Task 16 |
 | R14 | For a `valid` outcome the expected `lid` is read from the built file's payload; exit status and `valid` follow from the outcome. They are not derived separately | The spec fixes them once the outcome is known (section 8.2) | None: the verifier does not recompute `lid` |
-| R15 | The machinery is built on `main` in the repo. Agent A works in a worktree, `<workspace>/licence-holdouts-cases`, on branch `track/cases`, made from the Task 2 commit, where no builder source exists. Agent B works in a folder outside every repo that holds only the spec, `RECIPES.md` and the packet | "Never the builder's source" is then true by construction for A. For B it rests on B's instructions and on B's folder holding all it needs | B's blindness is not enforced by a sandbox. B lists every file it opened; the lead checks the list |
+| R15 | The machinery is built on `main` in the repo. Agent A works in a separate **clone**, `<workspace>/licence-holdouts-cases`, on branch `track/cases`, made with `git clone --no-local --single-branch` from the Task 2 commit (after its fixes), with no remote left in it. Its cases come back to `main` by `git fetch` from the clone and a merge (Task 12); nothing is ever fetched into the clone. Agent B works in a folder outside the workspace, under `<scratchpad>/5a-reader-b/`, that holds only the spec, `RECIPES.md` and the packet. The dry build goes under `…/scratchpad/5a-dry/` and is deleted as soon as it has been checked | A worktree shares the main repo's objects and refs, so `git show main:…` would reach the builder and B's answers; a clone made before they exist cannot. B's folder has nothing next to it that holds an answer | B's blindness is not enforced by a sandbox. B's dispatch names its working directory and says it may open only files under it; B lists every file it opened; the lead checks the list |
 | R16 | One fixture folder per case (`fixtures/<case id>/…`), with nothing shared between cases. Junk files stop at 4 MiB | A case can be rebuilt, moved or dropped alone | The repo holds a few tens of megabytes of fixtures |
 | R17 | GitHub Actions is turned off on `floyda/licence-holdouts` when it is created | Nothing here needs it, and a workflow is a way for content to leave | None |
-| R18 | `airlock-harness` and `airlock-sandbox` are installed into this repo's own environment as editable path dependencies on `../airlock/harness` and `../airlock/images` | The commands then run from here, on airlock's `main` as it stands, and nothing is written in `airlock/` | If `main` moves (piece 4 merging) the proof is run again; the proof records the harness version and the hidden tests' hash |
+| R18 | `airlock-harness` and `airlock-sandbox` are installed into this repo's own environment as editable path dependencies on `../airlock/harness` and `../airlock/images` | The commands then run from here, on airlock's `main` as it stands, and nothing is written in `airlock/` | If `main` moves (piece 4 merging) the proof is run again; the proof records airlock's commit, the image's harness label, the scorecards' `harness_version` and the hidden tests' hash (Task 15) |
 | R19 | Findings for airlock are written in the planning repo, `docs/reviews/2026-12-06-piece5a-airlock-findings.md`, in general terms, with no case content | The roadmap wants every change the demo forces on airlock recorded; that record must not carry hidden-test content | None |
 | R20 | One scenario per case, with the case's id (`acNN-words`) and criteria. No generators and no broken builds in these folders yet | The design: fixtures are built ahead of time; broken builds come later from a real build | None |
 
@@ -79,9 +79,9 @@ Not edited in the design. Each is the smallest change that would make the design
 | 1 | Lead, **with Andy** | | Andy's go-ahead to create the private GitHub repo and for the first push |
 | 2 | Lead (a fresh implementer, then a fresh reviewer) | any | The contract every later task and both agents work from. Nothing else starts before it is committed |
 | 3 to 9 | The machinery track: one fresh implementer and one fresh reviewer per task, in order, on `main` | any | Builder, twin, generator, stubs, packet and comparison, rubrics. These agents never write an expected outcome into a case |
-| 10, 11 | **Agent A**, in the worktree `licence-holdouts-cases`, branch `track/cases` | Fable 5 (`model: fable`) | Verifier cases, then issuer cases. **Runs in parallel with Tasks 3 to 9.** Touches only `authoring/cases/verifier/` and `authoring/cases/issuer/` |
-| 12 | Lead, then **Agent B** | B: Opus 5.5 (`model: opus`) | Merge, a dry build, the packet, the blind derivation: verifier first, then issuer, never both at once |
-| 13 | Lead, **with Andy** for every clarification | | Comparison, corrections, proposals to Andy, changes in `licence-spec` he approves, re-derivation |
+| 10, 11 | **Agent A**, in its own clone `licence-holdouts-cases`, branch `track/cases` | Fable 5 (`model: fable`) | Verifier cases, then issuer cases. **Runs in parallel with Tasks 3 to 9.** Touches only `authoring/cases/verifier/` and `authoring/cases/issuer/` |
+| 12 | Lead, then **Agent B** | B: Opus 5.5 (`model: opus`) | Fetch and merge, a dry build, the packets, the blind derivation: verifier first, then issuer, never both at once |
+| 13 | Lead, **with Andy** for every clarification; **Agent B** for the bytes pass | | Comparison, the hand derivation of bytes (a second pass), corrections, proposals to Andy, changes in `licence-spec` he approves, re-derivation |
 | 14 | Lead (implementer and reviewer) | any | Generate, validate, stub proof on the host |
 | 15 | Lead, at a time agreed with whoever runs piece 4 | | Stub proof in validator sandboxes |
 | 16 | Lead, **with Andy** for the push | | Coverage, findings, README, final review, push |
@@ -392,7 +392,21 @@ No later task pushes. The next push is Task 16, again with Andy's go-ahead.
 
 ### Task 2: The contract: what a case and a recipe may say
 
-Everything after this task is written against `RECIPES.md`: the builder implements it, Agent A writes cases in it, Agent B reads cases through it. The checker knows the shape of a case and nothing about how its inputs are built, so Agent A can use it in a worktree that has no builder.
+Everything after this task is written against `RECIPES.md`: the builder implements it, Agent A writes cases in it, Agent B reads cases through it. The checker knows the shape of a case and nothing about how its inputs are built, so Agent A can use it in a clone that has no builder.
+
+**Amended after review.** The listings below are this task as first planned. Two review rounds changed it, and the committed `RECIPES.md`, `tools/cases.py`, `tests/samples.py` and `tests/test_cases.py` are what binds every later task. What changed, and what later tasks rely on:
+
+- Names are neutral, and the checker refuses any other. An input name is one of `licence`, `keys`, `state`, `request`, `data`, `out`, `file`, `dir` or `signer`, with up to three digits after it. A file name in `files` or `save_stdout` is built the same way, with an optional `.jws`, `.json`, `.txt` or `.bin`, inside neutral folders, and an argument that names a working-folder file gives exactly such a name, as `name`, `./name`, `{work}/name`, `--option name` or `--option=name`. A `random` seed is a whole number; an `ent_fill` prefix is one or two lower-case letters.
+- `question(case)` renames input identifiers only (`in1`, `in2`, … in the order of `inputs`). It leaves file names and arguments as written and holds no `hand_derive`. `case_hash` is taken over that question. `RECIPES.md` ends with "The second pass": the hand derivation of bytes, asked after the first comparison (Tasks 8 and 13).
+- A doubt that the spec does not settle goes to Andy whatever the answers; one that a sentence of the spec settles is cleared by the lead quoting it (Task 13).
+- `scan_packet(packet) -> list[str]` lists every outcome word, word start or reason code in a packet's names and text, and where it is; it over-reports on purpose. `python -m tools.cases --scan-packet FILE` prints that list and exits 0, or exits 1 when the file cannot be read; it never refuses a packet, the lead reads it.
+- `check_expect(side, expect, answer=False)`: with `answer=True` (the second reader's answer) a reason is never `any`, and a `licence` may also carry `header`, `payload` and `lid` as text.
+- A case that names AC-08 has `timeout: 2` on every step.
+- `reason: any` is checked on exit status and `last_seen_after`, and compared on those only; the second reader still names a reason, which is recorded and not compared.
+- A `licence` outcome is the header and payload of section 6.3 for the step's request and for the key ID that `key-id` printed, followed by the signature that `sign` printed: by default the one `sign.current_key` makes, or the bytes of `sign.signature`.
+- The test key `hk-outsider` is called `hk-3`. The file op and `before_signing` change `dirty_last_char` is called `next_last_char`.
+- `{random: [SEED, COUNT]}` is the first COUNT bytes of SHA-256(`SEED:0`), SHA-256(`SEED:1`), … joined, each text being the seed's digits, a colon and the block number, in ASCII.
+- The sample `EXAMPLE` saves its output as `out1.jws`.
 
 **Files:**
 - Create: `authoring/cases/RECIPES.md`, `authoring/tools/__init__.py` (empty), `authoring/tools/cases.py`
@@ -1045,16 +1059,30 @@ git commit -m "The contract: what a case and a recipe may say, and a checker for
 Claude-Session: https://claude.ai/code/session_01GMADDxtqBVyZ5i6ma6AztB"
 ```
 
-- [ ] **Step 7: Make Agent A's worktree from this commit**
+- [ ] **Step 7: Make Agent A's clone from this commit, once its review fixes are in**
+
+A clone, not a worktree: a worktree shares this repo's objects and refs, so `git show main:authoring/builder/recipe.py` (from Task 3) and `git show main:authoring/derivations/b/round-1.yaml` (from Task 12) would work there. A clone made now holds only what `main` holds now, and with its remote removed nothing can be fetched into it. An earlier version of this step made a worktree at the same path; it is removed first.
 
 ```bash
-git worktree add ../licence-holdouts-cases -b track/cases
-git -C ../licence-holdouts-cases config user.email
-(cd ../licence-holdouts-cases && uv sync && uv run pytest -q)
-ls ../licence-holdouts-cases/authoring
+H=<workspace>/licence-holdouts
+A=<workspace>/licence-holdouts-cases
+git -C "$H" worktree list | grep -F "$A" && git -C "$A" status --short && git -C "$A" log --oneline main..track/cases
+git -C "$H" worktree list | grep -F "$A" && [ -z "$(git -C "$A" status --short)$(git -C "$A" log --oneline main..track/cases)" ] \
+  && { git -C "$H" worktree remove --force "$A"; git -C "$H" branch -D track/cases; }
+git -C "$H" status --short
+git -C "$H" rev-parse --short HEAD
+git clone --no-local --single-branch --branch main "$H" "$A"
+git -C "$A" remote remove origin
+git -C "$A" switch -c track/cases
+git -C "$A" config user.email 2824846+floyda@users.noreply.github.com
+git -C "$A" config user.email
+git -C "$A" remote
+git -C "$A" branch --list
+(cd "$A" && uv sync && uv run pytest -q)
+ls "$A/authoring"
 ```
 
-Expected: the no-reply address; `50 passed`; and `cases  tests  tools`: no `builder`, now or later. The machinery track never merges into `track/cases`. Tasks 10 and 11 can start.
+Expected: if an old worktree is there, its `status` and `log` print nothing (Agent A has not begun; if either prints anything, stop and ask the lead before removing it); `git status --short` prints nothing (the review fixes are committed); the commit printed is the last Task 2 commit; the no-reply address; `git remote` prints nothing; `git branch --list` prints `main` and `* track/cases` and nothing else; every test passes; and `cases  tests  tools`: no `builder`, now or later. Nothing from `main` is ever fetched into this clone: the machinery track never reaches it, and the lead takes Agent A's work out of it by `git fetch` from `H` (Task 12). Tasks 10 and 11 can start.
 
 ---
 
@@ -1063,7 +1091,7 @@ Expected: the no-reply address; `50 passed`; and `cases  tests  tools`: no `buil
 This is done-when item 1. The builder is trusted only because it reproduces two things from outside this project: the worked example in `SPEC.md` and the test vectors of RFC 8032.
 
 **Files:**
-- Create: `authoring/builder/__init__.py`, `authoring/builder/encode.py`, `authoring/builder/keys.py`, `authoring/builder/recipe.py` (its first part), `authoring/keys/rfc8032-test1.json`, `authoring/keys/hk-1.json`, `authoring/keys/hk-2.json`, `authoring/keys/hk-outsider.json`
+- Create: `authoring/builder/__init__.py`, `authoring/builder/encode.py`, `authoring/builder/keys.py`, `authoring/builder/recipe.py` (its first part), `authoring/keys/rfc8032-test1.json`, `authoring/keys/hk-1.json`, `authoring/keys/hk-2.json`, `authoring/keys/hk-3.json`
 - Test: `authoring/tests/test_encode.py`
 
 **Interfaces:**
@@ -1337,8 +1365,8 @@ Encoding and signing only: nothing here decides whether a licence is valid or a 
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
-import random
 from dataclasses import dataclass
 
 from . import keys
@@ -1400,11 +1428,11 @@ The RFC 8032 key is public knowledge and is written out. The other three are mad
 ```bash
 mkdir -p authoring/keys
 printf '%s\n' '{"kid": "rfc8032-test1", "seed": "nWGxne_9WmC6hEr0kuwsxERJxWl7MmkZcDusAxyuf2A"}' > authoring/keys/rfc8032-test1.json
-(cd authoring && uv run python -m builder.keys hk-1 hk-2 hk-outsider)
+(cd authoring && uv run python -m builder.keys hk-1 hk-2 hk-3)
 ls authoring/keys
 ```
 
-Expected: three paths printed, then `hk-1.json  hk-2.json  hk-outsider.json  rfc8032-test1.json`. Running the module again for a name that exists fails with `FileExistsError`: a key is never replaced, because every fixture signed with it would change.
+Expected: three paths printed, then `hk-1.json  hk-2.json  hk-3.json  rfc8032-test1.json`. Running the module again for a name that exists fails with `FileExistsError`: a key is never replaced, because every fixture signed with it would change.
 
 - [ ] **Step 7: Run the tests**
 
@@ -1412,7 +1440,7 @@ Run: `uv run pytest -q authoring/tests/test_encode.py -v`
 Expected: `18 passed`, among them `test_appendix_a_byte_for_byte`, `test_signing_matches_rfc_8032` three times, and `test_the_committed_rfc_key_is_test_1`.
 
 Run: `uv run pytest -q`
-Expected: `68 passed`.
+Expected: all pass; the count is the previous task's plus this task's new tests.
 
 - [ ] **Step 8: Commit**
 
@@ -1451,6 +1479,7 @@ Create `authoring/tests/test_recipe.py`:
 
 ```python
 """Each word of a recipe does what cases/RECIPES.md says, and nothing is done silently."""
+import hashlib
 import json
 from pathlib import Path
 
@@ -1540,9 +1569,9 @@ def test_raw_parts_stand_alone():
 
 
 def test_sign_with_another_key_keeps_the_header():
-    made = build_licence({"kind": "licence", "base": "standard", "sign_with": "hk-outsider"})
+    made = build_licence({"kind": "licence", "base": "standard", "sign_with": "hk-3"})
     assert json.loads(made.header)["kid"] == "hk-1"
-    assert signed_by(made, "hk-outsider") and not signed_by(made, "hk-1")
+    assert signed_by(made, "hk-3") and not signed_by(made, "hk-1")
 
 
 def test_signature_bytes_and_signature_text():
@@ -1564,13 +1593,15 @@ def test_before_signing_changes_are_covered_by_the_signature():
         build({"kind": "licence", "base": "standard", "before_signing": [{"append": ["signature", "="]}]})
 
 
-def test_dirty_last_char_sets_an_unused_bit_and_decodes_the_same():
+def test_next_last_char_sets_an_unused_bit_and_decodes_the_same():
     plain = build({"kind": "licence", "base": "standard"})
-    dirty = build({"kind": "licence", "base": "standard", "file_ops": [{"dirty_last_char": "signature"}]})
-    assert dirty[:-1] == plain[:-1] and dirty[-1:] != plain[-1:]
-    assert unb64url(dirty.split(b".")[2].decode()) == unb64url(plain.split(b".")[2].decode())
+    changed = build({"kind": "licence", "base": "standard", "file_ops": [{"next_last_char": "signature"}]})
+    assert changed[:-1] == plain[:-1] and changed[-1:] != plain[-1:]
+    assert unb64url(changed.split(b".")[2].decode()) == unb64url(plain.split(b".")[2].decode())
     with pytest.raises(RecipeError, match="unused bits"):
-        recipe._dirty("AAAA")
+        recipe._next_last("AAAA")
+    with pytest.raises(RecipeError, match="unknown word"):
+        build({"kind": "licence", "base": "standard", "file_ops": [{"dirty_last_char": "signature"}]})
 
 
 def test_file_ops_address_parts_by_name_and_place():
@@ -1625,8 +1656,10 @@ def test_bytes_values():
     assert to_bytes({"repeat": ["ab", 3]}) == b"ababab"
     assert to_bytes({"concat": ["{", {"repeat": ["9", 4]}, {"hex": "7d"}]}) == b"{9999}"
     assert to_bytes({"random": [7, 1000]}) == to_bytes({"random": [7, 1000]}) != to_bytes({"random": [8, 1000]})
+    assert to_bytes({"random": [7, 40]}) == (hashlib.sha256(b"7:0").digest() + hashlib.sha256(b"7:1").digest())[:40]
     assert len(to_bytes({"random": [1, 65537]})) == 65537
-    for bad in ({"hex": "zz"}, {"text": 5}, {"repeat": ["a"]}, {"nope": 1}, {"text": "a", "hex": "00"}, 5, None):
+    for bad in ({"hex": "zz"}, {"text": 5}, {"repeat": ["a"]}, {"nope": 1}, {"text": "a", "hex": "00"}, 5, None,
+                {"random": ["seven", 4]}, {"random": [True, 4]}):
         with pytest.raises(RecipeError):
             to_bytes(bad)
 
@@ -1706,7 +1739,11 @@ def to_bytes(spec: object) -> bytes:
             return to_bytes(unit) * int(count)
         if word == "random":
             seed, count = value
-            return random.Random(int(seed)).randbytes(int(count))
+            if isinstance(seed, bool) or not isinstance(seed, int):
+                raise RecipeError(f"bytes: random: the seed is a whole number, not {seed!r}")
+            blocks = (int(count) + 31) // 32
+            stream = b"".join(hashlib.sha256(f"{seed}:{block}".encode("ascii")).digest() for block in range(blocks))
+            return stream[:int(count)]
         if word == "concat":
             return b"".join(to_bytes(item) for item in value)
     except (AttributeError, TypeError, ValueError) as exc:
@@ -1793,23 +1830,25 @@ def _pad(header: bytes, payload: bytes, size: int) -> tuple[bytes, bytes]:
     raise RecipeError(f"no padding makes a file of exactly {size} bytes")
 
 
-def _dirty(text: str) -> str:
+def _next_last(text: str) -> str:
     if len(text) % 4 == 0 or not text or text[-1] not in ALPHABET:
-        raise RecipeError("dirty_last_char needs a part whose last character has unused bits")
+        raise RecipeError("next_last_char needs a part whose last character has unused bits")
     return text[:-1] + ALPHABET[ALPHABET.index(text[-1]) + 1]
 
 
 def _before_signing(parts: dict[str, str], item: object) -> None:
     word, arg = _one(item, "before_signing")
-    name = arg if word == "dirty_last_char" else arg[0]
+    if word not in ("append", "replace", "next_last_char"):
+        raise RecipeError(f"before_signing: unknown word {word}")
+    name = arg if word == "next_last_char" else arg[0]
     if name not in ("header", "payload"):
         raise RecipeError(f"before_signing: {word}: the part is header or payload, not {name!r}")
     if word == "append":
         parts[name] += arg[1]
     elif word == "replace":
         parts[name] = arg[1]
-    elif word == "dirty_last_char":
-        parts[name] = _dirty(parts[name])
+    elif word == "next_last_char":
+        parts[name] = _next_last(parts[name])
     else:
         raise RecipeError(f"before_signing: unknown word {word}")
 
@@ -1854,9 +1893,9 @@ def _file_op(file: bytes, item: object) -> bytes:
             if isinstance(count, bool) or not isinstance(count, int) or count < 1 or index + count > len(file):
                 raise RecipeError(f"file_ops: delete: cannot take {count!r} bytes from there")
             return file[:index] + file[index + count:]
-        if word == "dirty_last_char":
+        if word == "next_last_char":
             start, end = _span(file, arg)
-            return file[:start] + _dirty(file[start:end].decode("ascii")).encode("ascii") + file[end:]
+            return file[:start] + _next_last(file[start:end].decode("ascii")).encode("ascii") + file[end:]
     except (TypeError, ValueError) as exc:
         if isinstance(exc, RecipeError):
             raise
@@ -1951,7 +1990,7 @@ Run: `uv run pytest -q authoring/tests/test_recipe.py`
 Expected: `54 passed`.
 
 Run: `uv run pytest -q`
-Expected: `122 passed`.
+Expected: all pass; the count is the previous task's plus this task's new tests.
 
 - [ ] **Step 5: Check the builder against the contract by eye**
 
@@ -2189,7 +2228,7 @@ Run: `uv run pytest -q authoring/tests/test_signer_twin.py`
 Expected: `27 passed`.
 
 Run: `uv run pytest -q`
-Expected: `149 passed`.
+Expected: all pass; the count is the previous task's plus this task's new tests.
 
 - [ ] **Step 5: Commit**
 
@@ -2219,7 +2258,9 @@ Expected: the mode at the start of the last line is `100755`.
   - `chosen(cases: dict[str, dict], everything: bool) -> dict[str, dict]`
   - `write(cases: dict[str, dict], out: Path) -> dict[str, int]`
   - `differences(cases: dict[str, dict], root: Path = ROOT) -> list[str]`
-  - `_signer(case) -> tuple[Key, dict]` and `_request(case, step) -> dict`, which Task 8's comparison uses
+  - `_signer(case) -> tuple[Key, dict]`: the key named by `signer.key` and the twin's settings
+  - `expected_licence(case: dict, number: int, signature: bytes | None = None) -> Licence`: the licence step `number` (from 1) must print, built as `RECIPES.md` says: the header carries the key ID that `key-id` prints, and the key `sign.current_key` names (default `signer.key`) signs. Task 8's comparison uses it for the bytes pass
+  - `_input(case, number, option) -> dict`: the recipe of the file a step names after `option`, placed by that step or by the latest earlier step that placed that name (files stay for later steps)
   - command: `(cd authoring && uv run python -m tools.generate [--check] [--all --out DIR])`
 - What a scenario holds, by outcome:
 
@@ -2227,7 +2268,7 @@ Expected: the mode at the start of the last line is `100755`.
   |---|---|
   | verifier `valid` | `exit: 0`; `stdout: {json: {valid: true, reason: null, lid: <from the built payload>, active: [...]}}` |
   | verifier `rejected`, a named reason | `exit: 1`; `stdout: {json: {valid: false, reason: <reason>, lid: null, active: []}}` |
-  | verifier `rejected`, `reason: any` | `exit: 1`; `stdout: {not_empty: true}` |
+  | verifier `rejected`, `reason: any` | `exit: 1`; `stdout: {not_empty: true}` (a result, whatever its reason; `last_seen_after` is checked as for any outcome) |
   | either side, `usage_error` | `exit: 2`; `stdout: {exact: ""}`; `stderr: {not_empty: true}` |
   | verifier, `last_seen_after: N` | also `files: {<the --state path>: {json: {last_seen: N}}}` |
   | issuer `licence` | `exit: 0`; `stdout: {file: <id>/expected-<step>.jws}`; `twin_calls` for `key-id` (empty input) and `sign <kid>` (exactly the signing input) |
@@ -2246,9 +2287,11 @@ import subprocess
 import pytest
 import yaml
 
-from builder.recipe import RecipeError
+from builder import keys, recipe
+from builder.encode import b64url
+from builder.recipe import APPENDIX_A, RecipeError
 from tools import generate
-from samples import EXAMPLE, FLIPPED, NO_ARGS, NOT_JSON, WINDOW, by_name, fresh
+from samples import EXAMPLE, FLIPPED, ISSUE, NO_ARGS, NOT_JSON, VERIFY, WINDOW, by_name, fresh
 from test_encode import A_FILE, A_LID, A_SIGNING_INPUT
 
 
@@ -2287,7 +2330,7 @@ def test_an_issued_licence_is_pinned_byte_for_byte_with_its_signer_calls():
         "exit": 0, "stdout": {"file": "ac16-example/expected-1.jws"},
         "twin_calls": {"signer": [{"args": ["key-id"], "stdin": ""},
                                   {"args": ["sign", "rfc8032-test1"], "stdin": A_SIGNING_INPUT}]}}
-    assert step["save_stdout"] == "first.jws"
+    assert step["save_stdout"] == "out1.jws"
     env = scenario["twin_env"]["signer"]
     assert env["SIGNER_KID"] == "rfc8032-test1"
     assert json.loads(env["SIGNER_SIGS"]) == {hashlib.sha256(A_SIGNING_INPUT.encode()).hexdigest(): A_FILE.rsplit(".", 1)[1]}
@@ -2317,6 +2360,9 @@ def test_a_failing_signer_pins_the_calls_made_before_it_failed():
     scenario, fixtures = generate.build_case(case)
     calls = scenario["steps"][0]["expect"]["twin_calls"]["signer"]
     assert calls[0] == {"args": ["key-id"], "stdin": ""} and calls[1]["args"] == ["sign", "other-key"]
+    # The issuer builds its header with the key ID key-id printed, so that is what the sign call must be given.
+    header = b64url(b'{"alg":"Ed25519","kid":"other-key","typ":"licence+jws"}')
+    assert calls[1]["stdin"] == header + "." + A_SIGNING_INPUT.split(".")[1]
     assert "stdout" not in scenario["steps"][0]["expect"] or scenario["steps"][0]["expect"]["stdout"] == {"not_empty": True}
     env = scenario["twin_env"]["signer"]
     assert env["SIGNER_KEYID_STDOUT"] == "other-key\n" and env["SIGNER_SIGN_EXIT"] == "1" and env["SIGNER_SIGN_KID"] == "hk-2"
@@ -2325,10 +2371,54 @@ def test_a_failing_signer_pins_the_calls_made_before_it_failed():
     assert generate.build_case(case)[0]["steps"][0]["expect"]["twin_calls"] == {"signer": [{"args": ["key-id"], "stdin": ""}]}
 
 
+def test_the_licence_carries_the_key_id_key_id_printed_and_the_current_keys_signature():
+    case = fresh(EXAMPLE)
+    case["signer"] = {"key": "hk-1", "key_id": {"stdout": "hk-2\n"}, "sign": {"current_key": "hk-2"}}
+    scenario, fixtures = generate.build_case(case)
+    wanted = recipe.issue(APPENDIX_A, keys.load("hk-2"))
+    assert fixtures["ac16-example/expected-1.jws"] == wanted.file
+    assert scenario["steps"][0]["expect"]["twin_calls"]["signer"][1] == {
+        "args": ["sign", "hk-2"], "stdin": wanted.signing_input.decode()}
+    sigs = json.loads(scenario["twin_env"]["signer"]["SIGNER_SIGS"])
+    assert sigs == {hashlib.sha256(wanted.signing_input).hexdigest(): wanted.file.rsplit(b".", 1)[1].decode()}
+    assert generate.expected_licence(case, 1).file == wanted.file
+
+
+def test_a_file_placed_by_an_earlier_step_serves_a_later_one():
+    # The generator judges no outcome; these are written only to make it read the files.
+    case = fresh(WINDOW)
+    case["steps"][1]["expect"] = {"outcome": "valid", "active": ["export-pdf"], "last_seen_after": 1769903999}
+    case["steps"][1]["args"] = [*VERIFY, "--now", "1769903999"]
+    scenario, _ = generate.build_case(case)
+    assert "files" not in scenario["steps"][1]
+    assert scenario["steps"][1]["expect"]["stdout"]["json"]["lid"] == A_LID
+    issued = fresh(EXAMPLE)
+    issued["steps"].append({"args": ISSUE, "expect": {"outcome": "licence", "signer_calls": ["key-id", "sign"]}})
+    _, fixtures = generate.build_case(issued)
+    assert fixtures["ac16-example/expected-2.jws"] == A_FILE.encode()
+    # Every form RECIPES.md allows for a file argument names the same placed file.
+    for form in (["--request=request.json"], ["--request", "./request.json"], ["--request", "{work}/request.json"]):
+        issued["steps"][1]["args"] = [*form, "--signer-cmd", "{twin:signer}"]
+        assert generate.build_case(issued)[1]["ac16-example/expected-2.jws"] == A_FILE.encode()
+
+
+def test_a_later_step_takes_the_file_placed_last_under_that_name():
+    # The generator judges no outcome; this one is written only to make it read the licence's lid.
+    case = fresh(WINDOW)
+    case["inputs"]["licence2"] = {"kind": "licence", "base": "standard"}
+    case["steps"][1]["files"] = {"licence.jws": "licence2"}
+    case["steps"][1]["expect"] = {"outcome": "valid", "active": ["alpha", "bravo"], "last_seen_after": 1790000000}
+    case["steps"][1]["args"] = [*VERIFY, "--now", "1790000000"]
+    scenario, _ = generate.build_case(case)
+    standard_lid = json.loads(recipe.build_licence({"kind": "licence", "base": "standard"}).payload)["lid"]
+    assert scenario["steps"][1]["expect"]["stdout"]["json"]["lid"] == standard_lid != A_LID
+
+
 @pytest.mark.parametrize("change, says", [
     (lambda c: c["steps"][0]["args"].remove("--state"), "last_seen_after needs --state"),
     (lambda c: c["inputs"]["licence"].update(payload_raw="[]"), "payload has a lid"),
-    (lambda c: c["steps"][0].update(files={"keys.json": "keys"}), "--file does not name one of the step's files"),
+    (lambda c: c["steps"][0].update(files={"keys.json": "keys"}),
+     "--file does not name a file placed by this step or an earlier one"),
     (lambda c: c["inputs"]["licence"].update(colour=1), "unknown words"),
 ])
 def test_a_case_the_generator_cannot_build_says_why(change, says):
@@ -2512,24 +2602,34 @@ USAGE = {"exit": 2, "stdout": {"exact": ""}, "stderr": {"not_empty": True}}
 
 
 def _after(args: list[str], option: str) -> str | None:
-    return args[args.index(option) + 1] if option in args[:-1] else None
+    """The value given with an option, as `--option value` or `--option=value`."""
+    for index, arg in enumerate(args):
+        if arg == option and index + 1 < len(args):
+            return args[index + 1]
+        if arg.startswith(option + "="):
+            return arg[len(option) + 1:]
+    return None
 
 
-def _input(case: dict, step: dict, option: str) -> dict:
-    """The recipe of the input a step passes with this option."""
-    name = _after(step["args"], option)
-    try:
-        return case["inputs"][step.get("files", {})[name]]
-    except KeyError:
-        raise RecipeError(f"{option} does not name one of the step's files") from None
+def _input(case: dict, number: int, option: str) -> dict:
+    """The recipe of the file step `number` (from 1) passes with this option. A file placed by `files` stays
+    for later steps (RECIPES.md), so the name is looked up in this step's `files`, then in each earlier step's."""
+    name = _after(case["steps"][number - 1]["args"], option)
+    if name is not None:
+        name = name.removeprefix("{work}/").removeprefix("./")
+    for step in reversed(case["steps"][:number]):
+        if name in step.get("files", {}):
+            return case["inputs"][step["files"][name]]
+    raise RecipeError(f"{option} does not name a file placed by this step or an earlier one")
 
 
-def _verifier_expect(case: dict, step: dict) -> dict:
+def _verifier_expect(case: dict, number: int) -> dict:
+    step = case["steps"][number - 1]
     want = step["expect"]
     if want["outcome"] == "usage_error":
         expect = dict(USAGE)
     elif want["outcome"] == "valid":
-        licence = recipe.build_licence(_input(case, step, "--file"))
+        licence = recipe.build_licence(_input(case, number, "--file"))
         try:
             lid = json.loads(licence.payload)["lid"]
         except (ValueError, KeyError, TypeError):
@@ -2551,7 +2651,7 @@ def _verifier_expect(case: dict, step: dict) -> dict:
 
 
 def _signer(case: dict) -> tuple[keys.Key, dict]:
-    """The signer's key and the twin's settings, before any signatures are added."""
+    """The key signer.key names and the twin's settings, before any signatures are added."""
     signer = case.get("signer", {})
     key = recipe._key(signer.get("key", recipe.DEFAULT_KEY))
     env = {"SIGNER_KID": key.kid}
@@ -2570,25 +2670,39 @@ def _signer(case: dict) -> tuple[keys.Key, dict]:
     return key, env
 
 
-def _request(case: dict, step: dict) -> dict:
-    data = recipe.build(_input(case, step, "--request"))
+def _printed_kid(case: dict) -> str:
+    """The key ID the key-id call prints, without its one newline: the ID the issuer puts in its header."""
+    key, env = _signer(case)
+    return env.get("SIGNER_KEYID_STDOUT", key.kid + "\n").removesuffix("\n")
+
+
+def _request(case: dict, number: int) -> dict:
+    data = recipe.build(_input(case, number, "--request"))
     try:
         return json.loads(data)
     except ValueError:
         raise RecipeError("this step's request is not JSON, so no licence can be expected from it") from None
 
 
-def _issuer_expect(case: dict, step: dict, key: keys.Key, env: dict, sigs: dict) -> tuple[dict, bytes | None]:
+def expected_licence(case: dict, number: int, signature: bytes | None = None) -> recipe.Licence:
+    """The licence step `number` must print (RECIPES.md, Expected outcomes): the header and payload of SPEC.md
+    section 6.3 for the step's request and the key ID key-id prints, signed by the key sign.current_key names
+    (default signer.key), or carrying `signature` when one is given."""
+    signer = case.get("signer", {})
+    key, _ = _signer(case)
+    signing_key = recipe._key(signer.get("sign", {}).get("current_key", key.kid))
+    return recipe.issue(_request(case, number), keys.Key(_printed_kid(case), signing_key.seed), signature)
+
+
+def _issuer_expect(case: dict, number: int, sigs: dict) -> tuple[dict, bytes | None]:
     """The step's expectations, and the licence file it must print when there is one."""
-    want = step["expect"]
-    kid = env.get("SIGNER_KEYID_STDOUT", key.kid + "\n").removesuffix("\n")
-    calls = [{"args": ["key-id"], "stdin": ""}, {"args": ["sign", kid]}][:len(want["signer_calls"])]
+    want = case["steps"][number - 1]["expect"]
+    calls = [{"args": ["key-id"], "stdin": ""}, {"args": ["sign", _printed_kid(case)]}][:len(want["signer_calls"])]
     licence = None
     if want["outcome"] == "licence" or len(calls) == 2:
         override = case.get("signer", {}).get("sign", {}).get("signature")
         try:
-            made = recipe.issue(_request(case, step), key,
-                                None if override is None else recipe.to_bytes(override))
+            made = expected_licence(case, number, None if override is None else recipe.to_bytes(override))
         except RecipeError:
             if want["outcome"] == "licence":
                 raise
@@ -2603,8 +2717,8 @@ def _issuer_expect(case: dict, step: dict, key: keys.Key, env: dict, sigs: dict)
     if want["outcome"] == "usage_error":
         expect = dict(USAGE)
     elif want["outcome"] == "refusal":
-        # The refusal's message is free text and the harness can only match whole JSON,
-        # so the code is not checked here: see findings-for-airlock.md, F1.
+        # The refusal's message is free text and the harness can only match whole JSON, so the code is
+        # not checked here: see F1 in the planning repo's docs/reviews/2026-12-06-piece5a-airlock-findings.md.
         expect = {"exit": 1, "stdout": {"not_empty": True}}
     else:
         expect = {"exit": 0}
@@ -2617,9 +2731,9 @@ def build_case(case: dict) -> tuple[dict, dict[str, bytes]]:
     ident, side = case["id"], case["side"]
     fixtures = {f"{ident}/{name}": recipe.build(spec) for name, spec in case["inputs"].items()}
     scenario: dict = {"id": ident, "criteria": case["criteria"]}
-    key, env, sigs = None, {}, {}
+    env, sigs = {}, {}
     if side == "issuer":
-        key, env = _signer(case)
+        _, env = _signer(case)
     steps = []
     for number, step in enumerate(case["steps"], start=1):
         made: dict = {"run": case_files.SIDES[side], "args": step["args"]}
@@ -2630,9 +2744,9 @@ def build_case(case: dict) -> tuple[dict, dict[str, bytes]]:
         if "save_stdout" in step:
             made["save_stdout"] = step["save_stdout"]
         if side == "verifier":
-            made["expect"] = _verifier_expect(case, step)
+            made["expect"] = _verifier_expect(case, number)
         else:
-            made["expect"], licence = _issuer_expect(case, step, key, env, sigs)
+            made["expect"], licence = _issuer_expect(case, number, sigs)
             if licence is not None:
                 fixtures[f"{ident}/expected-{number}.jws"] = licence
                 made["expect"]["stdout"] = {"file": f"{ident}/expected-{number}.jws"}
@@ -2739,10 +2853,10 @@ if __name__ == "__main__":
 - [ ] **Step 4: Run the tests**
 
 Run: `uv run pytest -q authoring/tests/test_generate.py authoring/tests/test_repo.py`
-Expected: `26 passed, 2 skipped`. The two skipped are `test_the_harness_accepts_the_folder`, which waits for scenarios.
+Expected: all pass but 2 skipped. The two skipped are `test_the_harness_accepts_the_folder`, which waits for scenarios.
 
 Run: `uv run pytest -q`
-Expected: `175 passed, 2 skipped`.
+Expected: all pass but 2 skipped; the count is the previous task's plus this task's new tests.
 
 - [ ] **Step 5: Try it on the samples, outside the repo**
 
@@ -3105,7 +3219,7 @@ Run: `uv run pytest -q authoring/tests/test_stubs.py authoring/tests/test_prove_
 Expected: `18 passed`.
 
 Run: `uv run pytest -q`
-Expected: `193 passed, 2 skipped`.
+Expected: all pass but 2 skipped; the count is the previous task's plus this task's new tests.
 
 - [ ] **Step 6: Commit**
 
@@ -3121,28 +3235,34 @@ Expected: `100755`.
 
 ---
 
-### Task 8: Agent B's packet, and the comparison
+### Task 8: Agent B's packets, and the comparison
+
+Agent B answers in two passes. The **outcomes pass** asks, for one side at a time, what a correct program does at each step. The **bytes pass** comes after the first comparison and asks, only for the issuer cases marked `hand_derive` and only for the steps both readers gave as a `licence`, for the header, the payload and the licence ID worked out by hand; those are checked against the builder. A packet never says which cases are hand-derived until the bytes pass, and by then both readers have already answered.
 
 **Files:**
 - Create: `authoring/tools/packet.py`, `authoring/tools/compare.py`
 - Test: `authoring/tests/test_compare.py`
 
 **Interfaces:**
-- Consumes: `tools.cases` (`load_all`, `question`, `case_hash`, `check_expect`, `ROOT`), `tools.generate` (`_signer`, `_request`), `builder.recipe.issue`, the samples.
+- Consumes: `tools.cases` (`load_all`, `question`, `case_hash`, `check_expect` with `answer=True`, `ROOT`, `SIDES`), `tools.generate.expected_licence`, the samples.
 - Produces, in `tools.packet`:
-  - `answered(derivations: Path = DERIVATIONS) -> dict[str, dict]`: B's latest answer for each case, with its `round`
-  - `build(cases, number: int, only: list[str] | None, derivations: Path = DERIVATIONS, side: str | None = None) -> tuple[dict, dict]`: the packet and its private map
+  - `PASSES = ("outcomes", "bytes")`, `next_round(derivations: Path = DERIVATIONS) -> int`: one more than the highest round on file, whichever pass it was
+  - `answered(derivations: Path = DERIVATIONS, kind: str = "outcomes") -> dict[str, dict]`: B's latest answer of that pass for each case, with its `round`
+  - `build(cases, number: int, side: str, only: list[str] | None = None, derivations: Path = DERIVATIONS, seed: int = 0) -> tuple[dict, dict]`: the outcomes packet for one side and its ids (`{"rN-001": "<side>/<id>"}`); raises `ValueError` when `only` names a case of the other side
+  - `bytes_steps(case: dict, answer: dict | None) -> list[int]`: the steps the bytes pass asks about
+  - `build_bytes(cases, number: int, only: list[str] | None = None, derivations: Path = DERIVATIONS, seed: int = 0) -> tuple[dict, dict]`: the bytes packet (issuer cases only) and its ids
+  - `header(number: int, side: str, kind: str, seed: int) -> str`: the packet's first line
   - `template(packet: dict) -> dict`
-  - command: `(cd authoring && uv run python -m tools.packet --round N [--side verifier|issuer] [--only NAME ...] --to DIR)`; DIR must be empty and outside this repo
+  - command: `(cd authoring && uv run python -m tools.packet --side verifier|issuer [--bytes] [--only NAME ...] --to DIR)`. The round number is the next unused one; the packet is written to `DIR/round-N`, which must not exist, and `DIR` must be outside this repo. The cases are shuffled with a seed drawn at random, which the packet's first line and its map record. Prints `round N: M cases in DIR/round-N (order seed S)`.
 - Produces, in `tools.compare`:
-  - `step_diffs(side, number, mine, theirs) -> list[str]`, `hand_diffs(case, answer) -> list[str]`, `compare_case(case, answer) -> list[str]`
+  - `step_diffs(side, number, mine, theirs) -> list[str]`, `b_reasons(case, answer) -> list[str]`, `bytes_diffs(case, steps, answer) -> list[str]`, `compare_case(case, answer, bytes_answer=None) -> list[str]`
   - `load_rulings(path: Path, known: str) -> tuple[dict[str, list[dict]], list[str]]`
   - `verdict(case, answer, diffs, rulings) -> str`: `agreed`, `corrected` or `open`
-  - `compare_all(cases, answers, rulings) -> dict`
-  - command: `(cd authoring && uv run python -m tools.compare)`; writes `authoring/derivations/comparison.json` as `{"counts": {...}, "cases": {"<side>/<id>": {"verdict", "diffs", "hash", "round", "any_reason", "doubts"}}}`; exit status 0 when nothing is open, 1 when something is, 2 when the cases or the rulings cannot be read
+  - `compare_all(cases, answers, rulings, bytes_answers=None) -> dict`
+  - command: `(cd authoring && uv run python -m tools.compare)`; writes `authoring/derivations/comparison.json` as `{"counts": {...}, "cases": {"<side>/<id>": {"verdict", "diffs", "hash", "round", "bytes_round", "any_reason", "b_reasons", "doubts"}}}`; exit status 0 when nothing is open, 1 when something is, 2 when the cases or the rulings cannot be read
 - The files the comparison reads:
-  - `authoring/derivations/packet/round-N.map.json`: `{"rN-001": "<side>/<id>", ...}`
-  - `authoring/derivations/b/round-N.yaml`: Agent B's answers, shaped as `RECIPES.md` says
+  - `authoring/derivations/packet/round-N.map.json`: `{"round": N, "pass": "outcomes" or "bytes", "side": "verifier" or "issuer", "seed": S, "ids": {"rN-001": "<side>/<id>", ...}}`
+  - `authoring/derivations/b/round-N.yaml`: Agent B's answers of that round. An outcomes answer is shaped as `RECIPES.md` says. A bytes answer is `{hash, steps: [{step, header, payload, lid}, ...], doubt}`, one entry for each step the packet's `derive` lists
   - `authoring/derivations/rulings.yaml`: a list of entries
     ```yaml
     - case: verifier/ac04-some-words
@@ -3158,6 +3278,7 @@ Expected: `100755`.
       decided: "licence-spec 0a1b2c3"   # added when Andy has decided and the spec is changed
       round: 3                           # the round in which B derived it again
     ```
+  - A doubt, from either reader, holds its case back until a decision on it is recorded here: a `doubt-cleared` ruling (the lead, quoting the spec) or a `spec-ambiguous` ruling that is `decided` and that B has answered again since (Andy). The case file's `doubt` stays as the record of what was asked.
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -3179,8 +3300,7 @@ GOOD = {"verifier/ac04-example-window": [
             {"outcome": "valid", "active": ["beta-sync", "export-pdf"], "last_seen_after": 1767225600},
             {"outcome": "rejected", "reason": "EXPIRED", "last_seen_after": 1769904000}],
         "verifier/ac02-example-flipped": [{"outcome": "rejected", "reason": "BAD_SIGNATURE", "last_seen_after": "none"}],
-        "issuer/ac16-example": [{"outcome": "licence", "signer_calls": ["key-id", "sign"],
-                                 "header": A_HEADER, "payload": A_PAYLOAD, "lid": A_LID}],
+        "issuer/ac16-example": [{"outcome": "licence", "signer_calls": ["key-id", "sign"]}],
         "issuer/ac18-not-json": [{"outcome": "refusal", "code": "MALFORMED_REQUEST", "signer_calls": []}]}
 
 
@@ -3188,46 +3308,86 @@ def answer(case, steps, **more):
     return {"hash": cases.case_hash(case), "steps": steps, "cites": ["5.2"], "doubt": "", **more}
 
 
-def test_the_packet_uses_ids_that_say_nothing_and_keeps_a_private_map(tmp_path):
-    made, mapping = packet.build(by_name(WINDOW, EXAMPLE), 1, None, tmp_path)
-    assert list(made) == ["r1-001", "r1-002"]
-    assert mapping == {"r1-001": "issuer/ac16-example", "r1-002": "verifier/ac04-example-window"}
-    text = yaml.safe_dump(made)
-    for hint in ("expect", "EXPIRED", "ac04", "ac16", "AC-", "why", "window", "licence, signer_calls"):
-        assert hint not in text
-    assert made["r1-002"]["hash"] == cases.case_hash(WINDOW)
-    assert list(packet.build(by_name(WINDOW, EXAMPLE), 1, None, tmp_path, side="issuer")[1].values()) == ["issuer/ac16-example"]
-    assert packet.template(made)["r1-002"] == {"hash": cases.case_hash(WINDOW), "steps": [None, None], "cites": [], "doubt": ""}
+def hand(case, **fields):
+    """A bytes-pass answer for the one licence step of the worked example."""
+    return {"hash": cases.case_hash(case), "doubt": "",
+            "steps": [{"step": 1, "header": A_HEADER, "payload": A_PAYLOAD, "lid": A_LID, **fields}]}
 
 
-def save_round(folder, number, mapping, answers):
+def save_round(folder, number, ids, answers, kind="outcomes", side="verifier"):
     (folder / "packet").mkdir(exist_ok=True)
     (folder / "b").mkdir(exist_ok=True)
-    (folder / "packet" / f"round-{number}.map.json").write_text(json.dumps(mapping))
+    entry = {"round": number, "pass": kind, "side": side, "seed": 0, "ids": ids}
+    (folder / "packet" / f"round-{number}.map.json").write_text(json.dumps(entry))
     (folder / "b" / f"round-{number}.yaml").write_text(yaml.safe_dump(answers))
+
+
+def test_the_packet_uses_ids_that_say_nothing_and_keeps_a_private_map(tmp_path):
+    made, ids = packet.build(by_name(), 1, "verifier", None, tmp_path, seed=7)
+    assert sorted(made) == ["r1-001", "r1-002", "r1-003"]
+    assert sorted(ids.values()) == ["verifier/ac02-example-flipped", "verifier/ac04-example-window",
+                                    "verifier/ac25-no-arguments"]
+    text = yaml.safe_dump(made)
+    for hint in ("expect", "EXPIRED", "ac02", "ac04", "ac25", "AC-", "why", "window", "flipped", "hand_derive"):
+        assert hint not in text
+    window = next(pid for pid, name in ids.items() if name == "verifier/ac04-example-window")
+    assert made[window]["hash"] == cases.case_hash(WINDOW) and list(made[window]["inputs"]) == ["in1", "in2"]
+    issuer, issuer_ids = packet.build(by_name(), 1, "issuer", None, tmp_path, seed=7)
+    assert sorted(issuer_ids.values()) == ["issuer/ac16-example", "issuer/ac18-not-json"]
+    assert all("hand_derive" not in entry and "derive" not in entry for entry in issuer.values())
+    assert packet.template(made)[window] == {"hash": cases.case_hash(WINDOW), "steps": [None, None], "cites": [],
+                                             "doubt": ""}
+
+
+def test_the_order_is_shuffled_with_the_recorded_seed_not_by_name(tmp_path):
+    all_cases = by_name()
+
+    def order(seed):
+        return list(packet.build(all_cases, 1, "verifier", None, tmp_path, seed=seed)[1].values())
+
+    assert order(11) == order(11)
+    assert any(order(seed) != sorted(order(seed)) for seed in range(20))
+    assert packet.header(4, "issuer", "bytes", 11) == "# round 4, issuer cases, bytes pass, order shuffled with seed 11\n"
+
+
+def test_a_packet_holds_the_cases_of_one_side_only(tmp_path):
+    with pytest.raises(ValueError, match="one side only"):
+        packet.build(by_name(), 1, "verifier", ["verifier/ac04-example-window", "issuer/ac18-not-json"], tmp_path)
+    with pytest.raises(ValueError, match="one side only"):
+        packet.build_bytes(by_name(), 1, ["verifier/ac04-example-window"], tmp_path)
+    assert packet.main(["--side", "verifier", "--bytes", "--to", str(tmp_path / "out")]) == 1
+
+
+def test_round_numbers_are_computed_from_the_rounds_on_file(tmp_path):
+    assert packet.next_round(tmp_path) == 1
+    save_round(tmp_path, 1, {}, {})
+    save_round(tmp_path, 3, {}, {}, kind="bytes", side="issuer")
+    assert packet.next_round(tmp_path) == 4
 
 
 def test_a_later_round_replaces_an_earlier_answer_and_only_stale_cases_are_asked_again(tmp_path):
     all_cases = by_name(WINDOW, FLIPPED)
-    first, mapping = packet.build(all_cases, 1, None, tmp_path)
-    save_round(tmp_path, 1, mapping, {pid: answer(all_cases[name], GOOD[name]) for pid, name in mapping.items()})
-    assert packet.build(all_cases, 2, None, tmp_path) == ({}, {})
+    _, ids = packet.build(all_cases, 1, "verifier", None, tmp_path)
+    save_round(tmp_path, 1, ids, {pid: answer(all_cases[name], GOOD[name]) for pid, name in ids.items()})
+    assert packet.build(all_cases, 2, "verifier", None, tmp_path) == ({}, {})
     all_cases["verifier/ac02-example-flipped"]["inputs"]["licence"]["file_ops"] = [{"flip_bit": ["file", 0, 0]}]
-    again, mapping_two = packet.build(all_cases, 2, None, tmp_path)
-    assert mapping_two == {"r2-001": "verifier/ac02-example-flipped"}
-    save_round(tmp_path, 2, mapping_two, {"r2-001": answer(all_cases["verifier/ac02-example-flipped"],
-                                                           [{"outcome": "rejected", "reason": "MALFORMED", "last_seen_after": "none"}])})
+    _, ids_two = packet.build(all_cases, 2, "verifier", None, tmp_path)
+    assert ids_two == {"r2-001": "verifier/ac02-example-flipped"}
+    save_round(tmp_path, 2, ids_two, {"r2-001": answer(all_cases["verifier/ac02-example-flipped"],
+                                                       [{"outcome": "rejected", "reason": "MALFORMED", "last_seen_after": "none"}])})
     latest = packet.answered(tmp_path)
     assert latest["verifier/ac02-example-flipped"]["round"] == 2
     assert latest["verifier/ac02-example-flipped"]["steps"][0]["reason"] == "MALFORMED"
     assert latest["verifier/ac04-example-window"]["round"] == 1
-    assert list(packet.build(all_cases, 3, ["verifier/ac04-example-window"], tmp_path)[1].values()) == ["verifier/ac04-example-window"]
+    assert list(packet.build(all_cases, 3, "verifier", ["verifier/ac04-example-window"], tmp_path)[1].values()) == [
+        "verifier/ac04-example-window"]
+    assert packet.answered(tmp_path, "bytes") == {}
 
 
 @pytest.mark.parametrize("name", sorted(GOOD))
 def test_matching_answers_have_no_differences(name):
     case = by_name()[name]
-    assert compare.compare_case(case, answer(case, GOOD[name])) == []
+    assert compare.compare_case(case, answer(case, GOOD[name]), hand(case)) == []
 
 
 @pytest.mark.parametrize("name, step, change, says", [
@@ -3239,17 +3399,26 @@ def test_matching_answers_have_no_differences(name):
     ("verifier/ac04-example-window", 1, {"reason": "LATE"}, "step 2: B's answer is not usable"),
     ("verifier/ac02-example-flipped", 0, {"outcome": "valid", "active": [], "reason": None}, "step 1: outcome: A 'rejected', B 'valid'"),
     ("verifier/ac02-example-flipped", 0, {"last_seen_after": 1767225600}, "step 1: last_seen_after: A 'none', B 1767225600"),
+    ("verifier/ac02-example-flipped", 0, {"reason": "any"}, "step 1: B's answer is not usable"),
     ("issuer/ac18-not-json", 0, {"code": "BAD_VALUE"}, "step 1: code: A 'MALFORMED_REQUEST', B 'BAD_VALUE'"),
     ("issuer/ac18-not-json", 0, {"signer_calls": ["key-id"]}, "step 1: signer_calls: A [], B ['key-id']"),
-    ("issuer/ac16-example", 0, {"lid": "A" * 43}, "step 1: lid: builder"),
-    ("issuer/ac16-example", 0, {"payload": A_PAYLOAD.replace('"v":1', '"v":1 ')}, "step 1: payload: builder"),
-    ("issuer/ac16-example", 0, {"header": None}, "step 1: header: builder"),
+    ("issuer/ac16-example", 0, {"outcome": "refusal", "code": "BAD_VALUE", "signer_calls": []}, "step 1: outcome: A 'licence', B 'refusal'"),
 ])
 def test_each_difference_is_named(name, step, change, says):
     case = by_name()[name]
     steps = [dict(item) for item in GOOD[name]]
     steps[step] = {word: value for word, value in {**steps[step], **change}.items() if value is not None}
-    assert any(says in diff for diff in compare.compare_case(case, answer(case, steps)))
+    assert any(says in diff for diff in compare.compare_case(case, answer(case, steps), hand(case)))
+
+
+def test_a_reason_of_any_is_compared_on_exit_and_last_seen_and_b_s_reason_is_kept():
+    case = by_name()["verifier/ac02-example-flipped"]
+    for reason in ("BAD_SIGNATURE", "MALFORMED"):
+        given = answer(case, [{"outcome": "rejected", "reason": reason, "last_seen_after": "none"}])
+        assert compare.compare_case(case, given) == []
+        assert compare.b_reasons(case, given) == [f"step 1: {reason}"]
+    assert compare.b_reasons(by_name()["verifier/ac04-example-window"],
+                             answer(WINDOW, GOOD["verifier/ac04-example-window"])) == []
 
 
 def test_answers_that_cannot_be_compared():
@@ -3266,6 +3435,34 @@ def test_a_usage_error_needs_no_last_seen_from_either_side():
     case["steps"][1]["expect"] = {"outcome": "usage_error"}
     steps = [GOOD["verifier/ac04-example-window"][0], {"outcome": "usage_error", "last_seen_after": 1767225600}]
     assert compare.compare_case(case, answer(case, steps)) == []
+
+
+def test_the_bytes_pass_asks_only_for_licences_both_readers_gave_and_checks_them_against_the_builder(tmp_path):
+    case = fresh(EXAMPLE)
+    good = answer(case, GOOD["issuer/ac16-example"])
+    assert packet.bytes_steps(case, good) == [1]
+    assert packet.bytes_steps(case, answer(case, [{"outcome": "refusal", "code": "BAD_VALUE", "signer_calls": []}])) == []
+    assert packet.bytes_steps({**case, "hand_derive": False}, good) == []
+    assert compare.compare_case(case, good) == ["bytes: B has not derived these bytes by hand yet"]
+    assert compare.compare_case(case, good, hand(case)) == []
+    assert compare.compare_case(case, good, {**hand(case), "hash": "sha256:old"}) == [
+        "bytes: B's hand derivation is for an earlier form of this case"]
+    assert any("bytes: step 1: lid: builder" in diff for diff in compare.compare_case(case, good, hand(case, lid="A" * 43)))
+    changed = hand(case, payload=A_PAYLOAD.replace('"v":1', '"v":1 '))
+    assert any("bytes: step 1: payload: builder" in diff for diff in compare.compare_case(case, good, changed))
+    assert any("bytes: step 1: header: builder" in diff for diff in compare.compare_case(case, good, hand(case, header=None)))
+    all_cases = by_name()
+    _, ids = packet.build(all_cases, 1, "issuer", None, tmp_path)
+    save_round(tmp_path, 1, ids, {pid: answer(all_cases[name], GOOD[name]) for pid, name in ids.items()}, side="issuer")
+    asked, bytes_ids = packet.build_bytes(all_cases, 2, None, tmp_path, seed=3)
+    assert list(bytes_ids.values()) == ["issuer/ac16-example"]
+    entry = asked["r2-001"]
+    assert entry["derive"] == [1] and entry["hash"] == cases.case_hash(EXAMPLE) and "hand_derive" not in entry
+    assert packet.template(asked)["r2-001"] == {
+        "hash": cases.case_hash(EXAMPLE), "steps": [{"step": 1, "header": None, "payload": None, "lid": None}], "doubt": ""}
+    save_round(tmp_path, 2, bytes_ids, {"r2-001": hand(all_cases["issuer/ac16-example"])}, kind="bytes", side="issuer")
+    assert packet.answered(tmp_path, "bytes")["issuer/ac16-example"]["round"] == 2
+    assert packet.build_bytes(all_cases, 3, None, tmp_path) == ({}, {})
 
 
 def ruling(case, kind, **more):
@@ -3293,6 +3490,15 @@ def test_verdicts():
     doubting = {**good, "doubt": "Is the end of the window included?"}
     assert compare.verdict(case, doubting, [], []) == "open"
     assert compare.verdict(case, doubting, [], [ruling(case, "doubt-cleared")]) == "agreed"
+    # A doubt in the case file is closed by a recorded decision, and the case keeps its doubt as the record.
+    doubted = {**fresh(WINDOW), "doubt": "Is the end of the window included?"}
+    assert compare.verdict(doubted, {**good, "round": 2}, [], [decided]) == "agreed"
+    assert compare.verdict(doubted, {**good, "round": 2}, [], [ruling(doubted, "doubt-cleared")]) == "agreed"
+    assert compare.verdict(doubted, {**good, "round": 1}, [], [decided]) == "open"
+    hand_case = fresh(EXAMPLE)
+    not_yet = ["bytes: B has not derived these bytes by hand yet"]
+    assert compare.verdict(hand_case, answer(hand_case, GOOD["issuer/ac16-example"]), not_yet,
+                           [ruling(hand_case, "b-misread")]) == "open"
     case["doubt"] = "The same question."
     assert compare.verdict(case, good, [], []) == "open"
 
@@ -3326,13 +3532,16 @@ def test_the_report_lists_every_case_with_its_verdict_and_what_needs_a_look():
     all_cases = by_name()
     answers = {name: {**answer(all_cases[name], steps), "round": 1} for name, steps in GOOD.items()}
     answers["issuer/ac18-not-json"]["steps"] = [{"outcome": "refusal", "code": "BAD_VALUE", "signer_calls": []}]
-    report = compare.compare_all(all_cases, answers, {})
+    bytes_answers = {"issuer/ac16-example": {**hand(all_cases["issuer/ac16-example"]), "round": 2}}
+    report = compare.compare_all(all_cases, answers, {}, bytes_answers)
     assert {name: entry["verdict"] for name, entry in report.items()} == {
         "issuer/ac16-example": "agreed", "issuer/ac18-not-json": "open", "verifier/ac02-example-flipped": "agreed",
         "verifier/ac04-example-window": "agreed", "verifier/ac25-no-arguments": "open"}
     assert report["verifier/ac02-example-flipped"]["any_reason"] is True
+    assert report["verifier/ac02-example-flipped"]["b_reasons"] == ["step 1: BAD_SIGNATURE"]
     assert report["verifier/ac25-no-arguments"]["diffs"] == ["B has not derived this case"]
-    assert report["issuer/ac16-example"]["round"] == 1
+    assert report["issuer/ac16-example"]["round"] == 1 and report["issuer/ac16-example"]["bytes_round"] == 2
+    assert compare.compare_all(all_cases, answers, {})["issuer/ac16-example"]["verdict"] == "open"
 ```
 
 - [ ] **Step 2: Run them to see them fail**
@@ -3345,17 +3554,21 @@ Expected: an error while collecting, `ImportError: cannot import name 'compare' 
 Create `authoring/tools/packet.py`:
 
 ```python
-"""Writes Agent B's packet: the cases with every expected outcome, reason and hint taken out.
+"""Writes Agent B's packets: the cases with every expected outcome, reason and hint taken out.
 
-    python -m tools.packet --round 1 --side verifier --to DIR
+    python -m tools.packet --side verifier --to DIR           the outcomes pass, for one side
+    python -m tools.packet --side issuer --bytes --to DIR     the bytes pass: hand-derived cases both readers gave as a licence
 
-DIR gets packet.yaml (the questions, under ids that say nothing), answers-template.yaml,
-RECIPES.md and a copy of the spec. Beside the derivations, round-N.map.json records which
-packet id is which case; it is never given to Agent B."""
+The round number is the next one not yet used. DIR/round-N gets packet.yaml (its first line records the round,
+the side, the pass and the seed its order was shuffled with), answers-template.yaml, RECIPES.md and a copy of
+the spec. Beside the derivations, round-N.map.json records the same, and which packet id is which case; it is
+never given to Agent B."""
 from __future__ import annotations
 
 import argparse
 import json
+import random
+import secrets
 import shutil
 import sys
 from pathlib import Path
@@ -3368,80 +3581,149 @@ ROOT = case_files.ROOT
 DERIVATIONS = ROOT / "authoring" / "derivations"
 SPEC = ROOT.parent / "licence-spec"
 SPEC_FILES = ("SPEC.md", "ACS.md", "README.md")
+PASSES = ("outcomes", "bytes")
 
 
-def answered(derivations: Path = DERIVATIONS) -> dict[str, dict]:
-    """Agent B's latest answer for each case, by case name, with the round it came from."""
+def _maps(derivations: Path) -> list[dict]:
+    """Every round's map, in round order."""
+    found = [json.loads(path.read_text(encoding="utf-8")) for path in (derivations / "packet").glob("round-*.map.json")]
+    return sorted(found, key=lambda entry: entry["round"])
+
+
+def next_round(derivations: Path = DERIVATIONS) -> int:
+    """One more than the highest round on file, whichever pass and side it was."""
+    return 1 + max((entry["round"] for entry in _maps(derivations)), default=0)
+
+
+def answered(derivations: Path = DERIVATIONS, kind: str = "outcomes") -> dict[str, dict]:
+    """Agent B's latest answer of one pass for each case, by case name, with the round it came from."""
     found: dict[str, dict] = {}
-    for map_path in sorted((derivations / "packet").glob("round-*.map.json"),
-                           key=lambda path: int(path.name.split("-")[1].split(".")[0])):
-        number = int(map_path.name.split("-")[1].split(".")[0])
-        answers_path = derivations / "b" / f"round-{number}.yaml"
-        if not answers_path.is_file():
+    for entry in _maps(derivations):
+        answers_path = derivations / "b" / f"round-{entry['round']}.yaml"
+        if entry["pass"] != kind or not answers_path.is_file():
             continue
         answers = yaml.safe_load(answers_path.read_text(encoding="utf-8")) or {}
-        for packet_id, name in json.loads(map_path.read_text(encoding="utf-8")).items():
+        for packet_id, name in entry["ids"].items():
             if isinstance(answers.get(packet_id), dict):
-                found[name] = {**answers[packet_id], "round": number}
+                found[name] = {**answers[packet_id], "round": entry["round"]}
     return found
 
 
-def build(cases: dict[str, dict], number: int, only: list[str] | None, derivations: Path = DERIVATIONS,
-          side: str | None = None) -> tuple[dict, dict]:
-    """The packet and its private map, for the cases that have no current answer (or those named),
-    of one side when a side is given."""
-    have = answered(derivations)
-    names = [name for name, case in sorted(cases.items())
-             if side in (None, case["side"])
-             and (name in only if only else have.get(name, {}).get("hash") != case_files.case_hash(case))]
-    packet, mapping = {}, {}
-    for index, name in enumerate(names, start=1):
+def _one_side(cases: dict[str, dict], side: str, only: list[str] | None) -> None:
+    if side not in case_files.SIDES:
+        raise ValueError(f"side is one of {', '.join(case_files.SIDES)}")
+    other = [name for name in only or [] if name not in cases or cases[name]["side"] != side]
+    if other:
+        raise ValueError(f"a packet holds the cases of one side only, and these are not {side} cases: {', '.join(other)}")
+
+
+def _numbered(names: list[str], number: int, seed: int, entry) -> tuple[dict, dict]:
+    """The cases in an order shuffled with seed, under ids that say nothing."""
+    order = sorted(names)
+    random.Random(seed).shuffle(order)
+    made, ids = {}, {}
+    for index, name in enumerate(order, start=1):
         packet_id = f"r{number}-{index:03d}"
-        packet[packet_id] = {"hash": case_files.case_hash(cases[name]), **case_files.question(cases[name])}
-        mapping[packet_id] = name
-    return packet, mapping
+        made[packet_id] = entry(name)
+        ids[packet_id] = name
+    return made, ids
+
+
+def build(cases: dict[str, dict], number: int, side: str, only: list[str] | None = None,
+          derivations: Path = DERIVATIONS, seed: int = 0) -> tuple[dict, dict]:
+    """The outcomes packet for one side: the cases with no current answer, or those named."""
+    _one_side(cases, side, only)
+    have = answered(derivations)
+    names = [name for name, case in cases.items() if case["side"] == side
+             and (name in only if only else have.get(name, {}).get("hash") != case_files.case_hash(case))]
+    return _numbered(names, number, seed,
+                     lambda name: {"hash": case_files.case_hash(cases[name]), **case_files.question(cases[name])})
+
+
+def bytes_steps(case: dict, answer: dict | None) -> list[int]:
+    """The steps of a hand-derived case that the case's author and Agent B's current answer both give as a licence."""
+    if not case.get("hand_derive") or not isinstance(answer, dict) or answer.get("hash") != case_files.case_hash(case):
+        return []
+    theirs = answer.get("steps")
+    if not isinstance(theirs, list):
+        return []
+    return [number for number, (step, got) in enumerate(zip(case["steps"], theirs), start=1)
+            if step["expect"]["outcome"] == "licence" and isinstance(got, dict) and got.get("outcome") == "licence"]
+
+
+def build_bytes(cases: dict[str, dict], number: int, only: list[str] | None = None,
+                derivations: Path = DERIVATIONS, seed: int = 0) -> tuple[dict, dict]:
+    """The bytes packet: each hand-derived issuer case with steps to ask about and no current bytes answer
+    (or those named), with the steps listed under derive."""
+    _one_side(cases, "issuer", only)
+    outcomes, have = answered(derivations), answered(derivations, "bytes")
+    wanted = {name: bytes_steps(case, outcomes.get(name)) for name, case in cases.items() if case["side"] == "issuer"}
+    names = [name for name, steps in wanted.items() if steps
+             and (name in only if only else have.get(name, {}).get("hash") != case_files.case_hash(cases[name]))]
+    return _numbered(names, number, seed, lambda name: {"hash": case_files.case_hash(cases[name]),
+                                                        **case_files.question(cases[name]), "derive": wanted[name]})
+
+
+def header(number: int, side: str, kind: str, seed: int) -> str:
+    return f"# round {number}, {side} cases, {kind} pass, order shuffled with seed {seed}\n"
 
 
 def template(packet: dict) -> dict:
-    return {packet_id: {"hash": entry["hash"], "steps": [None] * len(entry["steps"]), "cites": [], "doubt": ""}
-            for packet_id, entry in packet.items()}
+    made = {}
+    for packet_id, entry in packet.items():
+        if "derive" in entry:
+            made[packet_id] = {"hash": entry["hash"], "doubt": "",
+                               "steps": [{"step": number, "header": None, "payload": None, "lid": None}
+                                         for number in entry["derive"]]}
+        else:
+            made[packet_id] = {"hash": entry["hash"], "steps": [None] * len(entry["steps"]), "cites": [], "doubt": ""}
+    return made
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="packet")
-    parser.add_argument("--round", type=int, required=True)
-    parser.add_argument("--to", type=Path, required=True, help="an empty folder outside every repo")
-    parser.add_argument("--only", nargs="*", help="case names (side/id) to ask again")
-    parser.add_argument("--side", choices=tuple(case_files.SIDES), help="only this side's cases")
+    parser.add_argument("--side", choices=tuple(case_files.SIDES), required=True)
+    parser.add_argument("--bytes", action="store_true", help="the bytes pass, for issuer cases")
+    parser.add_argument("--only", nargs="*", help="case names (side/id) to ask again; all of the one side")
+    parser.add_argument("--to", type=Path, required=True, help="a folder outside this repo; the packet goes in round-N")
     args = parser.parse_args(argv)
-    map_path = DERIVATIONS / "packet" / f"round-{args.round}.map.json"
-    if map_path.exists():
-        print(f"round {args.round} already has a packet; use the next number", file=sys.stderr)
+    if args.bytes and args.side != "issuer":
+        print("the bytes pass is for issuer cases only", file=sys.stderr)
         return 1
-    if args.to.exists() and any(args.to.iterdir()):
-        print(f"{args.to} is not empty", file=sys.stderr)
-        return 1
-    if ROOT.resolve() in args.to.resolve().parents or args.to.resolve() == ROOT.resolve():
+    to = args.to.resolve()
+    if to == ROOT.resolve() or ROOT.resolve() in to.parents:
         print("the packet folder must be outside this repo", file=sys.stderr)
         return 1
+    number = next_round()
+    folder = to / f"round-{number}"
+    if folder.exists():
+        print(f"{folder} already exists", file=sys.stderr)
+        return 1
+    seed = secrets.randbelow(2 ** 32)
+    kind = "bytes" if args.bytes else "outcomes"
     try:
-        packet, mapping = build(case_files.load_all(), args.round, args.only, side=args.side)
+        cases = case_files.load_all()
+        made, ids = (build_bytes(cases, number, args.only, seed=seed) if args.bytes
+                     else build(cases, number, args.side, args.only, seed=seed))
     except ValueError as exc:
         print(exc, file=sys.stderr)
         return 1
-    if not packet:
+    if not made:
         print("every case has a current answer: nothing to ask")
         return 0
-    (args.to / "spec").mkdir(parents=True, exist_ok=True)
+    (folder / "spec").mkdir(parents=True)
     for name in SPEC_FILES:
-        shutil.copy(SPEC / name, args.to / "spec" / name)
-    shutil.copy(ROOT / "authoring" / "cases" / "RECIPES.md", args.to / "RECIPES.md")
+        shutil.copy(SPEC / name, folder / "spec" / name)
+    shutil.copy(ROOT / "authoring" / "cases" / "RECIPES.md", folder / "RECIPES.md")
     dump = dict(sort_keys=False, allow_unicode=True, width=1000000)
-    (args.to / "packet.yaml").write_text(yaml.safe_dump(packet, **dump), encoding="utf-8")
-    (args.to / "answers-template.yaml").write_text(yaml.safe_dump(template(packet), **dump), encoding="utf-8")
+    (folder / "packet.yaml").write_text(header(number, args.side, kind, seed) + yaml.safe_dump(made, **dump),
+                                        encoding="utf-8")
+    (folder / "answers-template.yaml").write_text(yaml.safe_dump(template(made), **dump), encoding="utf-8")
+    map_path = DERIVATIONS / "packet" / f"round-{number}.map.json"
     map_path.parent.mkdir(parents=True, exist_ok=True)
-    map_path.write_text(json.dumps(mapping, indent=2) + "\n", encoding="utf-8")
-    print(f"round {args.round}: {len(packet)} cases in {args.to}")
+    entry = {"round": number, "pass": kind, "side": args.side, "seed": seed, "ids": ids}
+    map_path.write_text(json.dumps(entry, indent=2) + "\n", encoding="utf-8")
+    print(f"round {number}: {len(made)} cases in {folder} (order seed {seed})")
     return 0
 
 
@@ -3460,13 +3742,15 @@ Create `authoring/tools/compare.py`:
 
 Writes derivations/comparison.json. A case's verdict is:
 
-  agreed     every field matches, and neither agent recorded a doubt that is still open
+  agreed     every field matches, the bytes of a hand-derived case match the builder's, and every doubt
+             either agent recorded has a recorded decision
   corrected  the fields differ, and rulings.yaml records that Agent B misread, quoting the spec
-  open       anything else: no current answer from B, a difference nobody has ruled on,
-             a doubt nobody has cleared, or a question that is with Andy (or that he has
+  open       anything else: no current answer from B, bytes not yet derived by hand, a difference nobody
+             has ruled on, a doubt with no decision, or a question that is with Andy (or that he has
              decided, but B has not derived again since)
 
-Only agreed and corrected cases go into the hidden-tests folders."""
+A reason of any in a case is compared on exit status and last_seen_after only; the reason B gave is kept
+in the report. Only agreed and corrected cases go into the hidden-tests folders."""
 from __future__ import annotations
 
 import json
@@ -3475,7 +3759,6 @@ from pathlib import Path
 
 import yaml
 
-from builder import recipe
 from builder.recipe import RecipeError
 
 from . import cases as case_files
@@ -3488,6 +3771,9 @@ RULINGS = ("a-misread", "b-misread", "doubt-cleared", "spec-ambiguous")
 FIELDS = {"verifier": ("outcome", "reason", "active", "last_seen_after"),
           "issuer": ("outcome", "code", "signer_calls")}
 MISSING = "(not given)"
+NOT_YET = "bytes: B has not derived these bytes by hand yet"
+NOT_COMPARABLE = ("B has not derived this case", "B's answer is for an earlier form of this case", NOT_YET,
+                  "bytes: B's hand derivation is for an earlier form of this case")
 
 
 def _squash(text: str) -> str:
@@ -3499,14 +3785,14 @@ def spec_text(spec: Path = SPEC) -> str:
 
 
 def step_diffs(side: str, number: int, mine: dict, theirs: object) -> list[str]:
-    """How B's answer for one step differs from A's. A reason of any on A's side matches every reason."""
-    problems = case_files.check_expect(side, theirs)
+    """How B's answer for one step differs from A's. A reason of any on A's side is not compared."""
+    problems = case_files.check_expect(side, theirs, answer=True)
     if problems:
         return [f"step {number}: B's answer is not usable: {problem}" for problem in problems]
     found = []
     for field in FIELDS[side]:
         a, b = mine.get(field, MISSING), theirs.get(field, MISSING)
-        if field == "reason" and a == "any" and b != MISSING:
+        if field == "reason" and a == "any":
             continue
         if field == "last_seen_after" and MISSING in (a, b) and mine["outcome"] == theirs["outcome"] == "usage_error":
             continue
@@ -3515,23 +3801,35 @@ def step_diffs(side: str, number: int, mine: dict, theirs: object) -> list[str]:
     return found
 
 
-def hand_diffs(case: dict, answer: dict) -> list[str]:
-    """For a hand-derived case: B's header, payload and licence ID against the builder's, step by step."""
+def b_reasons(case: dict, answer: dict | None) -> list[str]:
+    """For each step whose expected reason is any: the reason B gave, kept for the record and not compared."""
+    theirs = answer.get("steps") if isinstance(answer, dict) else None
+    if not isinstance(theirs, list):
+        return []
+    return [f"step {number}: {got.get('reason')}" for number, (step, got) in enumerate(zip(case["steps"], theirs), start=1)
+            if step["expect"].get("reason") == "any" and isinstance(got, dict) and got.get("reason")]
+
+
+def bytes_diffs(case: dict, steps: list[int], answer: dict | None) -> list[str]:
+    """For a hand-derived case: B's header, payload and licence ID against the builder's, for each step asked."""
+    if answer is None:
+        return [NOT_YET]
+    if answer.get("hash") != case_files.case_hash(case):
+        return ["bytes: B's hand derivation is for an earlier form of this case"]
+    given = {item.get("step"): item for item in answer.get("steps") or [] if isinstance(item, dict)}
     found = []
-    key, _ = generate._signer(case)
-    for number, (step, theirs) in enumerate(zip(case["steps"], answer["steps"]), start=1):
-        if step["expect"]["outcome"] != "licence" or not isinstance(theirs, dict):
-            continue
-        made = recipe.issue(generate._request(case, step), key)
+    for number in steps:
+        made = generate.expected_licence(case, number)
         ours = {"header": made.header.decode("utf-8"), "payload": made.payload.decode("utf-8"),
                 "lid": json.loads(made.payload)["lid"]}
+        theirs = given.get(number, {})
         for field, value in ours.items():
             if theirs.get(field) != value:
-                found.append(f"step {number}: {field}: builder {value!r}, B {theirs.get(field, MISSING)!r}")
+                found.append(f"bytes: step {number}: {field}: builder {value!r}, B {theirs.get(field, MISSING)!r}")
     return found
 
 
-def compare_case(case: dict, answer: dict | None) -> list[str]:
+def compare_case(case: dict, answer: dict | None, bytes_answer: dict | None = None) -> list[str]:
     if answer is None:
         return ["B has not derived this case"]
     if answer.get("hash") != case_files.case_hash(case):
@@ -3539,16 +3837,15 @@ def compare_case(case: dict, answer: dict | None) -> list[str]:
     theirs = answer.get("steps")
     if not isinstance(theirs, list) or len(theirs) != len(case["steps"]):
         return [f"B answered {len(theirs) if isinstance(theirs, list) else 0} steps of {len(case['steps'])}"]
-    hand = {"header", "payload", "lid"} if case.get("hand_derive") else set()
     found = []
     for number, (step, got) in enumerate(zip(case["steps"], theirs), start=1):
-        plain = {word: value for word, value in got.items() if word not in hand} if isinstance(got, dict) else got
-        found += step_diffs(case["side"], number, step["expect"], plain)
-    if not found and hand:
+        found += step_diffs(case["side"], number, step["expect"], got)
+    steps = packet.bytes_steps(case, answer)
+    if not found and steps:
         try:
-            found += hand_diffs(case, answer)
+            found += bytes_diffs(case, steps, bytes_answer)
         except RecipeError as exc:
-            found.append(f"hand derivation: the builder cannot build this case: {exc}")
+            found.append(f"bytes: the builder cannot build this case: {exc}")
     return found
 
 
@@ -3586,27 +3883,33 @@ def _with_andy(entry: dict, answer: dict | None) -> bool:
 
 def verdict(case: dict, answer: dict | None, diffs: list[str], rulings: list[dict]) -> str:
     current = [entry for entry in rulings if entry.get("hash") == case_files.case_hash(case)]
-    kinds = [entry["ruling"] for entry in current]
-    if answer is None or diffs[:1] == ["B's answer is for an earlier form of this case"]:
+    kinds = {entry["ruling"] for entry in current}
+    if answer is None or any(diff in NOT_COMPARABLE for diff in diffs):
         return "open"
     if any(_with_andy(entry, answer) for entry in current):
         return "open"
+    # A doubt is closed by a recorded decision: the lead's doubt-cleared ruling, or a spec-ambiguous
+    # ruling Andy has decided and B has answered since (any still with Andy returned open above).
     doubt = bool(str(case.get("doubt", "")).strip() or str(answer.get("doubt", "")).strip())
-    if doubt and "doubt-cleared" not in kinds:
+    if doubt and not kinds & {"doubt-cleared", "spec-ambiguous"}:
         return "open"
     if not diffs:
         return "agreed"
     return "corrected" if "b-misread" in kinds else "open"
 
 
-def compare_all(cases: dict[str, dict], answers: dict[str, dict], rulings: dict[str, list[dict]]) -> dict:
+def compare_all(cases: dict[str, dict], answers: dict[str, dict], rulings: dict[str, list[dict]],
+                bytes_answers: dict[str, dict] | None = None) -> dict:
     report = {}
+    bytes_answers = bytes_answers or {}
     for name, case in sorted(cases.items()):
         answer = answers.get(name)
-        diffs = compare_case(case, answer)
+        diffs = compare_case(case, answer, bytes_answers.get(name))
         report[name] = {"verdict": verdict(case, answer, diffs, rulings.get(name, [])), "diffs": diffs,
                         "hash": case_files.case_hash(case), "round": (answer or {}).get("round"),
+                        "bytes_round": (bytes_answers.get(name) or {}).get("round"),
                         "any_reason": any(step["expect"].get("reason") == "any" for step in case["steps"]),
+                        "b_reasons": b_reasons(case, answer),
                         "doubts": [text for text in (str(case.get("doubt", "")).strip(),
                                                      str((answer or {}).get("doubt", "")).strip()) if text]}
     return report
@@ -3622,7 +3925,7 @@ def main() -> int:
     if problems:
         print("\n".join(problems), file=sys.stderr)
         return 2
-    report = compare_all(cases, packet.answered(), rulings)
+    report = compare_all(cases, packet.answered(), rulings, packet.answered(kind="bytes"))
     counts = {word: sum(1 for entry in report.values() if entry["verdict"] == word)
               for word in ("agreed", "corrected", "open")}
     (DERIVATIONS / "comparison.json").write_text(
@@ -3641,16 +3944,16 @@ if __name__ == "__main__":
 - [ ] **Step 5: Run the tests**
 
 Run: `uv run pytest -q authoring/tests/test_compare.py`
-Expected: `24 passed`.
+Expected: all pass.
 
 Run: `uv run pytest -q`
-Expected: `217 passed, 2 skipped`.
+Expected: all pass but 2 skipped; the count is the previous task's plus this task's new tests.
 
 - [ ] **Step 6: Commit**
 
 ```bash
 git add authoring/tools/packet.py authoring/tools/compare.py authoring/tests/test_compare.py
-git commit -m "The second reader's packet says nothing of the first's answers; the comparison is field by field" \
+git commit -m "The second reader's packets say nothing of the first's answers; the comparison is field by field" \
   -m "Co-Authored-By: Claude <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01GMADDxtqBVyZ5i6ma6AztB"
 ```
@@ -3741,6 +4044,7 @@ def test_every_criterion_is_tested_judged_or_explained():
     for criterion in ("AC-07", "AC-11", "AC-12", "AC-13", "AC-18", "AC-19", "AC-20", "AC-24"):
         assert "service" in coverage.NOTES[criterion]
     assert "65537" in coverage.NOTES["AC-15"] and "version 1" in coverage.NOTES["AC-09"]
+    assert "two-second" in coverage.NOTES["AC-08"] and "folder stand in" in coverage.NOTES["AC-25"]
 
 
 def test_the_table_sorts_cases_into_tested_and_held_back():
@@ -3871,6 +4175,7 @@ JUDGE = {"AC-13": "judge/AC-13.yaml", "AC-22": "judge/AC-22.yaml"}
 NOTES = {
     "AC-02": "Scenarios check that a changed file is rejected (exit status 1); the reason depends on the byte changed and is not pinned.",
     "AC-07": "Issuer only; the service side waits for the service. The refusal's code is not checked (airlock finding F1).",
+    "AC-08": "Every step has a two-second limit, not one: the harness's clock also covers starting the program in a sandbox (airlock finding F8).",
     "AC-09": "Not testable yet: only format version 1 exists.",
     "AC-11": "Issuer only; the service side waits for the service.",
     "AC-12": "Verifier: full. Issuer: a refusal is seen but its code is not checked (airlock finding F1); cases that turn on which code comes first are held back. Service side waits for the service.",
@@ -3882,6 +4187,7 @@ NOTES = {
     "AC-21": "The lock file and the rename over the state file cannot be seen from one run at a time.",
     "AC-22": "Judge only: it is about what the source contains.",
     "AC-24": "Issuer only; the service side waits for the service. The refusal's code is not checked (airlock finding F1).",
+    "AC-25": "A file with no read permission cannot be made by a scenario (airlock finding F6); a missing file and a folder stand in.",
 }
 NO_SCENARIOS = {"AC-09", "AC-19", "AC-20", "AC-22"}
 
@@ -3943,7 +4249,7 @@ Run: `uv run pytest -q authoring/tests/test_judge.py authoring/tests/test_covera
 Expected: `9 passed`.
 
 Run: `uv run pytest -q`
-Expected: `226 passed, 2 skipped`.
+Expected: all pass but 2 skipped; the count is the previous task's plus this task's new tests.
 
 - [ ] **Step 6: Commit**
 
@@ -3964,33 +4270,41 @@ Removed before this repository was made public. These two tasks were the brief g
 
 ---
 
-### Task 12: A dry build, the packet, and the blind derivation (Agent B)
+### Task 12: A dry build, the packets, and the blind derivation (Agent B)
+
+Throughout this task and the next, `S` is `<scratchpad>`. It is outside the workspace, so nothing next to Agent B's folder holds an answer: not this repo, not Agent A's clone, not the planning repo's `.superpowers/` reports.
 
 **Files:**
 - Modify: `authoring/cases/**` only through Agent A, to mend a recipe the builder refuses
-- Create: `authoring/derivations/packet/round-1.map.json`, `round-2.map.json`; `authoring/derivations/b/round-1.yaml`, `round-2.yaml`
-- Create (outside every repo, removed in Task 16): `<workspace>/licence-holdouts-dry/`, `<workspace>/licence-derive-b/round-1/`, `round-2/`
+- Create: `authoring/derivations/packet/round-N.map.json` and `authoring/derivations/b/round-N.yaml`, one pair for each packet, N computed by `tools.packet`
+- Create (outside the workspace): `$S/5a-dry/`, deleted at the end of Step 4; `$S/5a-reader-b/round-N/`, removed in Task 16
 
 **Interfaces:**
-- Consumes: Tasks 3 to 9 on `main`; Tasks 10 and 11 on `track/cases`; `tools.generate --all --out`, `tools.prove_stubs local --folders`, `tools.packet`.
-- Produces: every case buildable; Agent B's answers for every case, in `authoring/derivations/b/`, each carrying the hash of the question it answers.
+- Consumes: Tasks 3 to 9 on `main`; Tasks 10 and 11 on `track/cases` in Agent A's clone; `tools.generate --all --out`, `tools.prove_stubs local --folders`, `tools.packet`, `tools.cases --scan-packet`.
+- Produces: every case buildable; Agent B's outcomes for every case, in `authoring/derivations/b/`, each carrying the hash of the question it answers. The bytes pass follows the first comparison (Task 13).
 
-- [ ] **Step 1: Bring the cases onto `main`**
+- [ ] **Step 1: Bring the cases onto `main`, by fetching them from Agent A's clone**
+
+Nothing goes the other way: the clone has no remote, and `main` is never fetched into it.
 
 ```bash
-git merge --no-ff track/cases -m "Bring in the cases" \
+git fetch <workspace>/licence-holdouts-cases track/cases
+git log --oneline main..FETCH_HEAD
+git diff --stat main...FETCH_HEAD
+git merge --no-ff FETCH_HEAD -m "Bring in the cases" \
   -m "Co-Authored-By: Claude <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01GMADDxtqBVyZ5i6ma6AztB"
 uv run pytest -q
 (cd authoring && uv run python -m tools.cases)
 ```
 
-Expected: `226 passed, 2 skipped`, and `ok: N cases`. The two branches touch different files, so the merge has no conflicts.
+Expected: the log shows only Agent A's commits; the diff touches only `authoring/cases/verifier/` and `authoring/cases/issuer/`, so the merge has no conflicts; all tests pass but 2 skipped (the same count as at the end of Task 9); and `ok: N cases`. Every later step that takes Agent A's work does it the same way: `git fetch` from the clone, check, `git merge --no-ff FETCH_HEAD`.
 
-- [ ] **Step 2: Build every case, agreed or not, outside the repo**
+- [ ] **Step 2: Build every case, agreed or not, outside the workspace**
 
 ```bash
-DRY=<workspace>/licence-holdouts-dry
+S=<scratchpad>
+DRY="$S/5a-dry"
 rm -rf "$DRY"
 (cd authoring && uv run python -m tools.generate --all --out "$DRY")
 ```
@@ -3999,51 +4313,58 @@ Expected: `verifier: N scenarios, issuer: M scenarios`. If instead it lists case
 
 - [ ] **Step 3: Mend refused recipes through Agent A, and only through Agent A**
 
-For each refused case, send a fresh Agent A session (Fable 5, in the `licence-holdouts-cases` worktree, with Task 10's rules) the lines from Step 2 and nothing more: no builder source, no built bytes. Agent A changes the recipe, and its expected outcome if the input is now different, commits on `track/cases`, and the lead merges and runs Step 2 again. Repeat until nothing is refused. The lead does not edit a case.
+For each refused case, send a fresh Agent A session (Fable 5, in its clone `licence-holdouts-cases`, with Task 10's rules) the lines from Step 2 and nothing more: no builder source, no built bytes. Agent A changes the recipe, and its expected outcome if the input is now different, and commits on `track/cases`; the lead fetches and merges as in Step 1 and runs Step 2 again. Repeat until nothing is refused. The lead does not edit a case.
 
-If a line shows that `RECIPES.md` and the builder disagree, the contract wins: that is a fault in Task 4 for the machinery track to fix, with a test.
+If a line shows that `RECIPES.md` and the builder disagree, the contract wins: that is a fault in Task 4 or Task 6 for the machinery track to fix, with a test.
 
-- [ ] **Step 4: Check the dry folders with the harness and the stubs**
+- [ ] **Step 4: Check the dry folders with the harness and the stubs, then delete them**
 
 ```bash
 uv run airlock-harness validate "$DRY/verifier"
 uv run airlock-harness validate "$DRY/issuer"
 (cd authoring && uv run python -m tools.prove_stubs local --folders "$DRY")
+rm -rf "$DRY"
+ls "$S"
 ```
 
-Expected: two lines starting `ok:`, then `local: N scenarios, 0 problems`. A problem here is cheaper to find now than after Agent B has derived the case:
+Expected: two lines starting `ok:`, then `local: N scenarios, 0 problems`, and `5a-dry` is gone from the listing. The dry folders hold every expected outcome, agreed or not, so they never outlive this step; a later check builds them again. A problem here is cheaper to find now than after Agent B has derived the case:
 
 - `<id> passes every stub: it cannot fail`: the case expects too little. Back to Agent A, as in Step 3, with that one line.
 - `<stub>: <id> could not be judged`: for an issuer case with a sleeping signer, the step's limit is too short; anything else is a fault in the twin or the generator, for the machinery track.
 
-- [ ] **Step 5: Write the verifier packet**
+- [ ] **Step 5: Write the verifier packet, and read its scan**
 
 ```bash
-B=<workspace>/licence-derive-b
+B="$S/5a-reader-b"
 mkdir -p "$B"
-(cd authoring && uv run python -m tools.packet --round 1 --side verifier --to "$B/round-1")
-ls "$B/round-1" "$B/round-1/spec"
-grep -c -i -E "expect|outcome|reason|why|AC-[0-9]" "$B/round-1/packet.yaml"
+OUT=$(cd authoring && uv run python -m tools.packet --side verifier --to "$B") && echo "$OUT"
+R=$(printf '%s\n' "$OUT" | sed -n 's/^round [0-9]*: [0-9]* cases in \(.*\) (order seed [0-9]*)$/\1/p')
+N=${R##*/round-}
+echo "$R $N"
+ls "$R" "$R/spec"
+head -1 "$R/packet.yaml"
+(cd authoring && uv run python -m tools.cases --scan-packet "$R/packet.yaml")
 ```
 
-Expected: `round 1: N cases in …`; the folder holds `RECIPES.md  answers-template.yaml  packet.yaml  spec`, and `spec` holds `ACS.md  README.md  SPEC.md`; the `grep` prints `0`. If it prints anything else, stop: a case's input carries a hint (an input named after its outcome, say). Send it back to Agent A to rename, and write the packet again under the next round number.
+Expected: `round N: M cases in …/5a-reader-b/round-N (order seed S)`, N being the next unused round (1 the first time); the folder holds `RECIPES.md  answers-template.yaml  packet.yaml  spec`, and `spec` holds `ACS.md  README.md  SPEC.md`; the packet's first line records the round, `verifier cases`, `outcomes pass` and the seed. The lead reads every line of the scan. A word that only names what an input is (a JSON member, a reason code that a recipe writes into a file on purpose) can stand; say so in `authoring/derivations/NOTES.md`. A word that tells the answer goes back to Agent A to change the input, as in Step 3; then `rm -rf "$R"` and write the packet again. Its map stays on file with no answers, so the next packet takes the next number and the abandoned one is never reused.
 
 - [ ] **Step 6: Agent B derives the verifier cases**
 
-Start one agent on **Opus 5.5** (`model: opus`), a different model from Agent A's, with exactly this prompt and nothing from this conversation:
+Start one agent on **Opus 5.5** (`model: opus`), a different model from Agent A's, with exactly this prompt, `ROUND_DIR` replaced by the folder `$R` printed in Step 5, and nothing from this conversation:
 
 ```
-You are the second reader of a specification. Your working folder is
-<workspace>/licence-derive-b/round-1
+You are the second reader of a specification. Your working directory is
+ROUND_DIR
+You may open only files under it, and you must list every file you open.
 It holds everything you need: spec/SPEC.md and spec/ACS.md (the specification of a
 licence file format and of a program, licence-verify, that checks such files),
 RECIPES.md (how each test input is built, and the exact form of an answer),
 packet.yaml (the cases) and answers-template.yaml.
 
 For every case in packet.yaml, work out from SPEC.md alone what a correct
-licence-verify must do at each step, and write it in answers.yaml in the form
-RECIPES.md gives under "What the second reader is given and returns". Keep each
-case's hash exactly as the packet has it.
+licence-verify must do at each step, and write it in answers.yaml, in that folder,
+in the form RECIPES.md gives under "What the second reader is given and returns".
+Keep each case's hash exactly as the packet has it.
 
 How to derive an answer: take the step's inputs as RECIPES.md says they are built.
 First SPEC.md section 8.2: any problem with the arguments, the key set or the state
@@ -4053,7 +4374,7 @@ entitlements and section 5.4 for the last time seen. A step runs in the folder t
 earlier steps of the same case left behind.
 
 Rules:
-- Read nothing outside your working folder. Do not look for other files, other
+- Read nothing outside your working directory. Do not look for other files, other
   folders or other people's answers. Somebody else has derived these cases; you must
   not see their work, and your answers are only useful if they are your own.
 - Do not write or run any program that checks a licence or walks the checks. You are
@@ -4063,22 +4384,22 @@ Rules:
   other reader said.
 - In cites, name the SPEC.md sections each answer rests on.
 - Where a recipe changes a single bit or byte at a position and the exact reason
-  depends on bytes you cannot see, give the reason you think most likely and say so
-  in doubt only if the outcome itself (rejected or not) is in question.
+  depends on bytes you cannot see, still name the reason you think most likely, and
+  say so in doubt only if the outcome itself (rejected or not) is in question.
 
 When you have finished, check that answers.yaml has an entry for every id in
 packet.yaml and one answer for every step. In your last message, list every file
 you opened, and the ids of the cases where you recorded a doubt.
 ```
 
-When it has finished, check its list of files holds only paths under `…/licence-derive-b/round-1`. If it opened anything else, discard its answers, say so in `authoring/derivations/NOTES.md`, and run a fresh Agent B.
+When it has finished, the lead checks its list of files: every path must be under `$R`. If it opened anything else, discard its answers, say so in `authoring/derivations/NOTES.md`, remove `$R`, and start again from Step 5 with a fresh Agent B.
 
 - [ ] **Step 7: Bring the verifier answers in**
 
 ```bash
 mkdir -p authoring/derivations/b
-cp "$B/round-1/answers.yaml" authoring/derivations/b/round-1.yaml
-git add authoring/derivations/packet/round-1.map.json authoring/derivations/b/round-1.yaml
+cp "$R/answers.yaml" "authoring/derivations/b/round-$N.yaml"
+git add "authoring/derivations/packet/round-$N.map.json" "authoring/derivations/b/round-$N.yaml"
 git commit -m "The second reader's answers for the verifier cases, as returned" \
   -m "Co-Authored-By: Claude <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01GMADDxtqBVyZ5i6ma6AztB"
@@ -4088,16 +4409,20 @@ The file is committed exactly as Agent B wrote it. Nobody edits it, now or later
 
 - [ ] **Step 8: The issuer packet, the issuer derivation, and its answers**
 
-Only after Step 7. Agent B never has both sides in hand at once.
+Only after Step 7. Agent B never has both sides in hand at once, and the tool will not write a packet that holds both.
 
 ```bash
-(cd authoring && uv run python -m tools.packet --round 2 --side issuer --to "$B/round-2")
-grep -c -i -E "expect|outcome|refus|why|AC-[0-9]" "$B/round-2/packet.yaml"
+OUT=$(cd authoring && uv run python -m tools.packet --side issuer --to "$B") && echo "$OUT"
+R=$(printf '%s\n' "$OUT" | sed -n 's/^round [0-9]*: [0-9]* cases in \(.*\) (order seed [0-9]*)$/\1/p')
+N=${R##*/round-}
+head -1 "$R/packet.yaml"
+(cd authoring && uv run python -m tools.cases --scan-packet "$R/packet.yaml")
+grep -c "hand_derive" "$R/packet.yaml"
 ```
 
-Expected: `round 2: M cases in …` and `0`.
+Expected: `round N: M cases in …`, the first line saying `issuer cases, outcomes pass`, a scan the lead reads as in Step 5, and `0`: no packet says which cases will be hand-derived.
 
-Start a fresh agent on **Opus 5.5** with Step 6's prompt, changed in four places: the folder is `…/licence-derive-b/round-2`; the program is `licence-issue`, "that issues such files, and of the signer it calls"; the paragraph "How to derive an answer" reads:
+Start a fresh agent on **Opus 5.5** with Step 6's prompt, `ROUND_DIR` replaced by this `$R`, changed in three more places: the program is `licence-issue`, "that issues such files, and of the signer it calls"; the paragraph "How to derive an answer" reads:
 
 ```
 How to derive an answer: take the step's request file and the signer's behaviour as
@@ -4106,21 +4431,14 @@ be read is a usage error. Then the checks of section 6.2 in order, stopping at t
 first that fails; a request that passes checks 1 to 7 reaches the signer (section 4),
 which behaves exactly as the case's signer entry and RECIPES.md say. For signer_calls,
 work out from sections 4 and 6 which calls a correct issuer has made by the time it
-stops.
-
-For a case marked hand_derive, also work out by hand, from sections 3.3, 3.4, 3.5,
-3.7 and 6.3, the exact JSON text of the header and of the payload, and the licence
-ID, for each step whose outcome is a licence. You may use a one-line command for the
-SHA-256 and the base64url of a text you have written out yourself (for example
-python3 -c with hashlib and base64). You may not use any JSON canonicalisation
-library, and you produce no signature.
+stops. For a licence, give only the outcome and signer_calls.
 ```
 
-and the rule about single bits is left out. Then:
+and the rule about single bits is left out. The lead checks the list of files as in Step 6. Then:
 
 ```bash
-cp "$B/round-2/answers.yaml" authoring/derivations/b/round-2.yaml
-git add authoring/derivations/packet/round-2.map.json authoring/derivations/b/round-2.yaml
+cp "$R/answers.yaml" "authoring/derivations/b/round-$N.yaml"
+git add "authoring/derivations/packet/round-$N.map.json" "authoring/derivations/b/round-$N.yaml"
 git commit -m "The second reader's answers for the issuer cases, as returned" \
   -m "Co-Authored-By: Claude <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01GMADDxtqBVyZ5i6ma6AztB"
@@ -4128,40 +4446,108 @@ Claude-Session: https://claude.ai/code/session_01GMADDxtqBVyZ5i6ma6AztB"
 
 ---
 
-### Task 13: The comparison, corrections, and clarifications (with Andy)
+### Task 13: The comparison, the bytes pass, corrections, and clarifications (with Andy)
+
+`S`, `B` and the way `R` and `N` are read from the packet command's output are as in Task 12.
 
 **Files:**
 - Create: `authoring/derivations/rulings.yaml`, `authoring/derivations/clarifications/NN-<words>.md`, `authoring/derivations/comparison.json`
-- Modify: case files, only through Agent A; `licence-spec/SPEC.md` or `ACS.md`, only with Andy's approval of the exact words
-- Create (as needed): later rounds under `authoring/derivations/packet/` and `authoring/derivations/b/`
+- Modify: case files, only through Agent A in its clone; `licence-spec/SPEC.md` or `ACS.md`, only with Andy's approval of the exact words
+- Create: the bytes-pass round and any later rounds under `authoring/derivations/packet/` and `authoring/derivations/b/`
 
 **Interfaces:**
-- Consumes: `tools.compare`, `tools.packet --only`, the rulings format of Task 8.
+- Consumes: `tools.compare`, `tools.packet` (`--side`, `--bytes`, `--only`), `tools.cases --scan-packet`, the rulings format of Task 8.
 - Produces: `comparison.json`, in which every case is `agreed`, `corrected` or `open`. `tools.generate` puts only the first two into the folders.
 
-- [ ] **Step 1: Compare**
+- [ ] **Step 1: Compare the outcomes**
 
 Run: `(cd authoring && uv run python -m tools.compare)`
-Expected: a line such as `212 agreed, 0 corrected, 31 open`, then one line for each open case with its differences or doubts. Exit status 1 while anything is open.
+Expected: a line such as `212 agreed, 0 corrected, 31 open`, then one line for each open case with its differences or doubts. Exit status 1 while anything is open. Every `hand_derive` case on which both readers gave a licence is open here with `bytes: B has not derived these bytes by hand yet`; Step 2 asks for them.
 
-- [ ] **Step 2: Triage each open case against the spec**
+- [ ] **Step 2: The bytes pass**
+
+```bash
+S=<scratchpad>
+B="$S/5a-reader-b"
+OUT=$(cd authoring && uv run python -m tools.packet --side issuer --bytes --to "$B") && echo "$OUT"
+R=$(printf '%s\n' "$OUT" | sed -n 's/^round [0-9]*: [0-9]* cases in \(.*\) (order seed [0-9]*)$/\1/p')
+N=${R##*/round-}
+head -1 "$R/packet.yaml"
+(cd authoring && uv run python -m tools.cases --scan-packet "$R/packet.yaml")
+```
+
+Expected: `round N: M cases in …`, with M the number of hand-derived cases both readers gave as a licence; the first line says `issuer cases, bytes pass`; a scan the lead reads as in Task 12, Step 5. Each case lists under `derive` the steps asked about.
+
+Start a fresh agent on **Opus 5.5** (`model: opus`) with exactly this prompt, `ROUND_DIR` replaced by `$R`, and nothing from this conversation:
+
+```
+You are the second reader of a specification. Your working directory is
+ROUND_DIR
+You may open only files under it, and you must list every file you open.
+It holds spec/SPEC.md and spec/ACS.md (the specification of a licence file format and
+of a program, licence-issue, that issues such files, and of the signer it calls),
+RECIPES.md (how each test input is built), packet.yaml (the cases) and
+answers-template.yaml.
+
+Each case in packet.yaml gives a request file and the signer's behaviour, as RECIPES.md
+describes them, and lists under derive the steps at which licence-issue prints a
+licence. For each listed step, work out by hand, from SPEC.md sections 3.3, 3.4, 3.5,
+3.7 and 6.3, the exact JSON text of the licence's header and of its payload, before
+encoding, and its licence ID. The key ID in the header is the one the signer's key-id
+call prints, as RECIPES.md says under "The signer". You may use a one-line command for
+the SHA-256 and the base64url of a text you have written out yourself (for example
+python3 -c with hashlib and base64). You may not use any JSON canonicalisation library,
+and you produce no signature.
+
+Write answers.yaml, in that folder, in the shape of answers-template.yaml: for each
+case its hash exactly as the packet has it, and for each listed step its step number,
+header, payload and lid, each as text.
+
+Rules:
+- Read nothing outside your working directory. Do not look for other files, other
+  folders or other people's answers.
+- Do not write or run any program that builds a licence. You are the reader.
+- If SPEC.md reads two ways, give the text you think is meant and write both readings
+  in that case's doubt.
+
+When you have finished, check that answers.yaml has an entry for every id in
+packet.yaml and one entry for every listed step. In your last message, list every file
+you opened, and the ids of the cases where you recorded a doubt.
+```
+
+The lead checks the list of files as in Task 12, Step 6. Then:
+
+```bash
+cp "$R/answers.yaml" "authoring/derivations/b/round-$N.yaml"
+git add "authoring/derivations/packet/round-$N.map.json" "authoring/derivations/b/round-$N.yaml"
+git commit -m "The second reader's hand-derived bytes for the hand_derive cases, as returned" \
+  -m "Co-Authored-By: Claude <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01GMADDxtqBVyZ5i6ma6AztB"
+(cd authoring && uv run python -m tools.compare)
+```
+
+Expected: no case is open with `bytes: B has not derived these bytes by hand yet`. A hand-derived case whose bytes differ is open with lines starting `bytes: step N:`, naming the builder's text and B's.
+
+- [ ] **Step 3: Triage each open case against the spec**
 
 For each, read the two answers and the sections each cites, and put it in exactly one of four classes:
 
 | Class | When | What happens |
 |---|---|---|
-| A misread | One sentence of the spec settles it and B's answer follows that sentence | A fresh Agent A session is given the case's id and that sentence, and nothing of B's answer. It corrects the case's `expect` and commits. A ruling `a-misread`, with the quote, records it |
-| B misread | One sentence settles it and A's answer follows it | A ruling `b-misread`, with the quote. The case does not change. B's answer stays on file as it was returned |
-| A doubt, cleared | The answers agree, one agent recorded a doubt, and one sentence answers the doubt | A ruling `doubt-cleared`, with the quote |
-| The spec reads both ways | Anything else: no single sentence settles it, or both misread, or you are not sure | A proposal to Andy (Step 3) and a ruling `spec-ambiguous` naming it. The scenario stays out |
+| A misread | One sentence of the spec settles it and B's answer follows that sentence | A fresh Agent A session, in its clone, is given the case's id and that sentence, and nothing of B's answer. It corrects the case's `expect` and commits; the lead fetches and merges as in Task 12, Step 1. A ruling `a-misread`, with the quote, records it |
+| B misread | One sentence settles it and A's answer (or, for `bytes:` lines, the builder's text) follows it | A ruling `b-misread`, with the quote. The case does not change. B's answer stays on file as it was returned |
+| A doubt, cleared | The answers agree, one agent recorded a doubt, and one sentence answers the doubt | A ruling `doubt-cleared`, with the quote. That ruling is the recorded decision: the comparison treats the doubt as closed, and the case keeps its `doubt` text as the record of what was asked |
+| The spec reads both ways | Anything else: no single sentence settles it, or both misread, or you are not sure | A proposal to Andy (Step 4) and a ruling `spec-ambiguous` naming it. The scenario stays out |
+
+A `bytes:` line where B's text follows the spec and the builder's does not is not a ruling: it is a fault in Task 3 or Task 4, for the machinery track to fix with a test, and the case is compared again.
 
 The script enforces the quote: it must be at least 20 characters and appear word for word in `SPEC.md` or `ACS.md`, or the comparison stops with exit status 2. If you cannot find such a sentence, that is the answer: it goes to Andy.
 
 Write the rulings in `authoring/derivations/rulings.yaml`, one entry per case, in the form Task 8 gives. The `hash` is the case's hash in `comparison.json`.
 
-Also read through the cases the comparison marks `any_reason`: each must be a file changed with `flip_bit`, `insert` or `delete` at a place whose effect cannot be read off the recipe. One that could have named its reason goes back to Agent A.
+Also read through the cases the comparison marks `any_reason`, with the reasons B gave in `b_reasons`: each must be a file changed with `flip_bit`, `insert` or `delete` at a place whose effect cannot be read off the recipe. One that could have named its reason goes back to Agent A.
 
-- [ ] **Step 3: Write each proposal for Andy**
+- [ ] **Step 4: Write each proposal for Andy**
 
 One file per question, `authoring/derivations/clarifications/01-<words>.md`, with these headings and nothing left blank but the last:
 
@@ -4190,11 +4576,11 @@ specification, and tools/check_spec.py refuses such words>
 
 A question that touches several cases is one file. The same question found on both sides (the verifier's and the issuer's reading of section 3.7, say) is one file.
 
-- [ ] **Step 4: STOP. Put the proposals to Andy, all at once**
+- [ ] **Step 5: STOP. Put the proposals to Andy, all at once**
 
 Give him the list: for each, the question, the two readings and the suggested wording. Wait. He may choose a reading, change the wording, or say the case is not worth having. Record what he says, in his words, under "Andy's decision" in each file. Do not go on with a proposal he has not answered; its cases stay `open`, which the design allows.
 
-- [ ] **Step 5: For each proposal Andy approved, change the spec, and have both agents derive again**
+- [ ] **Step 6: For each proposal Andy approved, change the spec, and have both agents derive again**
 
 In `licence-spec` (its own repo; commit there with the same two trailer lines and the no-reply address; no push without Andy's go-ahead):
 
@@ -4211,21 +4597,25 @@ git -C licence-spec rev-parse --short HEAD
 
 Expected: `check_spec.py` exits 0.
 
-Then, for the affected cases: a fresh Agent A session re-derives them from the changed spec (given the case names and "the specification has changed; derive these again", not the proposal), and commits. A new packet is written for exactly those cases and a fresh Agent B derives them, as in Task 12, Steps 5 to 7:
+Then, for the affected cases: a fresh Agent A session, in its clone, re-derives them from the changed spec (given the case names and "the specification has changed; derive these again", not the proposal), and commits; the lead fetches and merges as in Task 12, Step 1. A new packet is written for exactly those cases, **one side per packet**, and a fresh Agent B derives each, as in Task 12, Steps 5 to 7. For verifier cases, for example:
 
 ```bash
-(cd authoring && uv run python -m tools.packet --round 3 --only verifier/ac17-some-words issuer/ac18-some-words \
-  --to <workspace>/licence-derive-b/round-3)
+OUT=$(cd authoring && uv run python -m tools.packet --side verifier --only verifier/ac17-some-words verifier/ac23-other-words --to "$B") && echo "$OUT"
+R=$(printf '%s\n' "$OUT" | sed -n 's/^round [0-9]*: [0-9]* cases in \(.*\) (order seed [0-9]*)$/\1/p')
+N=${R##*/round-}
+(cd authoring && uv run python -m tools.cases --scan-packet "$R/packet.yaml")
 ```
 
-(If the cases are of both sides, write one packet for each side, one after the other.) Finally, add `decided: "licence-spec <commit>"` and `round: 3` to each of those cases' `spec-ambiguous` rulings: the comparison lets such a case through only once B has answered in that round or a later one, and the answers agree.
+The issuer's affected cases get a packet of their own with `--side issuer`, after the verifier's answers are committed; the tool refuses an `--only` list that names the other side's cases. A hand-derived issuer case then goes through the bytes pass again (Step 2), which asks only for cases whose bytes answer is older than their current form.
 
-- [ ] **Step 6: Compare again, until nothing is open that can be closed**
+Finally, add `decided: "licence-spec <commit>"` and `round: N` (the `N` of the packet that re-derived that case) to each of those cases' `spec-ambiguous` rulings. That ruling is the recorded decision: the comparison lets such a case through only once B has answered in that round or a later one and the answers agree, and it treats any doubt either reader recorded on the case as closed by it. The case keeps its `doubt` text; Agent A is not asked to remove it.
+
+- [ ] **Step 7: Compare again, until nothing is open that can be closed**
 
 Run: `(cd authoring && uv run python -m tools.compare)`
 Expected: every case `agreed` or `corrected`, exit status 0; or, if Andy has left questions open, exit status 1 with exactly those cases listed as open and each one's ruling naming its clarification file.
 
-- [ ] **Step 7: Commit**
+- [ ] **Step 8: Commit**
 
 ```bash
 git add authoring/derivations authoring/cases
@@ -4263,7 +4653,7 @@ Expected: `ok: N scenarios, 0 generated (seed 0), 15 criteria` and `ok: M scenar
 - [ ] **Step 3: Run the whole suite, which now includes the folders**
 
 Run: `uv run pytest -q`
-Expected: `228 passed`. Nothing is skipped now: `test_the_harness_accepts_the_folder` runs for both sides, and `test_the_committed_folders_are_exactly_a_rebuild`, `test_only_agreed_cases_are_in_the_folders`, `test_no_test_key_secret_is_in_a_folder_that_leaves_authoring` and `test_a_sandbox_folder_never_points_into_authoring` check real content.
+Expected: all pass, and nothing is skipped now (the count is Task 9's plus the two tests that skipped until now): `test_the_harness_accepts_the_folder` runs for both sides, and `test_the_committed_folders_are_exactly_a_rebuild`, `test_only_agreed_cases_are_in_the_folders`, `test_no_test_key_secret_is_in_a_folder_that_leaves_authoring` and `test_a_sandbox_folder_never_points_into_authoring` check real content.
 
 - [ ] **Step 4: Prove the stubs on the host**
 
@@ -4342,18 +4732,36 @@ def test_the_recorded_proof_covers_every_scenario_and_has_no_problems(mode):
 Run: `uv run pytest -q authoring/tests/test_sandbox_proof.py -v`
 Expected: `1 passed, 1 skipped`: the local proof passes, and the sandbox one is skipped because there is no file yet.
 
-- [ ] **Step 2: Check the ground, and agree a time**
+- [ ] **Step 2: Check the ground: which harness the image holds, and which the checkout holds**
+
+The proof uses the `../airlock` checkout this repo installs (R18): airlock's `main`, before or after piece 4 merges. Piece 4 changes the harness (the program under test runs sealed, twins run in a broker, the scorecard's `harness_version` becomes a hash of the harness's source) and labels the image with that hash. The launcher runs the harness the **image** holds, so the proof records the image's label beside airlock's commit.
 
 ```bash
 openshell --version
 docker image inspect --format '{{.Id}}' airlock-base:dev
+docker image inspect --format '{{index .Config.Labels "airlock.harness_hash"}}' airlock-base:dev
 git -C ../airlock rev-parse --short HEAD
 git -C ../airlock status --short
+test -f ../airlock/harness/src/airlock_harness/sealed.py && echo "piece 4 merged" || echo "piece 4 not merged"
+uv run python - <<'PY'
+import hashlib, pathlib
+package = pathlib.Path("../airlock/harness/src/airlock_harness")
+digest = hashlib.sha256()
+for path in sorted(package.rglob("*.py")):
+    digest.update(path.relative_to(package).as_posix().encode() + b"\0")
+    digest.update(path.read_bytes() + b"\0")
+print("checkout harness sha256:" + digest.hexdigest())
+PY
 ```
 
-Expected: `openshell 0.1.11`; an image id starting `sha256:`; airlock's commit; and nothing from the last command. Do **not** build or rebuild the image here: this proof is of today's image as it stands. If there is no image, stop and ask the lead.
+Expected: `openshell 0.1.11`; an image id starting `sha256:`; the image's harness label (`sha256:…`, or `<no value>` for an image built before piece 4); airlock's commit; nothing from `git status`; whether piece 4 has merged; and the checkout's harness hash, worked out as piece 4's `airlock_sandbox.image.harness_hash()` does. Then:
 
-Then ask the lead for a time when no piece 4 sandbox test or sweep is running (Global Constraints). Wait for the answer.
+- **Piece 4 merged.** The label must equal the checkout's harness hash. If it is `<no value>` or differs, the image is stale or older than the harness it is run with: the launcher passes `--seal`, which an older harness refuses, and nothing would be proved. Stop and ask the lead. Do **not** build or rebuild the image here.
+- **Piece 4 not merged.** The run may go ahead. If the image has a label, it already holds piece 4's harness, and that harness, not `main`'s, judges the stubs in the sandbox; the record says so. Either way the proof is run again after the merge (Step 6).
+
+If there is no image, stop and ask the lead.
+
+Then ask the lead for a time when no piece 4 sandbox test or sweep is running (Global Constraints). Before the merge, `main`'s launcher takes no owner lock on its sandboxes, so piece 4's sweep would delete them. Wait for the answer.
 
 - [ ] **Step 3: Run the proof**
 
@@ -4362,18 +4770,22 @@ Expected: `sandbox: K scenarios, 0 problems`, exit status 0, the same K as on th
 
 What a problem means here:
 
-- `<stub>: no scorecard (exit status 2)` with a line that starts `sandbox error:`: a sandbox step failed. Run again. Twice running, stop and tell the lead: it may be piece 4's sweeper, or the gateway.
+- `<stub>: no scorecard (exit status 2)` with a line that starts `sandbox error:`: a sandbox step failed. Run again. Twice running, stop and tell the lead: it may be piece 4's sweeper, the gateway, or an image whose harness does not match the launcher (Step 2).
 - `<stub>: no scorecard (exit status 3)`: the build command failed, which for `true` means the stub's folder did not arrive whole. Tell the lead.
-- A scenario that is `fail` on the host and `error` or `pass` in the sandbox, or the other way: a real difference between the host and the image (the twin's `python3`, a time limit, a file's mode). Write it down in Step 4 and find the cause before going on; it is likely a finding for airlock.
+- A scenario that is `fail` on the host and `error` or `pass` in the sandbox, or the other way: a real difference between the host and the image (the twin's `python3`, a time limit, a file's mode, the seal). Write it down in Step 4 and find the cause before going on; it is likely a finding for airlock.
 
 - [ ] **Step 4: Record what it ran on**
 
-Create `authoring/derivations/stub-proof-sandbox.md` with the date, the four values from Step 2, the line the proof printed, how long it took, and any difference from the host proof with its cause. Six lines are enough.
+```bash
+uv run python -c "import json; p=json.load(open('authoring/derivations/stub-proof-sandbox.json')); print({side: v['harness'] for side, v in p['sides'].items()})"
+```
+
+Create `authoring/derivations/stub-proof-sandbox.md` with the date; the values from Step 2 (OpenShell's version, the image id, the image's harness label, airlock's commit, whether piece 4 had merged, the checkout's harness hash); the scorecards' `harness_version` and `holdouts_hash` that the command above prints; the line the proof printed; how long it took; and any difference from the host proof with its cause. If the image's label and the checkout's hash differ (allowed only before the merge), say in one line which harness judged the sandbox run.
 
 - [ ] **Step 5: Run the test and commit**
 
 Run: `uv run pytest -q`
-Expected: `230 passed`.
+Expected: all pass, nothing skipped; the count is Task 14's plus the two tests of `test_sandbox_proof.py`.
 
 ```bash
 git add authoring/derivations/stub-proof-sandbox.json authoring/derivations/stub-proof-sandbox.md authoring/tests/test_sandbox_proof.py
@@ -4381,6 +4793,10 @@ git commit -m "Every scenario fails on a stub in a validator sandbox, on today's
   -m "Co-Authored-By: Claude <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01GMADDxtqBVyZ5i6ma6AztB"
 ```
+
+- [ ] **Step 6: After piece 4 merges, run the proof again**
+
+If Step 2 said `piece 4 not merged`, this task is not finished until it has been run again once piece 4 is on airlock's `main`: `uv sync` (the editable install then holds the merged harness and launcher), Steps 2 to 5 again, the image's label now required to equal the checkout's hash, and `stub-proof-sandbox.json` and `.md` replaced in a new commit. If the lead has not yet said that piece 4 has merged when Task 16 is reached, Task 16's report to Andy lists this re-run as outstanding.
 
 ---
 
@@ -4390,7 +4806,7 @@ Claude-Session: https://claude.ai/code/session_01GMADDxtqBVyZ5i6ma6AztB"
 - Create: `authoring/COVERAGE.md` (generated), `authoring/README.md`
 - Create (planning repo): `docs/reviews/2026-12-06-piece5a-airlock-findings.md`
 - Modify (planning repo): `docs/ROADMAP.md`
-- Remove: `<workspace>/licence-holdouts-dry/`, `<workspace>/licence-derive-b/`
+- Remove: `<scratchpad>/5a-reader-b/` (and `5a-dry/`, should a later check have made it again); Agent A's clone `<workspace>/licence-holdouts-cases`
 
 **Interfaces:**
 - Consumes: everything before.
@@ -4448,7 +4864,7 @@ From the repo root:
 
 1. Write or change the file under `cases/`, by the rules of `RECIPES.md`. The expected outcome comes from `SPEC.md`, with the sections cited. Nobody works an outcome out by running code.
 2. `tools.cases`, then `tools.generate --all --out <a folder outside the repo>` to see that it builds.
-3. `tools.packet --round <next> --only <side>/<id> --to <an empty folder outside the repo>`, and a second reader on a different model derives it from that folder alone.
+3. `tools.packet --side <side> --only <side>/<id> --to <a folder outside the workspace>` (one side per packet; the round number is computed and printed), `tools.cases --scan-packet` on the packet it wrote, read by the lead, and a second reader on a different model derives it from that round's folder alone. A `hand_derive` case then goes through the bytes pass, `tools.packet --side issuer --bytes`.
 4. Copy the answers to `derivations/b/round-<n>.yaml`, unedited. `tools.compare`.
 5. A difference is settled by one sentence of the specification, quoted in `derivations/rulings.yaml`, or it goes to Andy as a proposed clarification. It is never settled silently, and its scenario stays out until it is settled.
 6. `tools.generate`, validate, both stub proofs, `tools.coverage`.
@@ -4481,7 +4897,7 @@ Found while writing the hidden tests, before any product existed. Nothing in `ai
 | F6 | `files` writes every file with one fixed mode | A file that cannot be read, and a folder that cannot be written, cannot be set up | A mode for a placed file |
 | F7 | A `json` match ignores whitespace, so it cannot require "one line, then a newline" | The line ending of a result is not checked | A match that is `json` and `ends_with_newline`, or two matches on one output |
 | F8 | A step's time limit covers starting the program as well as running it | A one-second requirement is tested with a two-second limit | Report a step's own run time, or allow a start-up allowance |
-| F9 | A twin still running when its step ends makes the result `error`, which stops a run as a fault in the tests | A slow twin is kept shorter than its step's limit so that a program that never gives up fails instead | Let a scenario say that an unfinished twin is the program's failure |
+| F9 | A twin still running when its step reaches its time limit makes the result `error`, which stops a run as a fault in the tests | A slow twin is kept shorter than its step's limit so that a program that never gives up fails instead | Let a scenario say that an unfinished twin is the program's failure |
 ```
 
 - [ ] **Step 4: Bring the roadmap up to date, in the planning repo**
@@ -4495,23 +4911,28 @@ Give a fresh reviewer the design, this plan's Global Constraints, Rulings and Co
 1. Is there any code in the repo that decides whether a licence is valid or a request acceptable, outside the six stubs? (`grep -rnE "\.verify\(|InvalidSignature|Ed25519PublicKey" authoring/builder authoring/tools authoring/stubs issuer/twins` should print nothing; `signed_by` in `authoring/tests/test_recipe.py` is the one allowed use, and it reads no payload.)
 2. Does any file under `verifier/`, `issuer/` or `judge/` hold a test key's secret, or a path into `authoring/`?
 3. Is every scenario in the folders `agreed` or `corrected` in `comparison.json`, and does every `corrected` and `doubt-cleared` ruling quote a sentence that really settles it? The reviewer reads each such ruling against the spec.
-4. Is Agent B's every answers file byte for byte what was committed in Task 12 or 13 (`git log --follow -p authoring/derivations/b/` shows one commit per file and no edit)?
+4. Is Agent B's every answers file byte for byte what was committed in Task 12 or 13? `git log --format='%h %s' --diff-filter=MDR -- authoring/derivations/b/` must print nothing (no file was ever changed, removed or renamed), and `git log --format=%h --diff-filter=A --name-only -- authoring/derivations/b/` must list each file once.
 5. Do the six stubs do exactly what "How the hidden tests are proven" says, and nothing else?
-6. Does `git -C ../airlock status --short` print nothing, and is airlock's commit the one recorded in Task 15?
+6. Does `git -C ../airlock status --short` print nothing, and are airlock's commit and the image's harness label the ones recorded in Task 15 (in its last run: after piece 4 merged, if Step 6 there applied)?
 
 Fix what the reviewer finds, through the task that owns it.
 
 - [ ] **Step 6: Clear away what was made outside the repo**
 
 ```bash
-rm -rf <workspace>/licence-holdouts-dry
-rm -rf <workspace>/licence-derive-b
-git -C ../licence-holdouts-cases status --short
-git worktree remove --force ../licence-holdouts-cases
-git branch -d track/cases
+S=<scratchpad>
+A=<workspace>/licence-holdouts-cases
+ls "$S"
+rm -rf "$S/5a-dry" "$S/5a-reader-b"
+git -C "$A" status --short
+git fetch "$A" track/cases
+git merge-base --is-ancestor FETCH_HEAD main && echo "every commit of the clone is on main"
+git worktree list
+rm -rf "$A"
+ls <workspace>
 ```
 
-Expected: the first `git` command prints nothing (if it prints a case file, it was never committed: commit and merge it before going on); then no error. `--force` is there only for the worktree's own `.venv`. `git branch -d` refuses if `track/cases` holds a commit that is not on `main`; merge it first.
+Expected: the first `ls` shows what is about to go; `git status` in the clone prints nothing (if it prints a case file, it was never committed: commit it there, then fetch and merge as in Task 12, Step 1, before going on); `every commit of the clone is on main` (if not, fetch and merge first); `git worktree list` shows only this repo's own checkout, since the clone is a separate repo; and the last listing no longer holds `licence-holdouts-cases`.
 
 - [ ] **Step 7: The last checks, then commit**
 
@@ -4528,7 +4949,7 @@ Claude-Session: https://claude.ai/code/session_01GMADDxtqBVyZ5i6ma6AztB"
 git log --format='%ae' | sort -u
 ```
 
-Expected: `230 passed`; `the folders match a rebuild`; two lines starting `ok:`; the no-reply address; and after the commit, the last command prints only `2824846+floyda@users.noreply.github.com`.
+Expected: all pass, nothing skipped (the same count as at the end of Task 15); `the folders match a rebuild`; two lines starting `ok:`; the no-reply address; and after the commit, the last command prints only `2824846+floyda@users.noreply.github.com`.
 
 - [ ] **Step 8: STOP. Report to Andy, and ask for the go-ahead to push**
 
@@ -4540,6 +4961,7 @@ Give him, in this order:
 4. Every question still open with him, by its clarification file.
 5. The airlock findings, F1 first: it decides how much AC-07, AC-18 and AC-24 are worth as gates today.
 6. The rulings marked **owner** in this plan.
+7. Whether the sandbox proof was run after piece 4 merged into airlock's `main`, or is still to be run again (Task 15, Step 6).
 
 Then ask: may `main` of `licence-holdouts` be pushed to `floyda/licence-holdouts`? Wait for his answer.
 
@@ -4571,7 +4993,7 @@ Expected: `true`, and `## main...origin/main` with nothing ahead. Stop here. The
 | Stubs, and the script that fails a scenario no stub can fail | Task 7; run in Tasks 14 and 15 |
 | Judge rubrics | Task 9 |
 | How expected outcomes are agreed, steps 1 to 6 | Tasks 10 and 11 (1); Task 8 and Task 12 (2, 3); Task 8 and Task 13 (4, 5); `authoring/derivations/` (6) |
-| Exact bytes: B derives header, payload and licence ID by hand for a handful | `hand_derive` in Task 2's contract, Task 8's `hand_diffs`, Task 11 (at least six cases), Task 12 Step 8 |
+| Exact bytes: B derives header, payload and licence ID by hand for a handful | `hand_derive` in Task 2's contract; the bytes pass, a second packet after the first comparison (Task 8's `build_bytes` and `bytes_diffs`, Task 13 Step 2); Task 11 (at least six cases) |
 | Coverage | "Coverage" above; Task 9 (the script); Task 16 (the page) |
 | Who does what | "Who does what" above; D4 for the one change |
 | Testing | Unit tests first in Tasks 1 to 9; Appendix A and RFC 8032 in Task 3; `validate` and both stub proofs in Tasks 14 and 15 |
@@ -4579,9 +5001,9 @@ Expected: `true`, and `## main...origin/main` with nothing ahead. Stop here. The
 
 **Placeholders.** None. Every code step carries its code. The case files themselves are not in this plan, on purpose: they are Agent A's reading of the spec, and writing them here would make the plan's author a third reader that both agents could see. Tasks 10 and 11 give the format, a first case to write, the method, and the families each criterion must have.
 
-**Names and types.** `RecipeError`, `Licence`, `issue`, `build`, `build_licence`, `to_bytes` and `_key` are defined in Tasks 3 and 4 and used under those names in Tasks 6 and 8. `load_all` returns cases keyed `"<side>/<id>"` everywhere: in `generate.chosen`, `packet.build`, `compare.compare_all`, `coverage.table` and `comparison.json`. A scenario's id is the case's `id` without the side. `case_hash` is the one hash, used by the packet, the answers, the rulings and the comparison. The stub names in `prove_stubs.STUBS` are the folder names under `authoring/stubs/` and the labels of the runs. Test counts: 4, 50, 68, 122, 149, 175 (+2 skipped), 193, 217, 226 after Tasks 1 to 9; 228 once the folders exist; 230 with the proof test.
+**Names and types.** `RecipeError`, `Licence`, `issue`, `build`, `build_licence`, `to_bytes` and `_key` are defined in Tasks 3 and 4 and used under those names in Tasks 6 and 8. `load_all` returns cases keyed `"<side>/<id>"` everywhere: in `generate.chosen`, `packet.build`, `compare.compare_all`, `coverage.table` and `comparison.json`. A scenario's id is the case's `id` without the side. `case_hash` is the one hash, used by the packet, the answers, the rulings and the comparison. The stub names in `prove_stubs.STUBS` are the folder names under `authoring/stubs/` and the labels of the runs. `generate.expected_licence` is the one place an expected licence is made, for the scenarios and for the bytes pass. Test counts are not fixed in this plan after Task 2: Task 2's two review rounds added tests, so each task expects all to pass, its count being the previous task's plus its own new tests; two are skipped until the folders exist, and none after Task 15.
 
-**Checked while planning.** The code in Tasks 1 to 9 was run as written, in a scratch folder against airlock's `main` (commit `809c9fa`): the suite passes with the counts above, Appendix A is reproduced byte for byte, the sample folders pass `airlock-harness validate`, and the host stub proof catches a scenario that cannot fail. `uv sync` with the two path dependencies left `airlock/` untouched. Not run: anything in a sandbox, the GitHub steps, and Tasks 10 to 16.
+**Checked while planning.** The code in Tasks 1 to 9 was run as written, in a scratch folder against airlock's `main` (commit `809c9fa`): the suite passes with the counts above, Appendix A is reproduced byte for byte, the sample folders pass `airlock-harness validate`, and the host stub proof catches a scenario that cannot fail. `uv sync` with the two path dependencies left `airlock/` untouched. Not run: anything in a sandbox, the GitHub steps, and Tasks 10 to 16. **After the pre-flight scan** the code of Tasks 3, 4, 6, 8 and 9 was changed to fit Task 2 as reviewed and the rulings on the scan: `random` bytes, `hk-3`, `next_last_char`, files that stay for later steps, the key ID `key-id` printed, `expected_licence`, the whole of Task 8 (packets of one side, a recorded shuffle seed, computed round numbers, the bytes pass, a doubt closed by a recorded decision) and two coverage notes. That changed code has **not** been run; each implementer runs it test first, as the tasks say, and a test that fails for a reason the plan did not foresee goes back to the lead.
 
 **Review Focus.** Six lines, each with a named test in the task that owns the code.
 
