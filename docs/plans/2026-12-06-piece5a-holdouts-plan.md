@@ -10,6 +10,8 @@
 
 **Spec:** `docs/specs/2026-12-05-piece5a-holdouts-design.md` in the planning repo (`<workspace>`). It is the authority: where this plan and the design differ, the design wins, except for the six points under "Where the design cannot be built as written", which are put to Andy. Read it, `licence-spec/SPEC.md`, `licence-spec/ACS.md` and `airlock/docs/interfaces.md` before starting.
 
+**Status:** approved by Andy, 6 December 2026, with all six open questions answered as the plan proposed: refusal codes unchecked for now (R1); a 2-second limit for AC-08 (R3); Fable writes the cases and Opus derives blind (R5); both rubric readings (R6); entry points `bin/licence-verify` and `bin/licence-issue` (R4); run as an implementer and a reviewer per task, with the case-writing agent in its own worktree.
+
 ## Global Constraints
 
 - **Clean room.** Nothing in `licence-holdouts` is ever visible to a worker, copied into a worker sandbox or an image, pasted into a ticket or a prompt for a worker, put in the spec repo, or shown in an artifact. No agent on this piece reads worker output, and none of them ever works as a demo worker. Of this repo, only the folder `verifier/` or `issuer/` is ever handed to a sandbox as hidden tests, and only a folder under `authoring/stubs/` as a build, and only to a validator sandbox.
