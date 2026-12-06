@@ -168,7 +168,7 @@ Nothing here needs a verifier or an issuer to exist. Four things stand in for on
      --holdouts verifier --out "$OUT/verifier-accept" --label verifier-accept
    ```
 
-   Each must exit with status **1**: the harness ran, judged every scenario, and some criterion is not met. Status 0 would mean a stub met everything; status 2 or 3 that nothing was proved. The proof then fails if any scenario's result is `error`, or if any scenario passes on all three of its folder's stubs. `authoring/derivations/stub-proof-local.json` and `stub-proof-sandbox.json` hold the table of scenario against stub.
+   Each must exit with status **1**: the harness ran, judged every scenario, and some criterion is not met. Status 0 would mean a stub met everything; status 2 or 3 that nothing was proved. The proof then fails if any scenario's result is `error`, or if any scenario passes on all three of its folder's stubs. `authoring/proof/stub-proof-local.json` and `stub-proof-sandbox.json` hold the table of scenario against stub.
 
 What this leaves open is in the design: until a worker's build first passes, a failing scenario may be a wrong test or a wrong build.
 
@@ -213,7 +213,7 @@ licence-holdouts/
     derivations/rulings.yaml     the lead's rulings, each quoting the spec             Task 13
     derivations/clarifications/  proposals put to Andy, and his decisions              Task 13
     derivations/comparison.json  every case's verdict                                  Task 13
-    derivations/stub-proof-*.json                                                      Tasks 14, 15
+    proof/stub-proof-*.json                                                      Tasks 14, 15
     stubs/<name>/built/bin/…     the six trivial builds                                Task 7
     keys/<kid>.json              test key seeds                                        Task 3
     tests/                       one test file per module, plus samples.py
@@ -3052,7 +3052,7 @@ Create `authoring/tools/prove_stubs.py`:
 
 A folder is proven when, for each of its three stubs, the harness finished and judged every
 scenario (exit status 1, no result of "error"), and every scenario failed on at least one stub.
-Writes derivations/stub-proof-<mode>.json. With --folders DIR it scores DIR/verifier and DIR/issuer
+Writes proof/stub-proof-<mode>.json. With --folders DIR it scores DIR/verifier and DIR/issuer
 instead (a dry run of cases that are not agreed yet) and writes its report into DIR."""
 from __future__ import annotations
 
@@ -4630,7 +4630,7 @@ Claude-Session: https://claude.ai/code/session_01GMADDxtqBVyZ5i6ma6AztB"
 
 **Files:**
 - Create (generated): `verifier/airlock.yaml`, `verifier/scenarios/*.yaml`, `verifier/fixtures/**`, `issuer/airlock.yaml`, `issuer/scenarios/*.yaml`, `issuer/fixtures/**`
-- Create: `authoring/derivations/stub-proof-local.json`
+- Create: `authoring/proof/stub-proof-local.json`
 
 **Interfaces:**
 - Consumes: `comparison.json` from Task 13; `tools.generate`, `tools.prove_stubs`; `airlock-harness validate` and `run`.
@@ -4678,7 +4678,7 @@ If the proof lists problems, none is fixed by editing a generated file. `passes 
 
 ```bash
 (cd authoring && uv run python -m tools.generate --check)
-git add verifier issuer authoring/derivations/stub-proof-local.json
+git add verifier issuer authoring/proof/stub-proof-local.json
 git commit -m "The two hidden-tests folders, valid, and every scenario shown failing on a stub" \
   -m "Co-Authored-By: Claude <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01GMADDxtqBVyZ5i6ma6AztB"
@@ -4691,7 +4691,7 @@ Expected: `the folders match a rebuild` before the commit.
 ### Task 15: Prove the stubs in validator sandboxes
 
 **Files:**
-- Create: `authoring/derivations/stub-proof-sandbox.json`, `authoring/derivations/stub-proof-sandbox.md`
+- Create: `authoring/proof/stub-proof-sandbox.json`, `authoring/proof/stub-proof-sandbox.md`
 - Test: `authoring/tests/test_sandbox_proof.py`
 
 **Interfaces:**
@@ -4777,10 +4777,10 @@ What a problem means here:
 - [ ] **Step 4: Record what it ran on**
 
 ```bash
-uv run python -c "import json; p=json.load(open('authoring/derivations/stub-proof-sandbox.json')); print({side: v['harness'] for side, v in p['sides'].items()})"
+uv run python -c "import json; p=json.load(open('authoring/proof/stub-proof-sandbox.json')); print({side: v['harness'] for side, v in p['sides'].items()})"
 ```
 
-Create `authoring/derivations/stub-proof-sandbox.md` with the date; the values from Step 2 (OpenShell's version, the image id, the image's harness label, airlock's commit, whether piece 4 had merged, the checkout's harness hash); the scorecards' `harness_version` and `holdouts_hash` that the command above prints; the line the proof printed; how long it took; and any difference from the host proof with its cause. If the image's label and the checkout's hash differ (allowed only before the merge), say in one line which harness judged the sandbox run.
+Create `authoring/proof/stub-proof-sandbox.md` with the date; the values from Step 2 (OpenShell's version, the image id, the image's harness label, airlock's commit, whether piece 4 had merged, the checkout's harness hash); the scorecards' `harness_version` and `holdouts_hash` that the command above prints; the line the proof printed; how long it took; and any difference from the host proof with its cause. If the image's label and the checkout's hash differ (allowed only before the merge), say in one line which harness judged the sandbox run.
 
 - [ ] **Step 5: Run the test and commit**
 
@@ -4788,7 +4788,7 @@ Run: `uv run pytest -q`
 Expected: all pass, nothing skipped; the count is Task 14's plus the two tests of `test_sandbox_proof.py`.
 
 ```bash
-git add authoring/derivations/stub-proof-sandbox.json authoring/derivations/stub-proof-sandbox.md authoring/tests/test_sandbox_proof.py
+git add authoring/proof/stub-proof-sandbox.json authoring/proof/stub-proof-sandbox.md authoring/tests/test_sandbox_proof.py
 git commit -m "Every scenario fails on a stub in a validator sandbox, on today's image" \
   -m "Co-Authored-By: Claude <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01GMADDxtqBVyZ5i6ma6AztB"
