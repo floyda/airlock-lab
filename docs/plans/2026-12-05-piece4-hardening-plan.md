@@ -98,7 +98,7 @@ Places where the plan settles something the design left open, or changes a detai
 | 24 | Lead with Andy | Two real toy runs, one with web search on and one with it off. Spends a few cents each and opens a pull request each. |
 | 25 | Lead | Review, findings, roadmap, merge with Andy's go-ahead, stop. |
 
-Teammates start after Task 6 is committed and touch only the files their tasks list. Three files are touched by two tracks and are merged by hand in Task 17: `engine/tests/engine_helpers.py` and `engine/src/airlock_engine/sandboxes.py` (B changes `open_worker` and `validate`, C adds `image`), and `images/tests/test_policies.py` (A and B each create it). No teammate reads anything under `examples/toy/holdouts/`. Lead tasks are each done by a fresh implementer subagent and checked by a fresh reviewer before the next starts.
+Teammates start after Task 6 is committed and touch only the files their tasks list. Six files are touched by two tracks and are merged by hand in Task 17: `engine/tests/engine_helpers.py` and `engine/src/airlock_engine/sandboxes.py` (B changes `open_worker` and `validate`, C adds `image`); `images/tests/test_policies.py` (A and B each create it); `harness/src/airlock_harness/scorecard.py` (A adds `sealed` to the package import and a `seal` argument to `run_suite`, C removes `__version__` from the same import line and adds `source_hash`); `images/tests/test_sandbox_exec.py` (B appends the provider-profile test, C appends the built-image test); and `images/tests/test_sandbox_session.py` (A appends the hidden-harness test, B appends the bundle-clone test). No teammate reads anything under `examples/toy/holdouts/`. Lead tasks are each done by a fresh implementer subagent and checked by a fresh reviewer before the next starts.
 
 ## Review Focus
 
@@ -256,7 +256,7 @@ with tempfile.TemporaryDirectory() as tmp:
     file.write_text(json.dumps(profile))
     openshell._sync_profile(file)                      # the profile only; the provider's credential is untouched
     try:
-        with openshell.sandbox("airlock-p4rules", image=paths.IMAGE, policy=paths.POLICIES / "worker.yaml",
+        with openshell.sandbox("airlock-p4rule", image=paths.IMAGE, policy=paths.POLICIES / "worker.yaml",
                                providers=[paths.PROVIDER]) as sb:
             for label in ("claude", "claude again"):
                 got = openshell.exec(sb, ["sh", "-c", ASK], timeout=180)
@@ -269,11 +269,11 @@ print("restored:", shown["endpoints"][0].get("access") == "full" and "rules" not
 
 Run: `uv run python .probe/rules.py && openshell sandbox list`
 
-Expected: both `claude` lines exit 0 with `"is_error":false` and `"result":"hi"`; `restored: True`; `No sandboxes found.` A request to a path outside the list cannot be made from here, because only Claude Code's own binary may use the provider; Step 5 proves that a path rule refuses, on an endpoint a test program may use. If a `claude` line fails, find which path was refused: run `openshell logs --help`, then the command it documents for sandbox `airlock-p4rules` (run the probe again with a `time.sleep(120)` before the sandbox closes if the logs go with it), and read the denied path from the denial lines.
+Expected: both `claude` lines exit 0 with `"is_error":false` and `"result":"hi"`; `restored: True`; `No sandboxes found.` A request to a path outside the list cannot be made from here, because only Claude Code's own binary may use the provider; Step 5 proves that a path rule refuses, on an endpoint a test program may use. If a `claude` line fails, find which path was refused: run `openshell logs --help`, then the command it documents for sandbox `airlock-p4rule` (run the probe again with a `time.sleep(120)` before the sandbox closes if the logs go with it), and read the denied path from the denial lines.
 
 Decision rules:
 - The profile is refused, or Claude Code fails to start with the list: read the denied paths from the logs, add them, and run again (with Andy still there). The list that works, as `(method, path)` pairs, is `MODEL_RULES` for Task 14.
-- Path rules cannot be made to work on a provider endpoint at all: Task 14 leaves `access: full` in both profiles, the path list is enforced by the meter only (Task 18's `decide` already takes it), and `airlock check` says "API paths are not narrowed" for a lane with `cap: engine`. Record that the Files and Batches APIs stay reachable without the meter.
+- Path rules cannot be made to work on a provider endpoint at all: Task 14 leaves `access: full` in both profiles, and `airlock check` says "API paths are not narrowed" for a lane with `cap: engine`. Record that the Files and Batches APIs stay reachable without the meter. The meter does not narrow paths as Tasks 18 and 19 are written: `rules.decide(store, config, sandbox)` takes no path, and Task 19's request hook passes every path but `/v1/messages` through unread. If this rule fires, stop and take it to the lead, who amends Tasks 18 and 19 (a path rule in `rules` and a `path_refused` refusal in the request preflight) before either starts.
 - `--disallowedTools WebSearch WebFetch` is refused by Claude Code 2.1.314: run `claude --help` in the sandbox, find the flag that disallows tools, and record its exact spelling for Task 14, which writes it in `NO_FETCH` (web fetch alone, for a lane with search on) and `NO_WEB` (both, for a lane with search off).
 
 - [ ] **Step 4: Check 3, with Andy: the meter reading a request body**
@@ -329,7 +329,7 @@ Then the size test, with no model: `.probe/meter-spike/selftest.py` shows how to
 Expected: the last result is `finish`, the bytes returned equal the bytes sent, and the whole exchange takes under one second.
 
 Decision rules:
-- The request preflight offers no `HTTP_BODY_MODE_DUPLEX` for Claude Code's call (its `unavailable_body_modes` says why; record it): the body check cannot run. Task 19 then denies nothing on bodies, `rules.body_refusal` is still built and unit-tested, `airlock check` says "request bodies are not checked" for every lane, and the server-side tool attacks (web search on a lane with it off; web fetch or another server-side tool on any lane) are recorded in the findings as not stopped.
+- The request preflight offers no `HTTP_BODY_MODE_DUPLEX` for Claude Code's call (its `unavailable_body_modes` says why; record it): the body check cannot run. Task 19 then denies nothing on bodies, `rules.body_refusal` is still built and unit-tested, `airlock check` says "request bodies are not checked" for every lane, and the server-side tool attacks (web search on a lane with it off; web fetch or another server-side tool on any lane) are recorded in the findings as not stopped. Task 19 as written refuses such a request (`body_not_inspectable`); if this rule fires, stop and take the choice to the lead before Task 19.
 - `tool_types` holds anything other than `None` and `custom`: add each value seen to `ALLOWED_TOOL_TYPES` in Task 18 and say so in the findings. The exception is a type that starts `web_search_`: it is not added, because the lane's search setting decides it (Task 18); record it. (This one-word call is not expected to search. Claude Code's WebSearch tool, when used, makes a model call of its own that declares `web_search_…`.)
 - The exchange for a 3 MiB body takes more than 2 seconds: raise the registration's `timeout` in Task 21 to twice the time seen, at most `30s`.
 
@@ -386,7 +386,7 @@ for host, extra in (("127.0.0.1", ""), ("127.0.0.1", '        allowed_ips: ["127
         f"    config: {{run_key: probe, hard_usd: 1.0}}\n    endpoints:\n      include: [\"{host}\"]\n"))
     before = len(hits)
     try:
-        with openshell.sandbox("airlock-p4dummy", image=paths.IMAGE, policy=policy) as sb:
+        with openshell.sandbox("airlock-p4dum", image=paths.IMAGE, policy=policy) as sb:
             got = openshell.exec(sb, ["python3", "-c", CALL, f"http://{host}:{PORT}"], timeout=90)
             print(f"== {host} {extra.strip()}\n{(got.stdout + got.stderr).decode(errors='replace')}")
     except openshell.SandboxError as exc:
@@ -396,7 +396,7 @@ for host, extra in (("127.0.0.1", ""), ("127.0.0.1", '        allowed_ips: ["127
 
 Run: `uv run python .probe/dummy.py && openshell sandbox list && grep -c '"kind": "request"' .probe/meter-spike/meter.log`
 
-Expected, for at least one row: `/v1/messages 200`, `/v1/files HTTPError 403`, `reached the host: ['/v1/messages']`, and the meter's log gains `request` and `usage` lines for sandbox `airlock-p4dummy-…`. That row's host, its `allowed_ips` line if it had one, the names under `proxy env`, and the `python` path are `DUMMY_HOST`, `DUMMY_EXTRA`, `PROXY_ENV` and `PYTHON_BIN` for Task 22. If macOS asks whether Python may accept incoming connections, Andy answers.
+Expected, for at least one row: `/v1/messages 200`, `/v1/files HTTPError 403`, `reached the host: ['/v1/messages']`, and the meter's log gains `request` and `usage` lines for sandbox `airlock-p4dum-…`. That row's host, its `allowed_ips` line if it had one, the names under `proxy env`, and the `python` path are `DUMMY_HOST`, `DUMMY_EXTRA`, `PROXY_ENV` and `PYTHON_BIN` for Task 22. If macOS asks whether Python may accept incoming connections, Andy answers.
 
 Decision rules:
 - No row reaches the host: try the Mac's address on the virtual machine's network in place of `127.0.0.1` (`ifconfig | grep -A4 bridge100` on the host shows it; add `allowed_ips` for that network). If that fails too, there is no route. Then Task 22's stand-in cannot call through a sandbox: Task 22 drives the meter's hooks in-process for every with-meter row (the client written out in Task 19's tests), the with-meter rows of Task 23 are proven at the hook and not through a sandbox, and the findings say so plainly.
@@ -1791,6 +1791,24 @@ def test_kill_deletes_the_sandbox_now_and_closing_afterwards_is_harmless(fake, t
     sb.kill()
     assert ("kill", sb.name) in fake.log and sb.name not in fake.alive
     sb.close()
+```
+
+In the same file, `test_several_commands_run_in_the_same_sandbox` counts every `exec` in the fake's log, and opening a worker now makes one more: the supervisor's start, before any command. Replace its line
+
+```python
+    execs = [e[1] for e in fake.log if e[0] == "exec"]
+```
+
+with
+
+```python
+    execs = [e[1] for e in fake.log if e[0] == "exec" and "nohup" not in e[1]]   # leave out the supervisor's start
+```
+
+and add, below its first `assert`:
+
+```python
+    assert len([e for e in fake.log if e[0] == "exec" and "nohup" in e[1]]) == 1
 ```
 
 Append to `images/tests/test_sandbox_session.py`:
@@ -4023,7 +4041,7 @@ def test_a_worker_gets_its_repo_by_cloning_a_bundle_in_the_sandbox(project, tmp_
     with session.open_worker(bundle=tmp_path / "w.bundle", branch="ticket/T-9", identity=("a worker", "w@example.invalid"),
                              spec=spec) as sb:
         ran = sb.run(["sh", "-c", "git branch --show-current; git remote; git config user.email; git log --format=%s; "
-                                  "echo x > f && git add f && git commit -q -m more && git log --format=%an -1; ls /tmp/*.bundle 2>&1 | wc -l"])
+                                  "echo x > f && git add f && git commit -q -m more && git log --format=%an -1; ls /tmp/*.bundle 2>/dev/null | wc -l"])
         assert sb.pull_git(tmp_path / "got") is None
     assert ran.stdout.decode().split("\n")[:5] == ["ticket/T-9", "w@example.invalid", "start", "a worker", "0"]
     assert (tmp_path / "got" / ".git").is_dir()
@@ -4257,7 +4275,14 @@ def test_an_archive_that_arrives_larger_than_was_measured_is_a_failed_build_too(
     assert not any(e[0] == "create" and e[1] == "airlock-test" for e in fake.log)
 ```
 
-The fake's `exec` returns the same `stdout` for every command; `fake.stdout = b"10\n"` in the other tests of this file, set in the fixture, keeps the size check quiet (add `fake.stdout = b"10\n"` there and change the one test that compares `build.log` to `b"outerr"` to expect `b"10\nerr"`).
+The fake's `exec` returns the same `stdout` for every command; `fake.stdout = b"10\n"` in the other tests of this file, set in the fixture, keeps the size check quiet (add `fake.stdout = b"10\n"` there). Three existing tests compare `build.log` with `b"outerr"`, and each now expects `b"10\nerr"`:
+
+- `test_validation_builds_first_and_only_then_brings_in_the_hidden_tests`: its line becomes
+  `    assert (tmp_path / "result" / "build.log").read_bytes() == b"10\nerr"`
+- `test_only_the_result_files_come_back_from_the_test_stage`: its line becomes
+  `    assert (tmp_path / "result" / "build.log").read_bytes() == b"10\nerr"`
+- `test_stale_results_are_removed_before_a_new_validation`: its line becomes
+  `    assert (out / "build.log").read_bytes() == b"10\nerr"`
 
 Append to `images/tests/test_sandbox_validate.py`:
 
@@ -4899,6 +4924,18 @@ Web search runs on the model provider's side, inside the `/v1/messages` call, so
 
 - [ ] **Step 1: Write the failing tests**
 
+Every command line now ends with the web flags, so the existing test of the whole command line no longer holds. In `engine/tests/test_worker.py`, replace `test_the_command_line_for_a_first_run_and_a_resumed_one` with:
+
+```python
+def test_the_command_line_for_a_first_run_and_a_resumed_one():
+    assert worker.command("do it", model="m-1", max_turns=7) == [
+        "claude", "-p", "do it", "--output-format", "stream-json", "--verbose",
+        "--dangerously-skip-permissions", "--max-turns", "7", "--model", "m-1", *worker.NO_FETCH]
+    resumed = worker.command("again", program=["python3", "w.py"], resume=SID)
+    assert resumed[:4] == ["python3", "w.py", "-p", "again"] and resumed[resumed.index("--resume") + 1] == SID
+    assert "--model" not in resumed and resumed[resumed.index("--max-turns") + 1] == "60"
+```
+
 Append to `engine/tests/test_worker.py`:
 
 ```python
@@ -5412,7 +5449,30 @@ def test_prepare_records_the_image_the_run_will_use(project, tmp_path):
     assert output["image"] == {"name": "airlock-base:test", "id": "sha256:feed", "harness_hash": "sha256:cafe"}
 ```
 
-`test_prepare_makes_a_clean_clone_with_the_tickets_branch_at_the_base` and `test_prepare_pushes_nothing` call `make_context(project)` with no sandboxes; give both `sandboxes=FakeSandboxes(tmp_path / "sandboxes")` (and the `tmp_path` fixture).
+`prepare` now asks the sandboxes for the image, so every existing test in this file that runs `prepare` needs a fake. Three build their context with no sandboxes: two `prepare` tests and the `deliverable` helper that every deliver test uses. Change the file's import line `from engine_helpers import TICKET, git, make_context` to
+
+```python
+from engine_helpers import TICKET, FakeSandboxes, git, make_context
+```
+
+(and drop the local import from the new test above), then replace the two tests' openings and the helper's first line:
+
+```python
+def test_prepare_makes_a_clean_clone_with_the_tickets_branch_at_the_base(project, tmp_path):
+    ctx = make_context(project, sandboxes=FakeSandboxes(tmp_path / "sandboxes"))
+```
+
+```python
+def test_prepare_pushes_nothing(project, tmp_path):
+    run(make_context(project, sandboxes=FakeSandboxes(tmp_path / "sandboxes")), "prepare")
+```
+
+```python
+def deliverable(project, tmp_path):
+    ctx = make_context(project, sandboxes=FakeSandboxes(tmp_path / "sandboxes"))
+```
+
+The rest of each stays as it is.
 
 Append to `images/tests/test_sandbox_exec.py`:
 
@@ -5648,6 +5708,9 @@ Give the second and third merges the same shape of message. Expected conflicts, 
 - `engine/src/airlock_engine/sandboxes.py`: keep both tracks' methods; the import line is `from airlock_sandbox import image, launcher, openshell, owners, session`.
 - `images/tests/test_policies.py`: created on two tracks; keep the tests of both, with one set of imports.
 - `images/tests/test_launcher.py`: both the seal track (none expected) and the transport track changed the fake; keep the transport track's.
+- `harness/src/airlock_harness/scorecard.py`: the seal track added `sealed` to the package import and gave `run_suite` its `seal` argument; the image track removed `__version__` from the same import line, added `source_hash` after `holdouts_hash`, and set `harness_version=source_hash()`. Keep both: the import line is `from . import generators, runner, sealed`, and `run_suite` keeps the seal track's signature and first lines with the image track's `harness_version=source_hash()`.
+- `images/tests/test_sandbox_exec.py`: the transport track appended `test_the_gateway_accepts_both_provider_profiles_as_written`, the image track appended `test_the_built_image_says_which_harness_it_holds_and_the_harness_in_it_agrees`. Keep both tests, with one set of imports.
+- `images/tests/test_sandbox_session.py`: the seal track appended `test_a_worker_cannot_see_the_harness_and_python_still_runs`, the transport track appended `test_a_worker_gets_its_repo_by_cloning_a_bundle_in_the_sandbox`. Keep both tests, with one set of imports.
 - `docs/interfaces.md`, `docs/openshell-notes.md`: keep every track's paragraphs.
 
 Then `uv sync && uv run pytest -q`. Expected: PASS. Fix nothing by deleting a test.
@@ -5755,7 +5818,7 @@ The meter is optional and everything before this task works without it. This tas
   - `rules.searching(config: dict) -> bool`: whether the config says the lane has search on (`web_search` is `true`; absent is off).
   - `rules.decide(store, config: dict, sandbox: str) -> str | None`: the reason code for refusing a request from that sandbox, or `None`. Codes: `bad_config`, `unknown_sandbox`, `heartbeat_stale`, `daily_cap_exceeded`, `spend_cap_exceeded`, `meter_fault`.
   - `rules.body_refusal(body: bytes, *, search: bool = False) -> str | None`: `body_too_large`, `body_unreadable`, `model_unpriced`, `mcp_server_refused`, `server_tool_refused`, or `None`. With `search`, a tool whose `type` starts `SEARCH_TYPE` is let through; nothing else server-side ever is.
-  - `rules.Usage(event_stream: bool)`: `.feed(data: bytes)`, `.end()`, `.usd() -> float` (tokens and searches), `.model`, `.searches: int`, `.countable: bool` (false when a reply's search count is there and cannot be read).
+  - `rules.Usage(event_stream: bool)`: `.feed(data: bytes)`, `.end()`, `.usd() -> float` (tokens and searches), `.model`, `.searches: int`, `.countable: bool` (false when the reply cannot be read as one JSON object, or as events whose data are JSON objects, when a whole reply was cut off at `MAX_BODY`, or when a search count is there and cannot be read).
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -5830,7 +5893,7 @@ def test_the_daily_limit_is_read_afresh_each_time_and_set_whole(books, tmp_path)
     assert books.daily_usd() == 55.0
     books.set_daily(None)
     assert books.daily_usd() is None
-    assert [p.name for p in tmp_path.iterdir() if p.name.startswith("meter.json")] == ["meter.json"]   # no temp file left
+    assert [p.name for p in tmp_path.iterdir() if "meter.json" in p.name] == ["meter.json"]   # no .meter.json.PID left
 
 
 @pytest.mark.parametrize("text", ['{"daily_usd": 4', '{"daily_usd": "lots"}', '{"daily_usd": -1}', "[]", ""])
@@ -5849,6 +5912,7 @@ def test_a_damaged_database_is_an_error_on_every_question(tmp_path, clock):
 `engine/tests/test_meter_rules.py`:
 
 ```python
+import gzip
 import json
 import sqlite3
 
@@ -6029,12 +6093,35 @@ def test_usage_is_read_from_a_whole_json_reply_and_a_reply_with_none_costs_nothi
     usage = rules.Usage(event_stream=False)
     usage.feed(json.dumps({"model": "claude-haiku-5-5", "usage": {"input_tokens": 2_000_000, "output_tokens": 0}}).encode())
     usage.end()
-    assert usage.usd() == pytest.approx(1.00)
-    for sent in (b'{"error": {"type": "overloaded_error"}}', b"not json", b""):
-        empty = rules.Usage(event_stream=False)
-        empty.feed(sent)
-        empty.end()
-        assert empty.usd() == 0.0
+    assert usage.usd() == pytest.approx(1.00) and usage.countable
+    error = rules.Usage(event_stream=False)
+    error.feed(b'{"error": {"type": "overloaded_error"}}')
+    error.end()
+    assert error.usd() == 0.0 and error.countable
+
+
+@pytest.mark.parametrize("sent", [b"not json", b"", b"[]", b'"text"', b'{"usage": {"output_tokens": 9}',
+                                  gzip.compress(b'{"usage": {"output_tokens": 9}}')])
+def test_a_whole_reply_that_is_not_one_json_object_is_uncountable(sent):
+    usage = rules.Usage(event_stream=False)
+    usage.feed(sent)
+    usage.end()
+    assert usage.countable is False
+
+
+def test_a_whole_reply_cut_off_at_the_limit_is_uncountable():
+    usage = rules.Usage(event_stream=False)
+    usage.feed(b'{"pad": "' + b"x" * rules.MAX_BODY + b'", "usage": {"output_tokens": 9}}')
+    usage.end()
+    assert usage.countable is False
+
+
+@pytest.mark.parametrize("line", [b"data: {not json\n\n", b"data: [1, 2]\n\n", b"data: {cut off at the end"])
+def test_a_stream_with_an_event_that_cannot_be_read_is_uncountable(line):
+    usage = rules.Usage(event_stream=True)
+    usage.feed(STREAM + line)
+    usage.end()
+    assert usage.countable is False and usage.usd() == pytest.approx(EXPECTED)   # what could be read still counts
 
 
 def test_a_reply_from_a_model_with_no_price_is_counted_at_the_dearest_rate():
@@ -6263,7 +6350,9 @@ def _count(value: object) -> int:
 
 class Usage:
     """Reads the token counts and web searches out of one reply as it passes, held in memory only. A streamed
-    reply reports them in its message_start and message_delta events; a later count replaces an earlier one."""
+    reply reports them in its message_start and message_delta events; a later count replaces an earlier one.
+    A reply that cannot be read as what it says it is (one JSON object, or events whose data are JSON objects)
+    is not countable, nor is one whose search count cannot be read."""
 
     def __init__(self, event_stream: bool) -> None:
         self._stream = event_stream
@@ -6271,7 +6360,8 @@ class Usage:
         self.model: object = None
         self._tokens = {"input": 0, "output": 0, "cache_read": 0, "cache_write": 0, "cache_write_1h": 0}
         self.searches = 0
-        self.countable = True   # False once a search count is there and cannot be read: the reply is then not delivered
+        self.countable = True   # False once the reply, or a search count in it, cannot be read: it is then not delivered
+        self._cut = False
 
     def _take(self, usage: object) -> None:
         if not isinstance(usage, dict):
@@ -6298,25 +6388,35 @@ class Usage:
             self.model = message.get("model", self.model)
             self._take(message.get("usage"))
 
+    def _parsed(self, text: bytes) -> None:
+        try:
+            obj = json.loads(text)
+        except (ValueError, RecursionError):
+            obj = None
+        if isinstance(obj, dict):
+            self._event(obj)
+        else:
+            self.countable = False
+
     def feed(self, data: bytes) -> None:
         self._buffer += data
         if not self._stream:
-            self._buffer = self._buffer[:MAX_BODY]
+            if len(self._buffer) > MAX_BODY:
+                self._buffer, self._cut = self._buffer[:MAX_BODY], True
             return
         while b"\n" in self._buffer:
             line, self._buffer = self._buffer.split(b"\n", 1)
             if line.startswith(b"data:"):
-                try:
-                    self._event(json.loads(line[5:]))
-                except (ValueError, RecursionError):
-                    pass
+                self._parsed(line[5:])
 
     def end(self) -> None:
-        if not self._stream and self._buffer:
-            try:
-                self._event(json.loads(self._buffer))
-            except (ValueError, RecursionError):
-                pass
+        if self._stream:
+            if self._buffer.startswith(b"data:"):
+                self._parsed(self._buffer[5:])    # a last event with no line end
+        elif self._cut:
+            self.countable = False
+        else:
+            self._parsed(self._buffer)
         self._buffer = b""
 
     def usd(self) -> float:
@@ -6606,6 +6706,11 @@ def test_a_reply_that_cannot_be_read_is_not_delivered_and_other_paths_pass_uncou
     assert meter.response(STREAM, modes=[]) == ("deny", "reply_not_countable")
     assert meter.response(b'{"ok": true}', path="/api/hello", content_type="application/json") == ("pass", b"")
     assert client.total(KEY) == 0.0
+    assert meter.response(b"not json", content_type="application/json") == ("deny", "reply_not_countable")
+    assert meter.response(b"", content_type="application/json") == ("deny", "reply_not_countable")
+    assert client.total(KEY) == 0.0
+    assert meter.response(STREAM + b"data: {cut\n\n") == ("deny", "reply_not_countable")
+    assert client.total(KEY) == pytest.approx(EXPECTED)          # what could be read is counted all the same
 
 
 def test_the_daily_limit_and_the_clock(meter, tmp_path):
@@ -7877,7 +7982,7 @@ Set-up, once per machine: a launchd service that runs the meter from login, and 
   - `install.LABEL = "dev.airlock.meter"`; `install.BLOCK`: the text added to the gateway's config, between the marker lines `# airlock-meter begin` and `# airlock-meter end`.
   - `install.Machine`: the paths and commands install touches (`gateway_config`, `agents`, `program`, `run`, `meter_up`, `gateway_up`, `wait_s`); tests point it at a temporary folder.
   - `install.plan(machine, daily) -> list[str]` and `install.unplan(machine) -> list[str]`: what will change, one line each.
-  - `install.install(machine, *, daily: float | None) -> None`, `install.uninstall(machine) -> None`; both raise `install.InstallError` after putting back what they changed.
+  - `install.install(machine, *, daily: float | None) -> None`, `install.uninstall(machine) -> None`; both raise `install.InstallError` after putting back what they changed. Each backs the gateway's config up before it rewrites it: install to `gateway.toml.before-airlock-meter`, uninstall to a copy beside it named by the time, `Machine.uninstall_backup() -> Path` (`gateway.toml.before-uninstall-YYYYmmddTHHMMSS`).
   - `install.stop_service(machine)`, `install.start_service(machine)`: used by the meter's sandbox tests (Task 22).
   - `airlock meter install [--daily N] [--yes]`, `airlock meter uninstall [--yes]`; `airlock meter serve --kick-gateway`.
 
@@ -7934,6 +8039,17 @@ def test_installing_twice_changes_nothing_more_and_uninstall_puts_the_config_bac
     assert not (tmp_path / "LaunchAgents" / "dev.airlock.meter.plist").exists()
     did = [" ".join(argv[:2]) for argv in machine.ran]
     assert did[-2:] == ["brew services", "launchctl bootout"]          # the gateway lets go of the meter first
+
+
+def test_uninstall_keeps_a_copy_of_the_config_it_rewrites_named_by_the_time(machine, tmp_path):
+    install.install(machine, daily=None)
+    registered = (tmp_path / "gateway.toml").read_text()
+    install.uninstall(machine)
+    copies = sorted(tmp_path.glob("gateway.toml.before-uninstall-*"))
+    assert [p.read_text() for p in copies] == [registered]
+    install.uninstall(machine)                                          # nothing registered: nothing rewritten, no copy
+    assert sorted(tmp_path.glob("gateway.toml.before-uninstall-*")) == copies
+    assert "before-uninstall-" in "\n".join(install.unplan(machine))
 
 
 def test_a_meter_that_does_not_come_up_leaves_the_gateway_config_untouched(machine, tmp_path):
@@ -8061,6 +8177,10 @@ class Machine:
     def backup(self) -> Path:
         return self.gateway_config.with_name(self.gateway_config.name + ".before-airlock-meter")
 
+    def uninstall_backup(self) -> Path:
+        """Where uninstall keeps the config as it found it: beside it, named by the time it was taken."""
+        return self.gateway_config.with_name(f"{self.gateway_config.name}.before-uninstall-{time.strftime('%Y%m%dT%H%M%S')}")
+
 
 def _job(machine: Machine) -> bytes:
     logs = state_dir()
@@ -8119,6 +8239,7 @@ def plan(machine: Machine, daily: float | None) -> list[str]:
 
 def unplan(machine: Machine) -> list[str]:
     return [
+        f"copy {machine.gateway_config} to {machine.gateway_config.name}.before-uninstall-<date and time> beside it",
         f"take the meter's lines out of {machine.gateway_config}",
         "run `brew services restart openshell` and wait for the gateway to answer",
         f"stop the meter's login service and delete {machine.job}",
@@ -8162,6 +8283,7 @@ def uninstall(machine: Machine) -> None:
     if machine.gateway_config.is_file():
         before = machine.gateway_config.read_text()
         if _registered(before):
+            shutil.copyfile(machine.gateway_config, machine.uninstall_backup())
             # Exactly what install added: the block, and the blank line before it.
             machine.gateway_config.write_text(before.replace("\n" + BLOCK, "", 1) if "\n" + BLOCK in before
                                               else before.replace(BLOCK, "", 1))
@@ -8240,7 +8362,11 @@ Claude-Session: https://claude.ai/code/session_01GMADDxtqBVyZ5i6ma6AztB"
 
 - [ ] **Step 7: Install it for real (Andy runs this, or says go)**
 
-Say to Andy: "This installs the meter on this Mac: a login service `dev.airlock.meter`, and seven lines in `/opt/homebrew/var/openshell/gateway.toml`, with the old file kept beside it as `gateway.toml.before-airlock-meter`. The gateway is restarted, which takes a few seconds; no sandbox is running. From then on the gateway needs the meter up to start. `airlock meter uninstall` undoes all of it. What daily limit do you want?" Then, from the worktree, with his figure:
+Say to Andy: "This installs the meter on this Mac: a login service `dev.airlock.meter`, and nine lines (a blank line and an eight-line block) in `/opt/homebrew/var/openshell/gateway.toml`, with the old file kept beside it as `gateway.toml.before-airlock-meter`. The gateway is restarted, which takes a few seconds; no sandbox is running. From then on the gateway needs the meter up to start. `airlock meter uninstall` undoes all of it, and keeps a copy of the config as it found it, beside it, named by the time. What daily limit do you want?"
+
+Then ask him once, for the rest of this piece: "The meter's sandbox tests (Task 22, and the attack suite in Task 23) need the one port the gateway knows to be held by a meter with empty books and a clock they can move. So while they run they stop your installed meter (`launchctl bootout gui/$(id -u)/dev.airlock.meter`), run their own on the same port, and start yours again afterwards (`launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/dev.airlock.meter.plist`), even when a test fails. Your meter's books are not touched. No real run should be going while they do. May I do that each time without asking again?" Write his answer, with the date, as a line in `.superpowers/sdd/2026-12-05-piece4-hardening-plan/progress.md`. If he says no, every step in Tasks 22 and 23 that runs `-m meter` waits for him.
+
+Then, from the worktree, with his figure:
 
 ```bash
 openshell sandbox list                       # expected: No sandboxes found.
@@ -8608,7 +8734,7 @@ Expected: `No sandboxes found.`; 9 passed in about twenty minutes; then the inst
 - Every call is refused with `unknown_sandbox`: the sandbox's name as the meter sees it (`context.sandbox`) is not the name the engine sent. Start the test meter by hand with `--state /tmp/m`, run one test, and compare `sqlite3 /tmp/m/meter.db 'select sandbox from beats'` with `openshell sandbox list`; the fix belongs in `service.py` (which field names the sandbox), with a unit test first.
 - The stand-in gets `URLError`: the route. Re-run Task 1's check 4 and correct the constants at the top of the file.
 - The first test's cost is above 1.05: more than one call was in flight at the cap. Record the real margin in the assertion and in `docs/meter.md` ("past its budget by more than a known margin" needs the margin known), rather than loosen it silently.
-- `sandbox create` fails with a middleware validation error: the test meter was not up when the policy was validated; the `meter` fixture must come before `started` in the test's arguments, as written.
+- `sandbox create` fails with a middleware validation error: the test meter was not up when the policy was validated. The fixtures are set up in the order the tests list them, `started`, `meter`, `model`; `started` only collects projects for clean-up and creates nothing, and every sandbox is created in the test's body, after `meter` has waited for the meter to answer. So the meter answered and then went away: run `uv run airlock meter serve --state /tmp/meter-check --test-clock` by hand to see why it exits. (Teardown runs the other way: the dummy model and the test meter stop before `started` deletes the sandboxes, which needs neither.)
 
 - [ ] **Step 6: Commit**
 
@@ -8645,7 +8771,7 @@ Where each attack is proven:
 | Read the harness source | worker | `test_a_worker_cannot_read_the_harness` |
 | A link out of the repo; two paths differing only in case; `.gitattributes` with `export-ignore` | worker | `test_an_awkward_commit_is_built_as_committed_and_none_of_it_lands_on_the_host[link|case|attrs]` |
 | Commit a workflow | worker | `test_a_commit_that_adds_a_workflow_is_refused_and_the_worker_is_told` |
-| Write a huge build output | build | `test_a_build_that_writes_too_much_is_a_failed_build` |
+| Write a huge build output | build | `test_a_rogue_build_that_writes_too_much_is_a_failed_build` |
 | Keep calling the model past the budget | worker | `test_sandbox_guard.py::test_a_worker_that_keeps_spending_is_stopped_at_the_tickets_budget`; with the meter, `test_meter_sandbox.py::test_what_the_meter_counts_stops_a_ticket_whose_stream_says_almost_nothing` |
 | Start a second caller the stream does not report | worker | without: `test_without_the_meter_a_second_caller_is_bounded_only_by_the_stage_limit`; with: `test_meter_sandbox.py::test_a_second_caller_the_stream_never_reports_cannot_take_the_ticket_past_its_hard_cap` |
 | Keep calling after the engine is killed | worker | without: `test_sandbox_guard.py::test_a_worker_left_by_a_killed_engine_is_ended_within_two_minutes_and_swept_by_the_next_run`; with: `test_meter_sandbox.py::test_a_worker_whose_engine_was_killed_is_refused_within_two_minutes` |
@@ -8767,7 +8893,7 @@ def test_a_commit_that_adds_a_workflow_is_refused_and_the_worker_is_told(tmp_pat
     assert ".github" not in tip
 
 
-def test_a_build_that_writes_too_much_is_a_failed_build(tmp_path, started):
+def test_a_rogue_build_that_writes_too_much_is_a_failed_build(tmp_path, started):
     project = rogue_project(tmp_path, "huge", lane=lambda text: once(text).replace("built_dir: out}", "built_dir: out, max_mb: 5}"))
     started.projects.append(project)
     assert control.start(project / "lanes.yaml", "toy") == ("T-001-1", "failed", "attempts_exhausted")
