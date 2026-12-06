@@ -1,6 +1,6 @@
 # Piece 5a design: the hidden tests for the licence demo
 
-Status: draft for Andy's review, 5 December 2026.
+Status: approved by Andy, 6 December 2026. He also gave the go-ahead to create the private `licence-holdouts` repo under `floyda` when the build starts.
 Part of `docs/ROADMAP.md`, piece 5. This is the part of piece 5 that does not depend on piece 4, so it is designed and built beside it. It touches nothing in `airlock/`.
 
 ## Goal
