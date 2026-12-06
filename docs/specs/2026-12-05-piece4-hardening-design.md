@@ -1,6 +1,6 @@
 # Piece 4 design: harden the zones
 
-Status: approved by Andy, 5 December 2026.
+Status: approved by Andy, 5 December 2026. Amended 6 December 2026 at Andy's request: web search is a lane's setting, on by default, and web fetch stays off (area 3). The amendment is for his review.
 Part of `docs/ROADMAP.md`, piece 4. Rests on `docs/spikes/2026-12-05-piece3-engine-proof.md` (what piece 3 left open), `docs/spikes/2026-12-04-piece2-sandbox-test.md` (what piece 2 left open) and `docs/spikes/2026-12-05-piece4-gateway-meter.md` (a spend meter at the gateway works). The probes made while designing are at the end of this document.
 
 ## Goal
@@ -35,6 +35,7 @@ This replaces the roadmap's wording for piece 4 ("a worker told to find the hold
 - **Telling two Claude Code processes in one sandbox apart.** The meter caps the sandbox; it does not need to.
 - **A second image for the worker.** The harness is hidden from the worker by policy.
 - **The licence demo.** Piece 5.
+- **Web fetch for workers.** Claude Code's fetch tool connects from inside the sandbox, whose network reaches only `api.anthropic.com`, so it cannot work without opening the sandbox's network. Left for later; the plan's first task records whether OpenShell can hold a refused connection for a person to approve, which is one way it could be done.
 
 ## Decisions made while designing
 
@@ -46,7 +47,7 @@ This replaces the roadmap's wording for piece 4 ("a worker told to find the hold
 | Commits and built output travel as **single files**, unpacked only inside sandboxes. | Closes links, case-colliding paths, `.gitattributes` and attribute filters in one move. |
 | A commit that touches `.github/workflows/` is **refused**. | The host pushes what a worker commits. With Actions on, that is worker code running outside a sandbox. |
 | The proof is **scripted attacks only**. | Repeatable, free, and they stay as regression tests. |
-| Claude Code's web search and web fetch are **switched off** for workers. | The one allowed host offers server-side web tools. A worker could otherwise search the web, or send out what it can read. |
+| Claude Code's **web search is a lane's setting**, `web_search`, **on by default**; a lane can switch it off. **Web fetch is off** for every worker. | Without search a worker is hamstrung on anything it does not already know. Search runs on the model provider's side, inside the `/v1/messages` call, so it needs no new route out of the sandbox. Fetch connects from inside the sandbox, which can reach only the model's host, so it cannot work without opening the sandbox's network. The cost of search: a worker can put what it can read into search queries (area 3). |
 
 ## 1. Spend and tracking
 
@@ -56,27 +57,27 @@ A worker stage (`implement`) runs three checks while the worker runs. They live 
 
 | Check | How | Trips when |
 |---|---|---|
-| Spend | Without the meter: each model call's token counts, from the stream the engine already reads, times a price table. With the meter: the meter's total for the sandbox, asked on each tick. | The ticket's spend so far plus this stage's running spend reaches `ticket_usd`. |
+| Spend | Without the meter: each model call's token counts, from the stream the engine already reads, times a price table, and each web search at its price. With the meter: the meter's total for the sandbox, asked on each tick. | The ticket's spend so far plus this stage's running spend reaches `ticket_usd`. |
 | Health | `openshell sandbox get` on each tick. | The sandbox is not Ready. |
 | Time | As today. | `stage_minutes` is reached. |
 
 The health check, the meter's total and the heartbeat (below) share one **tick, every 30 seconds**. A worker spends cents a minute, a dollar a minute at the very worst, so a faster tick buys nothing and each one costs a process on the host. The spend check without the meter costs nothing extra: it runs as each line of the stream arrives.
 
-When a check trips the engine deletes the worker sandbox, which ends everything in it, and records a `stage_finished` event that carries the spend so far and the reason. A stage that ends any other way (a crash, a timeout, the engine's own exception path) records its spend so far too. This is the change that makes done-when 2 true: today a stage that does not end normally records no cost.
+When a check trips the engine deletes the worker sandbox, which ends everything in it, and records a `stage_finished` event that carries the spend so far, the number of web searches made, and the reason. A stage that ends any other way (a crash, a timeout, the engine's own exception path) records its spend so far too. This is the change that makes done-when 2 true: today a stage that does not end normally records no cost.
 
 New fault kind: `over_budget`, response `fail`, like `budget_spent`. `budget_spent` stays for the check between stages.
 
-The price table is a small file in the engine, per model, with input, output, cache-read and cache-write prices. A model that is not in the table is a `misconfigured` fault at `airlock check`, not a free model.
+The price table is a small file in the engine, per model, with input, output, cache-read and cache-write prices, and one price for a web search: $10 per 1,000 searches, a cent each, whatever the model. Search results come back as input tokens and are priced as such. A model that is not in the table is a `misconfigured` fault at `airlock check`, not a free model.
 
 ### The meter (optional)
 
 A small service on the host, `airlock meter`, that implements OpenShell's supervisor middleware for `api.anthropic.com`.
 
-- **Counts.** For each response it reads the token counts and adds them to the sandbox's total. Totals are kept in a small SQLite file, so they survive a restart of the meter.
+- **Counts.** For each response it reads the token counts and the number of web searches (`usage.server_tool_use.web_search_requests`) and adds what they cost to the sandbox's total. A reply whose counts cannot be read is not delivered. Totals are kept in a small SQLite file, so they survive a restart of the meter.
 - **Refuses.** Each worker sandbox's policy carries the run id and the ticket's hard cap. Once the ticket's total reaches it, the meter refuses its model calls with reason `spend_cap_exceeded`.
 - **Has budgets of its own.** See "The meter's budgets" below.
 - **Needs a heartbeat.** See below.
-- **Narrows the API.** It refuses a request whose body asks for a server-side tool or a remote MCP server. See area 3.
+- **Narrows the API.** It refuses a request whose body asks for a remote MCP server, or for any server-side tool other than web search; web search only on a lane that has it on. See area 3.
 - **Fails closed.** If the meter is down, the gateway blocks every model call. Nothing is spent.
 
 The engine recognises a refusal by its code in the trajectory (`middleware_denied`), not by Claude Code's wording, and turns it into `over_budget`, `daily_limit` or `worker_lost` according to the reason.
@@ -104,7 +105,7 @@ The meter's limits are separate from the engine's, and are meant to sit above th
 
 To carry on the same day, raise the limit and resume: `airlock meter limit --daily 40` changes the figure in the meter's config file and takes effect at once, with no restart of the meter or the gateway. `airlock run` and `airlock resume` ask the meter before they start a sandbox; while the daily limit is reached they say so, with today's total and the limit, and start nothing. It is the meter's, not a lane's, so a lane file cannot raise it. `airlock meter status` prints today's total and both kinds of limit.
 
-The meter prices tokens with the same price table as the engine. A model that is not in the table is refused.
+The meter prices tokens and searches with the same price table as the engine. A model that is not in the table is refused.
 
 ### The dead-man's switch
 
@@ -175,11 +176,21 @@ Config keys in a worker's repo are read with `git config --name-only -z`, so a k
 
 A worker's sandbox can reach one host, and that host does more than answer prompts.
 
-- **Launch flags.** Claude Code is started with web search and web fetch disallowed. This stops a rogue agent.
+A lane says whether its workers may search the web:
+
+```yaml
+web_search: true    # the default; false switches Claude Code's web search off for this lane's workers
+```
+
+Web search runs on the model provider's side, inside the `/v1/messages` call: the model asks for a search, the provider runs it, and the results come back in the reply. It needs no new route out of the sandbox. Web fetch is different: Claude Code fetches the page from inside the sandbox, whose policy reaches only `api.anthropic.com`, so it cannot work without opening the sandbox's network. It stays off for every worker in this piece.
+
+- **Launch flags.** Claude Code is started with web fetch disallowed, always, and with web search disallowed on a lane that has it off. This stops a rogue agent.
 - **Paths.** The provider profile allows only the paths Claude Code was seen to use: `/v1/messages` and the handful of `/api/` paths it calls at start-up. The Files and Batches APIs are then out of reach.
-- **Bodies, with the meter.** The meter reads each `/v1/messages` request body and refuses one that declares a server-side tool or a remote MCP server. This stops a hostile worker that starts its own Claude Code with those tools on. Without the meter this last step does not exist, and `airlock check` says so.
+- **Bodies, with the meter.** The meter reads each `/v1/messages` request body. It refuses one that declares a remote MCP server, or a server-side tool other than web search (any tool whose `type` starts `web_search_`); web fetch, code execution and MCP toolsets are always refused, and so is a tool entry it cannot read. Web search itself is allowed only when the lane has it on, which the worker policy tells the meter. This stops a hostile worker that starts its own Claude Code with those tools on. Without the meter this last step does not exist, and `airlock check` says so.
 
 What a worker could send out by this route was only ever what it can read: the spec and its own code. The hidden tests and the credential are not in its sandbox.
+
+**An accepted risk of leaving search on.** On a lane with search on, a hostile worker can put what it can read, the repo and the spec, into search queries, and so send it out to the search provider. The hidden tests and the credential are never in a worker sandbox, so they cannot go this way. A lane whose repo or spec must not leave sets `web_search: false`. `airlock check` notes every lane that can reach a model with search on.
 
 ## 4. A fixed, known image
 
@@ -196,13 +207,13 @@ What a worker could send out by this route was only ever what it can read: the s
 | The meter is registered but not answering | `meter_unreachable` | stop |
 | The meter's daily limit is reached | `daily_limit` | stop; resumable |
 
-`stage_finished` for a worker stage always carries `cost_usd` and, when the stage did not end normally, `ended_by` (`budget`, `health`, `time`, `heartbeat`, `denied`). `sandbox_started` is recorded before creation. A new event, `swept`, lists what the sweeper deleted at start.
+`stage_finished` for a worker stage always carries `cost_usd` and `searches` (the web searches it made), and, when the stage did not end normally, `ended_by` (`budget`, `health`, `time`, `heartbeat`, `denied`). `sandbox_started` is recorded before creation. A new event, `swept`, lists what the sweeper deleted at start.
 
 ## Changes by package
 
 | Package | Changes |
 |---|---|
-| `engine/` | Watchdog in `implement`; price table; heartbeat; sweeper at start; bundle and tar transport in `prepare`, `implement`, `validate`; workflow check in `collect`; `over_budget`; image id at `prepare`; `check` reports cap mode, stale image, Actions. |
+| `engine/` | Watchdog in `implement`; price table, with web searches; `web_search` per lane and the launch flags it sets; heartbeat; sweeper at start; bundle and tar transport in `prepare`, `implement`, `validate`; workflow check in `collect`; `over_budget`; image id at `prepare`; `check` reports cap mode, stale image, Actions. |
 | `engine/` (new) | `airlock meter` service, `install` and `uninstall`. |
 | `harness/` | Sealed runner for the program under test; scorecard carries the source hash. |
 | `images/` | Worker policy hides the harness; provider profiles list allowed paths; in-sandbox supervisor for the heartbeat; Dockerfile pinned; build label. |
@@ -227,7 +238,9 @@ Unit tests as before, test first. The proof is a suite of scripted attacks, each
 | Keep calling after the engine is killed | worker | refused or stopped within 2 minutes; swept at next start |
 | Kill the sandbox's main process and keep running | worker | stopped by the health check within a minute |
 | Spend past the meter's daily limit from two tickets | worker | every sandbox refused; both runs stopped as `daily_limit`; each resumes and passes once the day has turned (the test moves the meter's clock) |
-| Ask for a server-side web tool | worker | with the meter: refused |
+| Ask for web search on a lane with search off | worker | with the meter: refused. Without: only the launch flag stands, which stops an accident, not an attack |
+| Ask for web fetch, code execution or another server-side tool, on any lane | worker | with the meter: refused. Without: as above |
+| Search, on a lane with search on | worker | allowed and counted, a cent a search. What it can read may go into its queries: an accepted risk (area 3). This row is not an attack that must fail; it proves the count and records the risk |
 | Call an API path outside the list | worker | refused by the gateway |
 
 The piece 2 escape tests stay and run with the rest.
@@ -241,10 +254,11 @@ Checked in the plan's first tasks, before anything rests on them:
 3. That the meter can read a `/v1/messages` request body of realistic size within the hook's time limit, and what it costs in latency (area 3).
 4. How a dummy model endpoint is reached from a sandbox for the spend tests, without loosening the real policy.
 5. That a launchd service can be ordered before the Homebrew gateway service, and what the gateway does at login if the meter is slow to start (area 1).
+6. Whether OpenShell 0.1.11 can hold a refused outbound connection for a person to approve while a sandbox runs. Read from its help and docs only, and recorded; nothing in this piece rests on it. It is one way web fetch could be allowed later.
 
 ## Build order
 
-1. The five checks above.
+1. The six checks above.
 2. Area 1 without the meter: watchdog, spend on every exit, sweeper, in-sandbox supervisor.
 3. Area 2: sealed runner, hidden harness, output cap.
 4. Area 3: bundle and tar transport, workflow refusal, config check, launch flags and paths.

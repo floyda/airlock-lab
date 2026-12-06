@@ -10,6 +10,8 @@
 
 **Spec:** `docs/specs/2026-12-05-piece4-hardening-design.md` in the planning repo (`<workspace>`). Read it, `docs/spikes/2026-12-05-piece4-gateway-meter.md`, `docs/spikes/2026-12-05-piece3-engine-proof.md` and `airlock/docs/interfaces.md` before starting. Task 1 writes `docs/spikes/2026-12-05-piece4-checks.md`; every later task reads it.
 
+The design was amended on 6 December at Andy's request: Claude Code's web search is a lane's setting, on by default, and web fetch stays off for every worker. The tasks below carry that change (Tasks 1, 2, 4, 14, 18 to 20, 22 to 25).
+
 ## Global Constraints
 
 - Two repos. The planning repo is `<workspace>` (GitHub `floyda/licence-demo`). The code repo is `airlock/` inside it (GitHub `floyda/airlock`, private). All code work happens on branch `piece4-hardening` in the worktree `<workspace>/airlock-wt/piece4`. Commands run from that worktree unless a step says otherwise. Merging to `main` and any push happen only with Andy's go-ahead.
@@ -61,7 +63,13 @@ Places where the plan settles something the design left open, or changes a detai
 | The meter keeps its files in `~/.local/state/airlock/`: `meter.db` and `meter.json` | `~/.config/airlock/` holds credentials and is never read |
 | The meter is told the run and its hard cap by the worker policy's middleware `config` (`run_key`, `hard_usd`); the heartbeat is by sandbox name | The policy cannot be changed from inside the sandbox; the name is all the engine knows before the sandbox exists |
 | The meter buffers a `/v1/messages` request body and releases it only after checking it | Nothing reaches the API before the decision |
-| The meter allows a tool only when it has no `type` or `type: custom`, and refuses any `mcp_servers` entry | An allow-list holds when new server tools appear. Task 1 confirms Claude Code sends nothing else |
+| The meter allows a tool only when it has no `type` or `type: custom`, or, when the policy's config says the lane has search on, a `type` that starts `web_search_`. It refuses any `mcp_servers` entry | An allow-list holds when new server tools appear. Task 1 confirms Claude Code sends nothing else in its main call; its WebSearch tool makes a call of its own that declares `web_search_…` |
+| The search setting is `web_search: bool = True` at the top level of a lane, beside `credential`, not inside `budgets`, `build` or `repo` | It says what a worker may use, as `credential` says whether it may reach a model at all. If wrong, moving it is a rename in `lanes.py`, the engine's two readers of it, and the docs |
+| The meter is told the lane's search setting in the same policy `config` as the run and its cap, as `web_search`. Absent means off; anything but `true` or `false` is `bad_config` | One place, fixed when the sandbox is created, that a worker cannot change. Absent-means-off keeps a policy written before this change as strict as it was |
+| The engine prices a search the stream reports (`usage.server_tool_use.web_search_requests` on an assistant line) at a cent, and each `WebSearch` tool call at 8 searches, the most Claude Code's WebSearch tool lets one call make (`max_uses: 8` in its request). `searches` in `stage_finished` is the reported searches plus one for each `WebSearch` call | Claude Code's WebSearch tool makes its own model call, whose usage its stream does not print: counting a call at its most keeps "count runs high". If Claude Code searches more than once a call, `searches` reads low while the dollars do not; Task 24 compares it with Claude Code's own figure |
+| The meter's books keep dollars only: a search reaches them as a cent, and neither the books nor `airlock meter status` count searches | The ledger holds the count by stage. If a count at the gateway is wanted later it is a column in `spend` |
+| A `/v1/messages` reply whose `server_tool_use` is not an object, or whose `web_search_requests` is not a whole number of at least 0, is counted as far as it can be and then not delivered (`reply_not_countable`) | "Nothing is let through uncounted": its searches cannot be counted |
+| `report` and `watch` do not show searches; the ledger's `stage_finished` does | Showing them in `report` needs a new `StageRow` field and a column, not a one-line change. Read them with `sqlite3`, as Task 24 does |
 | The meter's registration asks for `timeout = "2s"` | The default 500 ms an exchange leaves little room for a SQLite write on a busy laptop |
 | Sandbox tests that need the meter carry a new marker, `meter`, and start their own meter process with its state in a temporary folder | They must not touch the installed meter's totals, and they need to move its clock |
 | The meter's clock can be moved only when it is started with `--test-clock` | The daily-limit test must cross midnight |
@@ -78,7 +86,7 @@ Places where the plan settles something the design left open, or changes a detai
 
 | Tasks | Who | Notes |
 |---|---|---|
-| 1 | Lead, with Andy for checks 2 to 5 | Throwaway probes. Checks 2 to 5 change the gateway's config or a provider profile for a few minutes, and make three one-word model calls. |
+| 1 | Lead, with Andy for checks 2 to 5 | Throwaway probes. Checks 2 to 5 change the gateway's config or a provider profile for a few minutes, and make three one-word model calls. Check 6 reads help text and docs only. |
 | 2 to 6 | Lead | In order. They fix the shared interfaces: `Fault`, `Context`, the runner's events, `openshell.sandbox`, the worker session. |
 | 7 to 9 | Teammate A: sealed scoring | Own worktree `airlock-wt/p4-seal`, branch `track/seal`. Touches `harness/`, `images/policies/worker.yaml` and new test files under `images/tests/` only. |
 | 10 to 14 | Teammate B: transport | Own worktree `airlock-wt/p4-transport`, branch `track/transport`. Touches `engine/` (gitio, stages, crossing, lanes, checks, forge, worker) and `images/` (transfer, launcher, session, providers). |
@@ -87,7 +95,7 @@ Places where the plan settles something the design left open, or changes a detai
 | 18 to 20 | Lead | The meter. |
 | 21, 22 | Lead with Andy | Registers the meter at the gateway; the meter's sandbox tests. |
 | 23 | Lead | The attack suite, without the meter and with it. |
-| 24 | Lead with Andy | One real toy run. Spends a few cents and opens a pull request. |
+| 24 | Lead with Andy | Two real toy runs, one with web search on and one with it off. Spends a few cents each and opens a pull request each. |
 | 25 | Lead | Review, findings, roadmap, merge with Andy's go-ahead, stop. |
 
 Teammates start after Task 6 is committed and touch only the files their tasks list. Three files are touched by two tracks and are merged by hand in Task 17: `engine/tests/engine_helpers.py` and `engine/src/airlock_engine/sandboxes.py` (B changes `open_worker` and `validate`, C adds `image`), and `images/tests/test_policies.py` (A and B each create it). No teammate reads anything under `examples/toy/holdouts/`. Lead tasks are each done by a fresh implementer subagent and checked by a fresh reviewer before the next starts.
@@ -101,12 +109,13 @@ Inputs and failures the design implies but does not spell out. Each has a test i
 3. A second `airlock run`, in another project, starts while a run is live: its sweep deletes nothing the live run owns; once the first engine is dead, the same sweep deletes what it left. (Task 3)
 4. A commit that only deletes or renames a workflow, one whose workflow path has a space or a newline in it, and a branch whose base already holds workflows that the worker did not touch: the first two are refused, the third is not. (Task 13)
 5. The meter's own files are unusable when a request arrives (the database is locked or damaged, the config file is half-written): the request is refused with reason `meter_fault`, the service stays up, and nothing is let through uncounted. (Task 18)
+6. On a lane with search on, a request that declares web search beside web fetch or code execution, a tool entry that is not an object, a type that only looks like search (`web_search`, `Web_search_…`), or web search with a remote MCP server: each refused, and the same requests refused on a lane with search off or with no setting in the config. A reply whose search count cannot be read is not delivered. (Tasks 18, 19)
 
 ---
 
-### Task 1: The five checks, before anything rests on them
+### Task 1: The six checks, before anything rests on them
 
-Throwaway probes. Nothing made here is kept except one findings file. Every probe deletes its sandboxes in a `finally`. Checks 2, 3, 4 and 5 need Andy: do check 1 alone, then ask him for one sitting that covers the rest.
+Throwaway probes. Nothing made here is kept except one findings file. Every probe deletes its sandboxes in a `finally`. Checks 2, 3, 4 and 5 need Andy: do checks 1 and 6 alone, then ask him for one sitting that covers the rest. Check 6 changes nothing and calls no model; nothing in this piece is built on its answer.
 
 **Files:**
 - Create (scratch, not committed): `airlock-wt/piece4/.probe/` (ignored: add `.probe/` to `.git/info/exclude`)
@@ -114,7 +123,7 @@ Throwaway probes. Nothing made here is kept except one findings file. Every prob
 
 **Interfaces:**
 - Consumes: `airlock_sandbox.openshell.sandbox(prefix, *, image, policy, env=None, providers=())`, `openshell.exec(name, argv, *, timeout=600)`, `openshell.upload(name, local, dest)`, `paths.IMAGE`, `paths.POLICIES`.
-- Produces: the findings file, with one row per check and one line per decision below. Later tasks name the constants it fixes: `SIGNALS_SCOPED` (Task 7), `MODEL_RULES` (Task 14), `DUMMY_HOST`, `PROXY_ENV` and `PYTHON_BIN` (Task 22), `GATEWAY_RETRIES` (Task 21).
+- Produces: the findings file, with one row per check and one line per decision below. Later tasks name the constants it fixes: `SIGNALS_SCOPED` (Task 7), `MODEL_RULES` and the tool-disallowing flag (Task 14), `DUMMY_HOST`, `PROXY_ENV` and `PYTHON_BIN` (Task 22), `GATEWAY_RETRIES` (Task 21). Check 6's answer is recorded for later and fixes nothing.
 
 - [ ] **Step 1: Create the branch and worktree**
 
@@ -265,7 +274,7 @@ Expected: both `claude` lines exit 0 with `"is_error":false` and `"result":"hi"`
 Decision rules:
 - The profile is refused, or Claude Code fails to start with the list: read the denied paths from the logs, add them, and run again (with Andy still there). The list that works, as `(method, path)` pairs, is `MODEL_RULES` for Task 14.
 - Path rules cannot be made to work on a provider endpoint at all: Task 14 leaves `access: full` in both profiles, the path list is enforced by the meter only (Task 18's `decide` already takes it), and `airlock check` says "API paths are not narrowed" for a lane with `cap: engine`. Record that the Files and Batches APIs stay reachable without the meter.
-- `--disallowedTools WebSearch WebFetch` is refused by Claude Code 2.1.314: run `claude --help` in the sandbox, find the flag that disallows tools, and record its exact spelling for Task 14.
+- `--disallowedTools WebSearch WebFetch` is refused by Claude Code 2.1.314: run `claude --help` in the sandbox, find the flag that disallows tools, and record its exact spelling for Task 14, which writes it in `NO_FETCH` (web fetch alone, for a lane with search on) and `NO_WEB` (both, for a lane with search off).
 
 - [ ] **Step 4: Check 3, with Andy: the meter reading a request body**
 
@@ -320,8 +329,8 @@ Then the size test, with no model: `.probe/meter-spike/selftest.py` shows how to
 Expected: the last result is `finish`, the bytes returned equal the bytes sent, and the whole exchange takes under one second.
 
 Decision rules:
-- The request preflight offers no `HTTP_BODY_MODE_DUPLEX` for Claude Code's call (its `unavailable_body_modes` says why; record it): the body check cannot run. Task 19 then denies nothing on bodies, `rules.body_refusal` is still built and unit-tested, `airlock check` says "request bodies are not checked" for every lane, and the "ask for a server-side web tool" attack is recorded in the findings as not stopped.
-- `tool_types` holds anything other than `None` and `custom`: add each value seen to `ALLOWED_TOOL_TYPES` in Task 18 and say so in the findings.
+- The request preflight offers no `HTTP_BODY_MODE_DUPLEX` for Claude Code's call (its `unavailable_body_modes` says why; record it): the body check cannot run. Task 19 then denies nothing on bodies, `rules.body_refusal` is still built and unit-tested, `airlock check` says "request bodies are not checked" for every lane, and the server-side tool attacks (web search on a lane with it off; web fetch or another server-side tool on any lane) are recorded in the findings as not stopped.
+- `tool_types` holds anything other than `None` and `custom`: add each value seen to `ALLOWED_TOOL_TYPES` in Task 18 and say so in the findings. The exception is a type that starts `web_search_`: it is not added, because the lane's search setting decides it (Task 18); record it. (This one-word call is not expected to search. Claude Code's WebSearch tool, when used, makes a model call of its own that declares `web_search_…`.)
 - The exchange for a 3 MiB body takes more than 2 seconds: raise the registration's `timeout` in Task 21 to twice the time seen, at most `30s`.
 
 - [ ] **Step 5: Check 4, with Andy present: a dummy model endpoint reached from a sandbox**
@@ -426,16 +435,41 @@ openshell sandbox list
 
 Expected: `Status: Connected`, `restored`, `No sandboxes found.`
 
-- [ ] **Step 7: Write the findings**
+- [ ] **Step 7: Check 6, alone: can OpenShell hold a refused connection for a person to approve**
 
-In the planning repo, `docs/spikes/2026-12-05-piece4-checks.md`, in the style of `docs/spikes/2026-12-05-piece3-checks.md`: a one-line answer; one table with a row per check (question, what was run, what was seen); then a section "What the plan does with this" with one line per constant: `SIGNALS_SCOPED`, whether a sealed program reached its parent's Unix socket, `MODEL_RULES` (the full list), the exact tool-disallowing flag, the body check's cost in milliseconds and the tool types seen, `DUMMY_HOST`, `DUMMY_EXTRA`, `PROXY_ENV`, `PYTHON_BIN`, `GATEWAY_RETRIES`; then "Clean-up" saying how the gateway's config was left. No credential, no request body, no header value appears in it.
+The question: while a sandbox runs, can OpenShell 0.1.11 hold an outbound connection its policy refuses, and let the operator allow it, once or from then on, without recreating the sandbox? Web fetch would need that, or an opened network, to work; it stays off in this piece either way. Read only: no sandbox, no gateway change, no model call. Help text is read with `--help` on each command and never by running a command without it.
 
-- [ ] **Step 8: Commit (planning repo)**
+```bash
+openshell --version
+openshell --help > .probe/openshell-help.txt 2>&1
+# The help lists each command as "  name:   what it does" under a heading in capitals.
+for sub in $(awk '/^  [a-z][a-z-]*: /{sub(":", "", $1); print $1}' .probe/openshell-help.txt); do
+  echo "== openshell $sub"; openshell "$sub" --help 2>&1
+  for subsub in $(openshell "$sub" --help 2>&1 | awk '/^  [a-z][a-z-]*: /{sub(":", "", $1); print $1}'); do
+    echo "== openshell $sub $subsub"; openshell "$sub" "$subsub" --help 2>&1
+  done
+done >> .probe/openshell-help.txt
+grep -n -i -E 'approv|pending|draft|prompt|interactive|allow once|deny|denied|block' .probe/openshell-help.txt
+grep -rn -i -E 'approv|pending|draft|interactive|allow once' <scratchpad>/osdocs/
+```
+
+Expected: `openshell 0.1.11`; then either some command or flag whose help says it shows a refused connection and lets a person allow it (a pending request, an approval, a draft rule), or nothing of the kind. If a subcommand's help has no indented `name:` lines, the inner loop finds none and moves on. The second `grep` reads the docs saved while the spike ran; they are about middleware and are expected to print nothing.
+
+Decision rules:
+- Nothing found: record "no: OpenShell 0.1.11 has no way to hold a refused connection for approval; a refused connection is refused". Web fetch later would mean adding a host to a worker policy, which is fixed when the sandbox is created.
+- Something found: record the command or flag, its help text's own words, and whether it acts on a running sandbox or only on a policy for the next one. Do not run it. Nothing in this piece uses it; it goes in Task 25's "Left for later" beside web fetch.
+- The help names a command that would need running to tell (the interactive `term`, for one): stop there and record that it was not run.
+
+- [ ] **Step 8: Write the findings**
+
+In the planning repo, `docs/spikes/2026-12-05-piece4-checks.md`, in the style of `docs/spikes/2026-12-05-piece3-checks.md`: a one-line answer; one table with a row per check (question, what was run, what was seen); then a section "What the plan does with this" with one line per constant: `SIGNALS_SCOPED`, whether a sealed program reached its parent's Unix socket, `MODEL_RULES` (the full list), the exact tool-disallowing flag, the body check's cost in milliseconds and the tool types seen, `DUMMY_HOST`, `DUMMY_EXTRA`, `PROXY_ENV`, `PYTHON_BIN`, `GATEWAY_RETRIES`, and check 6's answer, marked "recorded only; nothing in piece 4 rests on it"; then "Clean-up" saying how the gateway's config was left. No credential, no request body, no header value appears in it.
+
+- [ ] **Step 9: Commit (planning repo)**
 
 ```bash
 cd <workspace>
 git add docs/spikes/2026-12-05-piece4-checks.md
-git commit -m "Piece 4: the five checks before the plan's tasks
+git commit -m "Piece 4: the six checks before the plan's tasks
 
 Co-Authored-By: Claude <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01GMADDxtqBVyZ5i6ma6AztB"
@@ -457,10 +491,11 @@ Today the engine learns a stage's cost only from Claude Code's closing line. The
 - Consumes: `worker.Reader(trajectory: Path, on_call: Callable[[dict], None])`; the `on_call` dict has `model`, `input`, `cache_read`, `cache_write`, `cache_write_1h`.
 - Produces:
   - `prices.Price(input, output, cache_read, cache_write, cache_write_1h)`: dollars per million tokens.
+  - `prices.SEARCH_USD = 0.01`: one web search, whatever the model ($10 per 1,000). `prices.SEARCHES_A_CALL = 8`: the most searches one call of Claude Code's WebSearch tool may make.
   - `prices.find(model: str | None) -> Price | None`: the row for a model id, with or without a suffix.
-  - `prices.cost(model: str | None, *, input=0, output=0, cache_read=0, cache_write=0, cache_write_1h=0) -> float`: dollars; a model with no row is priced at `prices.DEAREST`.
-  - `prices.Spend()`: `.usd: float`, `.call(call: dict) -> None` (an `on_call` dict), `.printed(model: str | None, size: int) -> None`.
-  - `worker.Reader(trajectory, on_call, on_printed: Callable[[str | None, int], None] | None = None)`: `on_printed(model, size)` is called for every assistant line, with the line's length in bytes.
+  - `prices.cost(model: str | None, *, input=0, output=0, cache_read=0, cache_write=0, cache_write_1h=0, searches=0) -> float`: dollars; a model with no row is priced at `prices.DEAREST`; searches at `SEARCH_USD` each.
+  - `prices.Spend()`: `.usd: float`, `.searches: int`, `.call(call: dict) -> None` (an `on_call` dict), `.printed(model: str | None, size: int) -> None`, `.search_call() -> None` (one `WebSearch` tool call, priced at `SEARCHES_A_CALL` searches and counted as one).
+  - `worker.Reader(trajectory, on_call, on_printed: Callable[[str | None, int], None] | None = None, on_search: Callable[[], None] | None = None)`: `on_printed(model, size)` is called for every assistant line, with the line's length in bytes; `on_search()` for every `tool_use` block named `WebSearch`. The `on_call` dict gains `searches`: the web searches that call's usage reports (`usage.server_tool_use.web_search_requests`), 0 when it reports none.
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -505,6 +540,21 @@ def test_spend_adds_up_calls_and_what_was_printed():
     spend.call({"model": "claude-sonnet-5-5", "input": 1000, "cache_read": 0, "cache_write": 0, "cache_write_1h": 0})
     spend.printed("claude-sonnet-5-5", 3000)        # 3 bytes a token: about 1000 tokens of output
     assert spend.usd == pytest.approx(1000 * 2.00 / 1e6 + 1001 * 10.00 / 1e6)
+
+
+@pytest.mark.parametrize("model", ["claude-haiku-5-5", "claude-fable-5-1", "scripted"])
+def test_a_web_search_costs_a_cent_whatever_the_model(model):
+    assert prices.SEARCH_USD == 0.01
+    assert prices.cost(model, searches=3) == pytest.approx(0.03)
+
+
+def test_spend_counts_reported_searches_at_a_cent_and_a_search_call_at_its_most():
+    spend = prices.Spend()
+    spend.call({"model": "claude-sonnet-5-5", "input": 0, "cache_read": 0, "cache_write": 0, "cache_write_1h": 0,
+                "searches": 2})
+    assert (spend.searches, spend.usd) == (2, pytest.approx(0.02))
+    spend.search_call()                              # Claude Code's own WebSearch tool: its searches are not reported
+    assert spend.searches == 3 and spend.usd == pytest.approx(0.02 + prices.SEARCHES_A_CALL * 0.01)
 ```
 
 Append to `engine/tests/test_worker.py`:
@@ -521,6 +571,22 @@ def test_every_assistant_line_is_reported_with_its_size(tmp_path):
         reader.feed(line)
     reader.close()
     assert printed == [("claude-sonnet-5-5", len(first)), ("claude-sonnet-5-5", len(second))]
+```
+
+```python
+def test_a_call_reports_its_searches_and_each_web_search_call_is_heard(tmp_path):
+    calls: list[dict] = []
+    heard: list[str] = []
+    reader = worker.Reader(tmp_path / "t.jsonl", calls.append, None, lambda: heard.append("search"))
+    usage = {"input_tokens": 5, "server_tool_use": {"web_search_requests": 2}}
+    blocks = [{"type": "tool_use", "name": "WebSearch", "input": {"query": "q"}},
+              {"type": "tool_use", "name": "Bash", "input": {"command": "ls"}}]
+    reader.feed(json.dumps({"type": "assistant", "message": {"id": "m-1", "model": "claude-sonnet-5-5",
+                                                             "content": blocks, "usage": usage}}).encode())
+    reader.feed(json.dumps({"type": "assistant", "message": {"id": "m-2", "model": "claude-sonnet-5-5", "content": [],
+                                                             "usage": {"server_tool_use": "two"}}}).encode())
+    reader.close()
+    assert [call["searches"] for call in calls] == [2, 0] and heard == ["search"] and reader.tool_calls == 2
 ```
 
 (If `test_worker.py` does not already import `json` and `worker`, add `import json` and `from airlock_engine import worker` at its top.)
@@ -541,7 +607,7 @@ def test_a_model_with_no_price_is_a_problem_on_a_lane_that_can_reach_a_model(pro
 - [ ] **Step 2: Run them to see them fail**
 
 Run: `uv run pytest engine/tests/test_prices.py engine/tests/test_worker.py engine/tests/test_checks.py -q`
-Expected: FAIL, `ImportError: cannot import name 'prices'`, a `TypeError` for the third argument of `Reader`, and one failed assertion in `test_checks.py`.
+Expected: FAIL, `ImportError: cannot import name 'prices'`, a `TypeError` for the third and fourth arguments of `Reader`, and one failed assertion in `test_checks.py`.
 
 - [ ] **Step 3: Write the price table**
 
@@ -570,6 +636,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 BYTES_PER_TOKEN = 3   # deliberately low, so output priced from its size runs high
+SEARCH_USD = 0.01     # one web search, whatever the model: $10 per 1,000. Its results come back as input tokens.
+SEARCHES_A_CALL = 8   # the most one call of Claude Code's WebSearch tool may search (it asks the API for max_uses 8)
 
 
 @dataclass(frozen=True)
@@ -598,12 +666,12 @@ def find(model: object) -> Price | None:
 
 
 def cost(model: object, *, input: int = 0, output: int = 0, cache_read: int = 0, cache_write: int = 0,
-         cache_write_1h: int = 0) -> float:
+         cache_write_1h: int = 0, searches: int = 0) -> float:
     """Dollars for one call. cache_write is every token written; cache_write_1h is how many of those got an hour."""
     row = find(model) or DEAREST
     short = max(cache_write - cache_write_1h, 0)
-    return (input * row.input + output * row.output + cache_read * row.cache_read + short * row.cache_write
-            + cache_write_1h * row.cache_write_1h) / 1_000_000
+    return ((input * row.input + output * row.output + cache_read * row.cache_read + short * row.cache_write
+             + cache_write_1h * row.cache_write_1h) / 1_000_000 + searches * SEARCH_USD)
 
 
 class Spend:
@@ -611,16 +679,27 @@ class Spend:
 
     def __init__(self) -> None:
         self.usd = 0.0
+        self.searches = 0   # web searches: those the stream reports, and one for each WebSearch tool call
 
     def call(self, call: dict) -> None:
-        """One model call's input side, as the reader hands it over."""
+        """One model call's input side and the searches it reports, as the reader hands them over."""
+        self.searches += call.get("searches", 0)
         self.usd += cost(call.get("model"), input=call.get("input", 0), cache_read=call.get("cache_read", 0),
-                         cache_write=call.get("cache_write", 0), cache_write_1h=call.get("cache_write_1h", 0))
+                         cache_write=call.get("cache_write", 0), cache_write_1h=call.get("cache_write_1h", 0),
+                         searches=call.get("searches", 0))
 
     def printed(self, model: object, size: int) -> None:
         """Output, priced from the size of the line it arrived in: the stream's own output count is an early one."""
         self.usd += cost(model, output=size // BYTES_PER_TOKEN + 1)
+
+    def search_call(self) -> None:
+        """One call of Claude Code's WebSearch tool. It searches in a model call of its own, whose usage the stream
+        does not print, so it is priced at the most that call may search, and counted as one search."""
+        self.searches += 1
+        self.usd += SEARCHES_A_CALL * SEARCH_USD
 ```
+
+Claude Code's closing line still gives the stage's cost when the worker ends normally (Task 4); Claude Code prices a search at the same cent, and Task 24 compares its search count with this one. The count here is for a stage that does not end normally, and for the watchdog.
 
 The suffix rule in `find` is deliberately narrow: `claude-sonnet-5-5[1m]`, `claude-sonnet-5-5-20261001` and `claude-sonnet-5-5@20261001` are `claude-sonnet-5-5`; `claude-sonnet-5-55` and `claude-sonnet-5-5-preview` are not, and are priced at the dearest rate.
 
@@ -630,11 +709,13 @@ In `engine/src/airlock_engine/worker.py`, the new `__init__` and `_assistant` of
 
 ```python
     def __init__(self, trajectory: Path, on_call: Callable[[dict], None],
-                 on_printed: Callable[[str | None, int], None] | None = None) -> None:
+                 on_printed: Callable[[str | None, int], None] | None = None,
+                 on_search: Callable[[], None] | None = None) -> None:
         trajectory.parent.mkdir(parents=True, exist_ok=True)
         self._file = open(trajectory, "ab")
         self._on_call = on_call
         self._on_printed = on_printed
+        self._on_search = on_search
         self._seen: set[str] = set()
         self._errors: set[str] = set()
         self.session_id: str | None = None
@@ -656,6 +737,8 @@ In `engine/src/airlock_engine/worker.py`, the new `__init__` and `_assistant` of
         for block in content if isinstance(content, list) else []:
             if isinstance(block, dict) and block.get("type") == "tool_use":
                 self.tool_calls += 1
+                if block.get("name") == "WebSearch" and self._on_search is not None:
+                    self._on_search()
         ident = message.get("id")
         # One model call is printed as several lines, one for each block of its reply, with the same id.
         if not isinstance(ident, str) or ident in self._seen:
@@ -664,11 +747,13 @@ In `engine/src/airlock_engine/worker.py`, the new `__init__` and `_assistant` of
         self.calls += 1
         usage = message.get("usage") if isinstance(message.get("usage"), dict) else {}
         creation = usage.get("cache_creation") if isinstance(usage.get("cache_creation"), dict) else {}
+        server = usage.get("server_tool_use") if isinstance(usage.get("server_tool_use"), dict) else {}
         self._on_call({
             "session": self.session_id, "message": ident, "model": model,
             "input": _number(usage.get("input_tokens")), "cache_read": _number(usage.get("cache_read_input_tokens")),
             "cache_write": _number(usage.get("cache_creation_input_tokens")),
             "cache_write_1h": _number(creation.get("ephemeral_1h_input_tokens")),
+            "searches": _number(server.get("web_search_requests")),
         })
 ```
 
@@ -698,14 +783,14 @@ In `engine/src/airlock_engine/checks.py`, add `prices` to the package import (`f
 - [ ] **Step 6: Run the tests**
 
 Run: `uv run pytest engine -q`
-Expected: PASS, all tests.
+Expected: PASS, all tests. The existing test in `test_worker.py` that compares the `on_call` dicts whole (`assert calls == [...]`) now sees one more key in each: add `"searches": 0` to each expected dict; do not filter it out.
 
 - [ ] **Step 7: Commit**
 
 ```bash
 uv run python tools/check_generic.py
 git add engine
-git commit -m "A price table, and a worker stage's spend as it runs
+git commit -m "A price table, web searches at a cent, and a worker stage's spend as it runs
 
 Co-Authored-By: Claude <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01GMADDxtqBVyZ5i6ma6AztB"
@@ -1236,15 +1321,17 @@ Done-when 2. Today a worker stage that faults, times out or is cut off by an exc
 - Test: `engine/tests/test_stages_worker.py`, `engine/tests/test_control.py`, `engine/tests/test_report.py`
 
 **Interfaces:**
-- Consumes: `prices.Spend` and `worker.Reader(trajectory, on_call, on_printed)` from Task 2.
+- Consumes: `prices.Spend` (with `.searches` and `.search_call`) and `worker.Reader(trajectory, on_call, on_printed, on_search)` from Task 2.
 - Produces:
   - `Fault(kind: str, detail: str = "", *, ended_by: str | None = None)`. `ended_by` is one of `budget`, `health`, `time`, `heartbeat`, `denied`, `crash`, `error`.
   - `RESPONSES` gains `over_budget` (`fail`), `meter_unreachable` (`stop`), `daily_limit` (`stop`).
-  - `Context.spent: float` (dollars the run had spent when the current stage began; set by the runner) and `Context.stage_cost: Callable[[], float] | None` (a worker stage's spend so far; set by `implement.run` just before the worker starts, cleared by the runner before each stage).
+  - `Context.spent: float` (dollars the run had spent when the current stage began; set by the runner) and `Context.stage_cost: Callable[[], float] | None` (a worker stage's spend so far; set by `implement.run` just before the worker starts, cleared by the runner before each stage). `Context.stage_searches: Callable[[], int] | None`: the same for the web searches the worker has made.
   - Event `stage_finished` with `signal: null`: a worker stage that ended with no signal. It carries `cost_usd`, `ended_by`, `duration_s` and an empty `output`. It is written before the stage's `fault` event. A stage that timed out keeps its signal `timeout` and gains `ended_by: time`.
+  - Every `stage_finished` of a worker stage, however it ended, carries `searches`: the web searches its worker made, as `prices.Spend.searches` counts them.
   - `summary.StageRow.ended_by: str | None`.
   - `implement._open(ctx, folder, prepared) -> None` and `implement._work(ctx, argv, reader, spend) -> Ran`: the two parts of `implement.run` that later tasks replace (Task 6 `_work`, Task 11 `_open`).
   - `engine_helpers.cut_short(ran=Ran(1, b"", b""))`: a worker round that makes one model call and ends with no result.
+  - `engine_helpers.searched(message="m-9", *, reported=2) -> bytes`: one stream line in which the worker calls Claude Code's WebSearch tool.
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -1254,6 +1341,13 @@ In `engine/tests/engine_helpers.py`, add below `crashes`:
 def cut_short(ran: Ran = Ran(1, b"", b"")):
     """A worker round that makes one model call and then ends with no result line."""
     return lambda repo, command: (says()[:2], ran)
+
+
+def searched(message: str = "m-9", *, reported: int = 2) -> bytes:
+    """A line in which the worker calls Claude Code's WebSearch tool, in a call whose usage reports `reported` searches."""
+    return json.dumps({"type": "assistant", "message": {
+        "id": message, "model": "test-model", "usage": {"input_tokens": 1, "server_tool_use": {"web_search_requests": reported}},
+        "content": [{"type": "tool_use", "name": "WebSearch", "input": {"query": "q"}}]}}).encode() + b"\n"
 ```
 
 Append to `engine/tests/test_stages_worker.py` (add `cut_short` to its import from `engine_helpers`):
@@ -1282,7 +1376,7 @@ def test_a_worker_stage_offers_its_spend_so_far_while_the_worker_runs(ctx, box):
     assert seen == [0.0] and ctx.stage_cost() > 0.10
 ```
 
-Append to `engine/tests/test_control.py` (add `cut_short` to its import from `engine_helpers`):
+Append to `engine/tests/test_control.py` (add `cut_short`, `searched` and `says` to its import from `engine_helpers`, and `from airlock_sandbox.session import Ran` if it is not imported):
 
 ```python
 def stage_ends(project, run_id="T-001-1"):
@@ -1322,6 +1416,19 @@ def test_an_engine_error_mid_stage_records_the_stage_as_cut_short_and_resume_run
     assert control.resume(project / "lanes.yaml", "T-001-1", services=services(box)) == ("passed", "")
 
 
+def test_a_worker_stage_records_the_searches_it_made_however_it_ends(project, box):
+    def commits_after_a_search(repo, command):
+        lines, ran = commits("thing.py", cost=0.10, session="s-2", message="m-2")(repo, command)
+        return [*lines[:-1], searched("m-3", reported=0), lines[-1]], ran
+
+    box.rounds += [lambda repo, command: ([*says()[:2], searched()], Ran(1, b"", b"")), commits_after_a_search]
+    box.cards.append(MET)
+    assert control.start(project / "lanes.yaml", "toy", services=services(box))[1] == "passed"
+    ends = [(e.body["signal"], e.body["searches"]) for e in events(project)
+            if e.kind == "stage_finished" and e.body["stage"] == "implement"]
+    assert ends == [(None, 3), ("done", 1)]        # two reported and one WebSearch call; then one call
+
+
 def test_a_stage_with_no_signal_is_never_taken_as_done():
     log = [done(1, "prepare", 0, "ready"),
            Event(2, "t", "stage_finished", {"stage": "implement", "iteration": 1, "signal": None, "output": {},
@@ -1348,7 +1455,7 @@ def test_a_stage_cut_short_shows_what_it_spent_and_what_ended_it():
 - [ ] **Step 2: Run them to see them fail**
 
 Run: `uv run pytest engine/tests/test_stages_worker.py engine/tests/test_control.py engine/tests/test_report.py -q`
-Expected: FAIL: `KeyError: 'ended_by'`, `AttributeError: 'Context' object has no attribute 'stage_cost'`, and the control tests find one `stage_finished` where they want two.
+Expected: FAIL: `KeyError: 'ended_by'`, `AttributeError: 'Context' object has no attribute 'stage_cost'`, `KeyError: 'searches'`, and the control tests find one `stage_finished` where they want two.
 
 - [ ] **Step 3: Faults and the context**
 
@@ -1378,6 +1485,7 @@ class Fault(Exception):
 ```python
         self.spent = 0.0                # dollars the run had spent when the current stage began
         self.stage_cost: Callable[[], float] | None = None   # a worker stage's spend so far, while its worker runs
+        self.stage_searches: Callable[[], int] | None = None   # and the web searches it has made
 ```
 
 - [ ] **Step 4: The runner records a stage that was cut short**
@@ -1399,7 +1507,7 @@ In `engine/src/airlock_engine/runner.py`, the new `_stage`, and `_cut_short` aft
                 detail = f"ticket_usd: ${self.spent:.2f} of ${ctx.lane.budgets.ticket_usd:.2f} spent"
                 self._respond(node, iteration, Fault("budget_spent", detail), 0)
             ctx.seq = ctx.ledger.next_seq(ctx.run_id)
-            ctx.spent, ctx.stage_cost = self.spent, None
+            ctx.spent, ctx.stage_cost, ctx.stage_searches = self.spent, None, None
             started = self.clock()
             try:
                 given = stage.given(ctx, node) if stage.given else {}
@@ -1417,9 +1525,11 @@ In `engine/src/airlock_engine/runner.py`, the new `_stage`, and `_cut_short` aft
             cost = output.get("cost_usd") or 0.0
             self.spent += cost
             ended = {"ended_by": output["ended_by"]} if output.get("ended_by") else {}
+            # Set only by a worker stage, while its worker runs.
+            searched = {"searches": int(ctx.stage_searches())} if ctx.stage_searches is not None else {}
             ctx.event("stage_finished", {"stage": node.stage, "iteration": iteration, "signal": signal,
                                          "output": output, "duration_s": round(self.clock() - started, 1),
-                                         "cost_usd": cost, **ended})
+                                         "cost_usd": cost, **ended, **searched})
             ctx.signals[key], ctx.outputs[key] = signal, output
             return signal
 
@@ -1428,14 +1538,16 @@ In `engine/src/airlock_engine/runner.py`, the new `_stage`, and `_cut_short` aft
 
         The event has no signal, so a resume does not take the stage as done."""
         cost_of, self.ctx.stage_cost = self.ctx.stage_cost, None
+        count_of, self.ctx.stage_searches = self.ctx.stage_searches, None
         if cost_of is None:
             return   # no worker had started
         try:
             cost = round(float(cost_of()), 6)
             self.spent += cost
+            searched = {"searches": int(count_of())} if count_of is not None else {}
             self.ctx.event("stage_finished", {"stage": node.stage, "iteration": iteration, "signal": None,
                                               "output": {}, "duration_s": round(self.clock() - started, 1),
-                                              "cost_usd": cost, "ended_by": ended_by})
+                                              "cost_usd": cost, "ended_by": ended_by, **searched})
         except Exception:
             pass   # the fault or the error that ended the stage is what must be seen
 ```
@@ -1483,11 +1595,12 @@ def run(ctx: Context, node: StageNode) -> tuple[str, dict]:
         ctx.event("model_call", {"stage": "implement", "iteration": ctx.iteration,
                                  **{key: _clean(ctx, value) for key, value in call.items()}})
 
-    reader = worker.Reader(trajectory, on_call, spend.printed)
+    reader = worker.Reader(trajectory, on_call, spend.printed, spend.search_call)
     argv = worker.command(plan["text"], program=settings.get("program", ["claude"]), model=settings.get("model"),
                           max_turns=settings.get("max_turns", 60), resume=None if plan["fresh"] else ctx.session_id)
-    # From here a worker may be spending: whatever ends the stage, the runner records this figure.
+    # From here a worker may be spending: whatever ends the stage, the runner records these figures.
     ctx.stage_cost = lambda: spend.usd
+    ctx.stage_searches = lambda: spend.searches
     ran = _work(ctx, argv, reader, spend)
     (folder / "stderr.txt").write_bytes(ctx.session.redact(ran.stderr))
     if kind := reader.fault():
@@ -1576,20 +1689,20 @@ def _finished(body: dict) -> str:
 - [ ] **Step 7: Run the tests**
 
 Run: `uv run pytest engine -q`
-Expected: the new tests PASS. Existing tests that list every `stage_finished` of a run in which a worker was cut short (the helper `finished` in `test_control.py`, `trail` in `test_engine_runner.py`) now see one more entry, `("implement", N, None)`, before each fault raised while a worker ran. Add that entry to the expected lists where it belongs; do not filter it out in the helpers, and do not change production code to make an old list pass.
+Expected: the new tests PASS. Existing tests that list every `stage_finished` of a run in which a worker was cut short (the helper `finished` in `test_control.py`, `trail` in `test_engine_runner.py`) now see one more entry, `("implement", N, None)`, before each fault raised while a worker ran. Add that entry to the expected lists where it belongs; do not filter it out in the helpers, and do not change production code to make an old list pass. A test that compares a worker stage's whole `stage_finished` body now also sees `"searches": 0` in it; add that to the expected body in the same way.
 
 - [ ] **Step 8: The contract**
 
 In `docs/interfaces.md`, in the event table replace the `stage_finished` row with:
 
 ```markdown
-| `stage_finished` | `stage`, `iteration`, `signal`, `output` (what the stage made, by stage), `duration_s`, `cost_usd`; for a worker stage that did not end normally also `ended_by` (`time`, `budget`, `health`, `heartbeat`, `denied`, `crash` or `error`). A worker stage that ended with no signal has `signal: null` and an empty `output`: it records what was spent and is not a finished stage, so a resume runs it again |
+| `stage_finished` | `stage`, `iteration`, `signal`, `output` (what the stage made, by stage), `duration_s`, `cost_usd`; for a worker stage also `searches` (the web searches its worker made: those its stream reports, and one for each call of Claude Code's WebSearch tool), and, when it did not end normally, `ended_by` (`time`, `budget`, `health`, `heartbeat`, `denied`, `crash` or `error`). A worker stage that ended with no signal has `signal: null` and an empty `output`: it records what was spent and is not a finished stage, so a resume runs it again |
 ```
 
 and after the paragraph that begins "A stage's output tokens", add:
 
 ```markdown
-While a worker runs, the engine keeps its own count of what the stage has spent: each model call's input and cache tokens from the stream at the prices in `airlock_engine/prices.json`, and output priced from the size of what was printed (one token for every three bytes, which runs high). When Claude Code ends normally its own figure replaces the count. When it does not (a fault, the time limit, an exception), the count is what is recorded, so no exit from a worker stage is free.
+While a worker runs, the engine keeps its own count of what the stage has spent: each model call's input and cache tokens from the stream at the prices in `airlock_engine/prices.json`, output priced from the size of what was printed (one token for every three bytes, which runs high), and web searches at a cent each: those a call's usage reports, and eight for each call of Claude Code's WebSearch tool, the most one call may make, since that tool searches in a model call of its own that the stream does not show. When Claude Code ends normally its own figure replaces the count. When it does not (a fault, the time limit, an exception), the count is what is recorded, so no exit from a worker stage is free.
 ```
 
 In the fault table add three rows after `budget_spent`:
@@ -4766,33 +4879,62 @@ Claude-Session: https://claude.ai/code/session_01GMADDxtqBVyZ5i6ma6AztB"
 
 ---
 
-### Task 14: The model API, narrowed without the meter: launch flags, allowed paths, and what `check` notes
+### Task 14: The model API, narrowed without the meter: launch flags, web search per lane, allowed paths, and what `check` notes
+
+Web search runs on the model provider's side, inside the `/v1/messages` call, so it needs no new route out of the sandbox; it is a lane's setting, on by default. Web fetch connects from inside the sandbox, whose policy reaches only `api.anthropic.com`, so it could not work without opening the sandbox's network; it is off for every worker.
 
 **Files:**
-- Modify: `engine/src/airlock_engine/worker.py` (`command`), `images/providers/airlock-model.json`, `images/providers/airlock-model-key.json`, `engine/src/airlock_engine/forge.py` (`GitHub.actions_enabled`), `engine/src/airlock_engine/checks.py` (new `notes`), `engine/src/airlock_engine/cli.py` (`_main`, the `check` branch)
+- Modify: `engine/src/airlock_engine/worker.py` (`command`), `engine/src/airlock_engine/lanes.py` (`Lane`), `engine/src/airlock_engine/stages/implement.py` (the `worker.command` call in `run`), `images/providers/airlock-model.json`, `images/providers/airlock-model-key.json`, `engine/src/airlock_engine/forge.py` (`GitHub.actions_enabled`), `engine/src/airlock_engine/checks.py` (new `notes`), `engine/src/airlock_engine/cli.py` (`_main`, the `check` branch)
 - Modify: `docs/interfaces.md`, `docs/openshell-notes.md`
-- Test: `engine/tests/test_worker.py`, `images/tests/test_policies.py` (created by Task 9 on another track: create it here too if it is not on this branch yet; the two versions are merged in Task 17), `images/tests/test_sandbox_exec.py`, `engine/tests/test_checks.py`, `engine/tests/test_cli.py`
+- Test: `engine/tests/test_worker.py`, `engine/tests/test_lanes.py`, `engine/tests/test_stages_worker.py`, `images/tests/test_policies.py` (created by Task 9 on another track: create it here too if it is not on this branch yet; the two versions are merged in Task 17), `images/tests/test_sandbox_exec.py`, `engine/tests/test_checks.py`, `engine/tests/test_cli.py`
 
 **Interfaces:**
 - Consumes: Task 1's `MODEL_RULES` and the exact tool-disallowing flag.
 - Produces:
-  - `worker.NO_WEB: tuple[str, ...]`, appended to every worker command line.
+  - `worker.NO_FETCH: tuple[str, ...]` (web fetch disallowed) and `worker.NO_WEB: tuple[str, ...]` (web search and web fetch disallowed). `worker.command(..., web_search: bool = True)` ends every worker command line with `NO_FETCH`, or with `NO_WEB` when `web_search` is false.
+  - `lanes.Lane.web_search: bool = True`; `implement.run` passes it to `worker.command`.
   - Both provider profiles carry `rules` (a list of `{"allow": {"method", "path"}}`) in place of `access: full`.
   - `forge.GitHub.actions_enabled(name: str) -> bool | None`.
-  - `checks.notes(path: Path, *, actions: Callable[[str], bool | None] | None = None) -> list[str]`: things a person should know that do not stop a run. `airlock check` prints each as `note: …` after `nothing wrong`.
+  - `checks.notes(path: Path, *, actions: Callable[[str], bool | None] | None = None) -> list[str]`: things a person should know that do not stop a run. `airlock check` prints each as `note: …` after `nothing wrong`. Among them, for every lane that has a credential and search on, the accepted risk of search.
 
 - [ ] **Step 1: Write the failing tests**
 
 Append to `engine/tests/test_worker.py`:
 
 ```python
-def test_every_worker_is_started_with_web_search_and_web_fetch_switched_off():
+def test_web_fetch_is_off_for_every_worker_and_web_search_only_where_the_lane_switches_it_off():
     fresh = worker.command("do it", model="claude-sonnet-5-5")
-    resumed = worker.command("do it", resume="s-1", program=["python3", "stand_in.py"])
-    for argv in (fresh, resumed):
-        assert tuple(argv[-len(worker.NO_WEB):]) == worker.NO_WEB
-    assert set(worker.NO_WEB[1:]) == {"WebSearch", "WebFetch"} and worker.NO_WEB[0].startswith("--")
+    resumed = worker.command("do it", resume="s-1", program=["python3", "stand_in.py"], web_search=False)
+    assert tuple(fresh[-len(worker.NO_FETCH):]) == worker.NO_FETCH and "WebSearch" not in fresh
+    assert tuple(resumed[-len(worker.NO_WEB):]) == worker.NO_WEB
+    assert worker.NO_FETCH[1:] == ("WebFetch",) and set(worker.NO_WEB[1:]) == {"WebSearch", "WebFetch"}
+    assert worker.NO_FETCH[0] == worker.NO_WEB[0] and worker.NO_WEB[0].startswith("--")   # Task 1's spelling
     assert resumed[resumed.index("--resume") + 1] == "s-1"          # the flag's values did not swallow anything
+```
+
+Append to `engine/tests/test_lanes.py`:
+
+```python
+def test_web_search_is_on_unless_the_lane_switches_it_off(project):
+    assert lanes.load(project / "lanes.yaml").lanes["toy"].web_search is True
+    (project / "lanes.yaml").write_text(LANES.replace("    budgets:", "    web_search: false\n    budgets:"))
+    assert lanes.load(project / "lanes.yaml").lanes["toy"].web_search is False
+    (project / "lanes.yaml").write_text(LANES.replace("    budgets:", "    web_search: sometimes\n    budgets:"))
+    with pytest.raises(lanes.LaneError):
+        lanes.load(project / "lanes.yaml")
+```
+
+Append to `engine/tests/test_stages_worker.py` (import `worker` from `airlock_engine` there if it is not imported):
+
+```python
+@pytest.mark.parametrize("search", [True, False])
+def test_the_lanes_search_setting_reaches_the_workers_command_line(ctx, box, search):
+    ctx.lane = ctx.lane.model_copy(update={"web_search": search})
+    box.rounds.append(commits("thing.py"))
+    drive(ctx, "implement", 1, **IMPLEMENT)
+    (argv,) = box.commands
+    flags = worker.NO_FETCH if search else worker.NO_WEB
+    assert tuple(argv[-len(flags):]) == flags and ("WebSearch" in argv) is not search
 ```
 
 Add to `images/tests/test_policies.py` (with `import json` at its top):
@@ -4844,6 +4986,22 @@ def test_a_lane_that_allows_workflows_is_noted_unless_actions_is_known_to_be_off
     assert "could not be asked" in unknown and asked == ["o/r"] * 3
 
 
+SEARCH_NOTE = ("lane toy: web search is on; a worker can put what it can read (the repo and the spec, never the hidden "
+               "tests or the credential) into search queries; set web_search: false to stop it")
+
+
+def test_a_lane_that_can_reach_a_model_with_search_on_is_noted_as_an_accepted_risk(project, tmp_path):
+    secret = tmp_path / "token"
+    secret.write_text("tok")
+    held = LANES.replace("    budgets:", f"    credential: {{kind: subscription, file: {secret}}}\n    budgets:")
+    (project / "lanes.yaml").write_text(held)
+    assert checks.notes(project / "lanes.yaml") == [SEARCH_NOTE]
+    (project / "lanes.yaml").write_text(held.replace("    budgets:", "    web_search: false\n    budgets:"))
+    assert checks.notes(project / "lanes.yaml") == []
+    (project / "lanes.yaml").write_text(LANES)                     # no credential: no route to a model, no note
+    assert checks.notes(project / "lanes.yaml") == []
+
+
 def test_notes_on_a_file_that_does_not_load_are_empty(project):
     (project / "lanes.yaml").write_text("version: 9\n")
     assert checks.notes(project / "lanes.yaml") == []
@@ -4861,21 +5019,23 @@ def test_check_prints_notes_after_nothing_wrong_and_they_do_not_change_its_statu
 
 - [ ] **Step 2: Run them to see them fail**
 
-Run: `uv run pytest engine/tests/test_worker.py images/tests/test_policies.py engine/tests/test_checks.py engine/tests/test_cli.py -q`
-Expected: FAIL: `module 'airlock_engine.worker' has no attribute 'NO_WEB'`, a `KeyError: 'rules'`, and `module 'airlock_engine.checks' has no attribute 'notes'`.
+Run: `uv run pytest engine/tests/test_worker.py engine/tests/test_lanes.py engine/tests/test_stages_worker.py images/tests/test_policies.py engine/tests/test_checks.py engine/tests/test_cli.py -q`
+Expected: FAIL: `module 'airlock_engine.worker' has no attribute 'NO_FETCH'`, a `LaneError` naming `web_search`, `'Lane' object has no attribute 'web_search'`, a `KeyError: 'rules'`, and `module 'airlock_engine.checks' has no attribute 'notes'`.
 
-- [ ] **Step 3: The launch flags**
+- [ ] **Step 3: The launch flags, and the lane's search setting**
 
-In `engine/src/airlock_engine/worker.py`, add the constant (use the exact flag Task 1 recorded if it differs) and the new `command`:
+In `engine/src/airlock_engine/worker.py`, add the constants (use the exact flag Task 1 recorded if it differs) and the new `command`:
 
 ```python
-# Claude Code's own web tools are served by the one host a worker can reach, so they are switched off:
-# a worker has no business searching the web, and web fetch could carry out what it can read.
+# Web fetch connects from inside the sandbox, which can reach only the model's host, so it could never work:
+# it is off for every worker. Web search runs on the provider's side, inside the call to the model, and is
+# the lane's choice (web_search, on by default). With it on, what a worker can read may go into its queries.
+NO_FETCH = ("--disallowedTools", "WebFetch")
 NO_WEB = ("--disallowedTools", "WebSearch", "WebFetch")
 
 
 def command(prompt: str, *, program: Sequence[str] = ("claude",), model: str | None = None, max_turns: int = 60,
-            resume: str | None = None) -> list[str]:
+            resume: str | None = None, web_search: bool = True) -> list[str]:
     """The command line for one run of the worker. The model's name is passed as written."""
     argv = [*program, "-p", prompt, "--output-format", "stream-json", "--verbose",
             "--dangerously-skip-permissions", "--max-turns", str(max_turns)]
@@ -4884,10 +5044,24 @@ def command(prompt: str, *, program: Sequence[str] = ("claude",), model: str | N
     if resume:
         argv += ["--resume", resume]
     # Last: the flag takes a list, and nothing after it can be taken for part of that list.
-    return [*argv, *NO_WEB]
+    return [*argv, *(NO_FETCH if web_search else NO_WEB)]
 ```
 
 The scripted stand-ins are given the same arguments and ignore them.
+
+In `engine/src/airlock_engine/lanes.py`, add to `Lane`, straight after `credential`:
+
+```python
+    web_search: bool = True   # Claude Code's web search, which runs at the provider; web fetch is off for every worker
+```
+
+In `engine/src/airlock_engine/stages/implement.py`, in `run`, the call to `worker.command` gains `web_search=ctx.lane.web_search`:
+
+```python
+    argv = worker.command(plan["text"], program=settings.get("program", ["claude"]), model=settings.get("model"),
+                          max_turns=settings.get("max_turns", 60), resume=None if plan["fresh"] else ctx.session_id,
+                          web_search=ctx.lane.web_search)
+```
 
 - [ ] **Step 4: The provider profiles**
 
@@ -4942,6 +5116,10 @@ def notes(path: Path, *, actions: Callable[[str], bool | None] | None = None) ->
                 state = "Actions is on" if enabled else "whether Actions is on could not be asked"
                 found.append(f"lane {name}: workflows are allowed and {state} for {lane.repo.name}; "
                              "a workflow a worker commits would run outside any sandbox")
+        if lane.credential is not None and lane.web_search:
+            # The accepted risk of search, said where a person sets up a lane. No credential: no model, no search.
+            found.append(f"lane {name}: web search is on; a worker can put what it can read (the repo and the spec, "
+                         "never the hidden tests or the credential) into search queries; set web_search: false to stop it")
     return found
 ```
 
@@ -4964,14 +5142,26 @@ uv run pytest -q
 uv run pytest -m sandbox images/tests/test_sandbox_exec.py -q
 ```
 
-Expected: PASS both. `profile lint` registers nothing.
+Expected: PASS both. `profile lint` registers nothing. An existing test that runs `check` on a lane with a credential now also sees the search note after `nothing wrong`; add it to what that test expects, and do not switch search off in its lane to hide it.
 
 - [ ] **Step 7: The contract and the notes**
 
-In `docs/interfaces.md`, in the `check` row of the command table, append: "After `nothing wrong` it prints notes, each starting `note:`; a note never changes the exit status." In `docs/openshell-notes.md`, in "The token stays outside the sandbox", replace the bullet about `enforce` with:
+In `docs/interfaces.md`, in the `check` row of the command table, append: "After `nothing wrong` it prints notes, each starting `note:`; a note never changes the exit status." In "A lane file", add after the `credential` line:
+
+```yaml
+    web_search: true                         # optional; false switches Claude Code's web search off for this lane's workers
+```
+
+and after the lane-file paragraphs:
 
 ```markdown
-- The endpoint's enforcement is `enforce`, and it carries a list of allowed method and path pairs in place of `access: full`: `POST /v1/messages` and the handful of `/api/` and `/mcp-registry/` paths Claude Code 2.1.314 calls when it starts. The Files and Batches APIs are not on it. Claude Code is also started with its web search and web fetch tools disallowed.
+`web_search` (default `true`) lets a lane's workers use Claude Code's web search. It runs on the model provider's side, inside the call to the model, so it needs no way out of the sandbox, and each search costs a cent on top of the tokens. With it on, a worker can put what it can read, the repo and the spec, into search queries: an accepted risk, which `airlock check` notes for every lane that can reach a model. The hidden tests and the credential are never in a worker's sandbox. Web fetch is off for every worker: it would fetch from inside the sandbox, which can reach only the model's host.
+```
+
+In `docs/openshell-notes.md`, in "The token stays outside the sandbox", replace the bullet about `enforce` with:
+
+```markdown
+- The endpoint's enforcement is `enforce`, and it carries a list of allowed method and path pairs in place of `access: full`: `POST /v1/messages` and the handful of `/api/` and `/mcp-registry/` paths Claude Code 2.1.314 calls when it starts. The Files and Batches APIs are not on it. Claude Code is started with web fetch disallowed, always: it fetches from inside the sandbox, which can reach only this host. Web search is disallowed only on a lane with `web_search: false`; it runs at the provider, inside `POST /v1/messages`, and needs no path of its own.
 ```
 
 - [ ] **Step 8: Commit**
@@ -4979,7 +5169,7 @@ In `docs/interfaces.md`, in the `check` row of the command table, append: "After
 ```bash
 uv run python tools/check_generic.py
 git add engine images docs
-git commit -m "Workers start with web tools off; the model providers allow only Claude Code's own paths; check prints notes
+git commit -m "Web fetch off for every worker, web search a lane's choice; the model providers allow only Claude Code's own paths; check prints notes
 
 Co-Authored-By: Claude <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01GMADDxtqBVyZ5i6ma6AztB"
@@ -5555,16 +5745,17 @@ The meter is optional and everything before this task works without it. This tas
 - Test: `engine/tests/test_meter_store.py`, `engine/tests/test_meter_rules.py`
 
 **Interfaces:**
-- Consumes: `prices.cost`, `prices.find` (Task 2); Task 1's finding on the tool types Claude Code sends.
+- Consumes: `prices.cost` (with `searches`), `prices.find` (Task 2); Task 1's finding on the tool types Claude Code sends.
 - Produces:
   - `store.state_dir() -> Path`: `$AIRLOCK_STATE`, or `~/.local/state/airlock`.
   - `store.Store(folder: Path, *, clock: Callable[[], float] = time.time)`: `meter.db` and `meter.json` in `folder`. Methods: `now() -> float`, `day() -> str` (the local calendar day), `add(run_key, sandbox, usd) -> None`, `run_total(run_key) -> float` (all days), `day_total() -> float` (today, everything), `today() -> dict[str, float]` (today, by run), `beat(sandbox, run_key) -> None`, `beat_of(sandbox) -> tuple[str, float] | None` (its run key, and seconds since its last beat), `daily_usd() -> float | None`, `set_daily(usd: float | None) -> None`, `close()`. Attribute `offset_s: float` moves its clock.
   - `store.ConfigError(Exception)`: `meter.json` cannot be read.
-  - `rules.STALE_AFTER_S = 120`; `rules.ALLOWED_TOOL_TYPES`; `rules.MAX_BODY = 32 MiB`.
-  - `rules.config_problem(config: dict) -> str | None`: what is wrong with a policy's `config` (`run_key`: text; `hard_usd`: a number above 0).
+  - `rules.STALE_AFTER_S = 120`; `rules.ALLOWED_TOOL_TYPES`; `rules.SEARCH_TYPE = "web_search_"`; `rules.MAX_BODY = 32 MiB`.
+  - `rules.config_problem(config: dict) -> str | None`: what is wrong with a policy's `config` (`run_key`: text; `hard_usd`: a number above 0; `web_search`, if there: `true` or `false`).
+  - `rules.searching(config: dict) -> bool`: whether the config says the lane has search on (`web_search` is `true`; absent is off).
   - `rules.decide(store, config: dict, sandbox: str) -> str | None`: the reason code for refusing a request from that sandbox, or `None`. Codes: `bad_config`, `unknown_sandbox`, `heartbeat_stale`, `daily_cap_exceeded`, `spend_cap_exceeded`, `meter_fault`.
-  - `rules.body_refusal(body: bytes) -> str | None`: `body_too_large`, `body_unreadable`, `model_unpriced`, `mcp_server_refused`, `server_tool_refused`, or `None`.
-  - `rules.Usage(event_stream: bool)`: `.feed(data: bytes)`, `.end()`, `.usd() -> float`, `.model`.
+  - `rules.body_refusal(body: bytes, *, search: bool = False) -> str | None`: `body_too_large`, `body_unreadable`, `model_unpriced`, `mcp_server_refused`, `server_tool_refused`, or `None`. With `search`, a tool whose `type` starts `SEARCH_TYPE` is let through; nothing else server-side ever is.
+  - `rules.Usage(event_stream: bool)`: `.feed(data: bytes)`, `.end()`, `.usd() -> float` (tokens and searches), `.model`, `.searches: int`, `.countable: bool` (false when a reply's search count is there and cannot be read).
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -5708,10 +5899,17 @@ def test_the_daily_limit_stops_every_sandbox_whatever_its_own_budget(books):
 
 @pytest.mark.parametrize("config", [{}, {"run_key": "x"}, {"run_key": "", "hard_usd": 1}, {"run_key": "x", "hard_usd": 0},
                                     {"run_key": "x", "hard_usd": "3"}, {"run_key": 7, "hard_usd": 1},
-                                    {"run_key": "x", "hard_usd": True}])
+                                    {"run_key": "x", "hard_usd": True}, {"run_key": "x", "hard_usd": 1, "web_search": "yes"},
+                                    {"run_key": "x", "hard_usd": 1, "web_search": 1}])
 def test_a_policy_config_the_meter_cannot_use_is_refused(books, config):
     assert rules.config_problem(config) is not None and rules.decide(books, config, SANDBOX) == "bad_config"
     assert rules.config_problem(OK) is None
+
+
+def test_search_is_on_only_when_the_config_says_true():
+    assert rules.config_problem(OK | {"web_search": True}) is None and rules.config_problem(OK | {"web_search": False}) is None
+    assert rules.searching(OK | {"web_search": True}) is True
+    assert rules.searching(OK | {"web_search": False}) is False and rules.searching(OK) is False
 
 
 def test_a_meter_whose_own_files_cannot_be_used_refuses_and_does_not_crash(books, tmp_path):
@@ -5732,16 +5930,21 @@ def body(**over) -> bytes:
     return json.dumps({"model": "claude-sonnet-5-5", "max_tokens": 10, "messages": []} | over).encode()
 
 
+SEARCH = {"type": "web_search_20260209", "name": "web_search"}
+FETCH = {"type": "web_fetch_20260209", "name": "web_fetch"}
+SERVER = {"type": "url", "url": "https://example.invalid", "name": "x"}
+
+
 @pytest.mark.parametrize("sent, reason", [
     (body(), None),
     (body(tools=[{"name": "Bash", "description": "run", "input_schema": {}}, {"type": "custom", "name": "Edit"}]), None),
     (body(model="claude-sonnet-5-5[1m]"), None),
-    (body(tools=[{"type": "web_search_20260209", "name": "web_search"}]), "server_tool_refused"),
     (body(tools=[{"name": "Bash"}, {"type": "code_execution_20260521", "name": "code_execution"}]), "server_tool_refused"),
     (body(tools=[{"type": "mcp_toolset", "mcp_server_name": "x"}]), "server_tool_refused"),
+    (body(tools=[FETCH]), "server_tool_refused"),
     (body(tools=["web_search"]), "server_tool_refused"),
     (body(tools={"type": "custom"}), "body_unreadable"),
-    (body(mcp_servers=[{"type": "url", "url": "https://example.invalid", "name": "x"}]), "mcp_server_refused"),
+    (body(mcp_servers=[SERVER]), "mcp_server_refused"),
     (body(mcp_servers=[]), None),
     (body(model="some-other-model"), "model_unpriced"),
     (json.dumps({"messages": []}).encode(), "model_unpriced"),
@@ -5750,7 +5953,29 @@ def body(**over) -> bytes:
     (b"", "body_unreadable"),
 ])
 def test_a_request_body_is_let_through_only_with_a_priced_model_and_plain_tools(sent, reason):
-    assert rules.body_refusal(sent) == reason
+    # The lane's search setting changes nothing for a body that does not ask for web search.
+    assert rules.body_refusal(sent) == reason and rules.body_refusal(sent, search=True) == reason
+
+
+@pytest.mark.parametrize("tools, off, on", [
+    ([SEARCH], "server_tool_refused", None),
+    ([{"name": "Bash"}, SEARCH | {"max_uses": 8}], "server_tool_refused", None),
+    ([SEARCH, FETCH], "server_tool_refused", "server_tool_refused"),
+    ([SEARCH, {"type": "code_execution_20260521", "name": "code_execution"}], "server_tool_refused", "server_tool_refused"),
+    ([SEARCH, {"type": "mcp_toolset", "mcp_server_name": "x"}], "server_tool_refused", "server_tool_refused"),
+    ([SEARCH, "web_search_20260209"], "server_tool_refused", "server_tool_refused"),        # not an object
+    ([{"type": "web_search", "name": "web_search"}], "server_tool_refused", "server_tool_refused"),   # no version
+    ([{"type": "Web_search_20260209", "name": "web_search"}], "server_tool_refused", "server_tool_refused"),
+    ([{"type": 7, "name": "web_search"}], "server_tool_refused", "server_tool_refused"),
+])
+def test_web_search_is_the_one_server_tool_and_only_on_a_lane_that_has_it_on(tools, off, on):
+    """Review Focus 6."""
+    assert rules.body_refusal(body(tools=tools)) == off
+    assert rules.body_refusal(body(tools=tools), search=True) == on
+
+
+def test_web_search_does_not_bring_a_remote_mcp_server_with_it():
+    assert rules.body_refusal(body(tools=[SEARCH], mcp_servers=[SERVER]), search=True) == "mcp_server_refused"
 
 
 def test_a_body_over_the_limit_is_refused_unread():
@@ -5773,6 +5998,31 @@ def test_usage_is_read_from_a_stream_however_it_is_cut_up(pieces):
         usage.feed(STREAM[start:start + step])
     usage.end()
     assert usage.model == "claude-sonnet-5-5" and usage.usd() == pytest.approx(EXPECTED)
+    assert usage.searches == 0 and usage.countable
+
+
+def with_searches(used: bytes) -> bytes:
+    """STREAM, with its last usage carrying `server_tool_use` as given."""
+    return STREAM.replace(b'"usage":{"output_tokens":500}', b'"usage":{"output_tokens":500,"server_tool_use":' + used + b'}')
+
+
+SEARCHED = with_searches(b'{"web_search_requests":3}')
+
+
+def test_searches_are_read_from_a_replys_usage_and_cost_a_cent_each():
+    usage = rules.Usage(event_stream=True)
+    usage.feed(SEARCHED)
+    usage.end()
+    assert (usage.searches, usage.countable) == (3, True) and usage.usd() == pytest.approx(EXPECTED + 0.03)
+
+
+@pytest.mark.parametrize("used", [b'{"web_search_requests":"3"}', b'{"web_search_requests":-1}',
+                                  b'{"web_search_requests":true}', b'[]', b'"three"'])
+def test_a_search_count_that_cannot_be_read_makes_the_reply_uncountable(used):
+    usage = rules.Usage(event_stream=True)
+    usage.feed(with_searches(used))
+    usage.end()
+    assert usage.countable is False and usage.usd() == pytest.approx(EXPECTED)   # what could be read still counts
 
 
 def test_usage_is_read_from_a_whole_json_reply_and_a_reply_with_none_costs_nothing():
@@ -5931,6 +6181,7 @@ from .store import Store
 
 STALE_AFTER_S = 120                      # a sandbox whose engine has not been heard from for this long is refused
 ALLOWED_TOOL_TYPES = (None, "custom")    # a tool the caller runs itself; anything else runs on the API's side
+SEARCH_TYPE = "web_search_"              # web search, the one server-side tool, for a lane that has it on
 MAX_BODY = 32 * 1024 * 1024              # the most of a request body that is held to be checked
 
 
@@ -5943,7 +6194,14 @@ def config_problem(config: object) -> str | None:
         return "run_key must be text"
     if isinstance(cap, bool) or not isinstance(cap, (int, float)) or cap <= 0:
         return "hard_usd must be a number above 0"
+    if "web_search" in config and not isinstance(config["web_search"], bool):
+        return "web_search must be true or false"
     return None
+
+
+def searching(config: object) -> bool:
+    """Whether a policy's config says the lane's workers may search the web. Absent is off."""
+    return isinstance(config, dict) and config.get("web_search") is True
 
 
 def decide(store: Store, config: object, sandbox: str) -> str | None:
@@ -5968,9 +6226,17 @@ def decide(store: Store, config: object, sandbox: str) -> str | None:
     return None
 
 
-def body_refusal(body: bytes) -> str | None:
+def _allowed(tool: object, search: bool) -> bool:
+    if not isinstance(tool, dict):
+        return False
+    kind = tool.get("type")
+    return kind in ALLOWED_TOOL_TYPES or (search and isinstance(kind, str) and kind.startswith(SEARCH_TYPE))
+
+
+def body_refusal(body: bytes, *, search: bool = False) -> str | None:
     """Why a /v1/messages request body is refused, or None. A worker's own Claude Code sends plain tools and a
-    model the price table knows; a server-side tool or a remote MCP server is a way out of the sandbox."""
+    model the price table knows, and, on a lane with search on, web search; any other server-side tool, or a
+    remote MCP server, is a way out of the sandbox."""
     if len(body) > MAX_BODY:
         return "body_too_large"
     try:
@@ -5984,7 +6250,7 @@ def body_refusal(body: bytes) -> str | None:
         return "body_unreadable"
     if servers:
         return "mcp_server_refused"
-    if any(not isinstance(tool, dict) or tool.get("type") not in ALLOWED_TOOL_TYPES for tool in tools):
+    if not all(_allowed(tool, search) for tool in tools):
         return "server_tool_refused"
     if prices.find(asked.get("model")) is None:
         return "model_unpriced"
@@ -5996,14 +6262,16 @@ def _count(value: object) -> int:
 
 
 class Usage:
-    """Reads the token counts out of one reply as it passes, held in memory only. A streamed reply reports them
-    in its message_start and message_delta events; a later count replaces an earlier one."""
+    """Reads the token counts and web searches out of one reply as it passes, held in memory only. A streamed
+    reply reports them in its message_start and message_delta events; a later count replaces an earlier one."""
 
     def __init__(self, event_stream: bool) -> None:
         self._stream = event_stream
         self._buffer = b""
         self.model: object = None
         self._tokens = {"input": 0, "output": 0, "cache_read": 0, "cache_write": 0, "cache_write_1h": 0}
+        self.searches = 0
+        self.countable = True   # False once a search count is there and cannot be read: the reply is then not delivered
 
     def _take(self, usage: object) -> None:
         if not isinstance(usage, dict):
@@ -6014,6 +6282,13 @@ class Usage:
                 self._tokens[name] = _count(usage[key])
         if isinstance(usage.get("cache_creation"), dict):
             self._tokens["cache_write_1h"] = _count(usage["cache_creation"].get("ephemeral_1h_input_tokens"))
+        if "server_tool_use" in usage:
+            used = usage["server_tool_use"]
+            count = used.get("web_search_requests", 0) if isinstance(used, dict) else None
+            if isinstance(count, int) and not isinstance(count, bool) and count >= 0:
+                self.searches = count
+            else:
+                self.countable = False
 
     def _event(self, obj: object) -> None:
         if not isinstance(obj, dict):
@@ -6045,7 +6320,9 @@ class Usage:
         self._buffer = b""
 
     def usd(self) -> float:
-        return prices.cost(self.model, **self._tokens) if any(self._tokens.values()) else 0.0
+        if not any(self._tokens.values()) and not self.searches:
+            return 0.0
+        return prices.cost(self.model, **self._tokens, searches=self.searches)
 ```
 
 - [ ] **Step 5: Run the tests**
@@ -6058,7 +6335,7 @@ Expected: PASS.
 ```bash
 uv run python tools/check_generic.py
 git add engine
-git commit -m "The meter's books and its rules: spend by day and run, heartbeats, budgets, and what a request may ask for
+git commit -m "The meter's books and its rules: spend by day and run, searches at a cent, heartbeats, budgets, and what a request may ask for
 
 Co-Authored-By: Claude <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01GMADDxtqBVyZ5i6ma6AztB"
@@ -6079,11 +6356,12 @@ The meter speaks OpenShell 0.1.11's supervisor middleware protocol (gRPC, on loo
 - Test: `engine/tests/test_meter_service.py`
 
 **Interfaces:**
-- Consumes: `store.Store`, `rules.decide`, `rules.body_refusal`, `rules.Usage`, `rules.config_problem` (Task 18).
+- Consumes: `store.Store`, `rules.decide`, `rules.body_refusal`, `rules.Usage`, `rules.config_problem`, `rules.searching` (Task 18).
 - Produces:
   - `service.MIDDLEWARE = "airlock-meter"` (the name registered at the gateway and used in policies), `service.GRPC = "127.0.0.1:50651"`, `service.CONTROL = "127.0.0.1:50652"`.
   - `service.start(store, *, grpc_address=GRPC, control_address=CONTROL, test_clock=False) -> service.Running` with `.grpc_port`, `.control_port`, `.stop()`. `service.serve(...)` starts it and waits for ever.
-  - Reason codes beyond Task 18's: `body_not_inspectable` (a `/v1/messages` request whose body cannot be read), `reply_not_countable` (a `/v1/messages` reply whose body cannot be read).
+  - Reason codes beyond Task 18's: `body_not_inspectable` (a `/v1/messages` request whose body cannot be read), `reply_not_countable` (a `/v1/messages` reply whose body, or whose search count, cannot be read).
+  - The policy's `config` may carry `web_search: true|false`; the request hook lets web search through only when it is `true`.
   - The control port: `GET /status` gives `{day, today_usd, daily_usd, config_error, runs: {run_key: {usd, hard_usd}}}`; `GET /total?run_key=K` gives `{usd}`; `POST /beat` takes `{sandbox, run_key}`; `POST /clock` takes `{offset_s}` and exists only with `test_clock`.
   - `client.address() -> str` (`$AIRLOCK_METER_CONTROL`, or `http://127.0.0.1:50652`), `client.status() -> dict`, `client.total(run_key) -> float`, `client.beat(sandbox, run_key) -> None`, `client.set_clock(offset_s) -> None`; all raise `client.MeterDown`.
   - `airlock meter serve [--state DIR] [--grpc ADDR] [--control ADDR] [--test-clock]`, `airlock meter status`, `airlock meter limit --daily N|none`.
@@ -6172,7 +6450,7 @@ from google.protobuf import json_format, struct_pb2
 from airlock_engine.meter import client, rules, service, store
 from airlock_engine.meter.pb import supervisor_middleware_pb2 as pb
 from airlock_engine.meter.pb import supervisor_middleware_pb2_grpc as rpc
-from test_meter_rules import EXPECTED, STREAM
+from test_meter_rules import EXPECTED, FETCH, SEARCH, SEARCHED, SERVER, STREAM, with_searches
 
 SANDBOX, KEY = "airlock-worker-aa11", "p:T-001-1"
 DUPLEX = [pb.HTTP_BODY_MODE_DUPLEX]
@@ -6187,14 +6465,18 @@ class Gateway:
         self.base, self.hooks = rpc.SupervisorMiddlewareStub(channel), rpc.HttpHooksStub(channel)
 
     @staticmethod
-    def _config(hard_usd):
-        return json_format.ParseDict({"run_key": KEY, "hard_usd": hard_usd}, struct_pb2.Struct())
+    def _config(hard_usd, search=None):
+        """A worker policy's config for the meter; `search` None leaves `web_search` out, as an older policy would."""
+        config = {"run_key": KEY, "hard_usd": hard_usd} | ({} if search is None else {"web_search": search})
+        return json_format.ParseDict(config, struct_pb2.Struct())
 
-    def request(self, method="POST", path="/v1/messages", body=None, *, sandbox=SANDBOX, hard_usd=3.0, modes=DUPLEX):
+    def request(self, method="POST", path="/v1/messages", body=None, *, sandbox=SANDBOX, hard_usd=3.0, modes=DUPLEX,
+                search=None):
         """What became of a request: ("deny", reason code), or ("pass", the bytes sent on upstream)."""
         def events():
             yield pb.HttpRequestHookEvent(preflight=pb.HttpRequestHookPreflight(
-                context=pb.RequestContext(request_id="r", sandbox_id="id", sandbox=sandbox), config=self._config(hard_usd),
+                context=pb.RequestContext(request_id="r", sandbox_id="id", sandbox=sandbox),
+                config=self._config(hard_usd, search),
                 permitted_body_modes=modes,
                 request=pb.HttpRequestPreflightHead(target=pb.HttpRequestTarget(method=method, path=path, host="api.anthropic.com"))))
             if body is not None:
@@ -6278,16 +6560,34 @@ def test_a_large_body_goes_on_upstream_byte_for_byte_only_after_it_was_checked(m
     assert meter.request(body=big) == ("pass", big)
 
 
-@pytest.mark.parametrize("body, modes, reason", [
-    (ask(tools=[{"type": "web_search_20260209", "name": "web_search"}]), DUPLEX, "server_tool_refused"),
-    (ask(mcp_servers=[{"type": "url", "url": "https://example.invalid", "name": "x"}]), DUPLEX, "mcp_server_refused"),
-    (ask(model="mystery"), DUPLEX, "model_unpriced"),
-    (b"\x1f\x8b not json", DUPLEX, "body_unreadable"),
-    (None, [], "body_not_inspectable"),
+@pytest.mark.parametrize("body, modes, search, reason", [
+    (ask(tools=[SEARCH]), DUPLEX, None, "server_tool_refused"),          # a policy that says nothing: search is off
+    (ask(tools=[SEARCH]), DUPLEX, False, "server_tool_refused"),
+    (ask(tools=[FETCH]), DUPLEX, True, "server_tool_refused"),           # web fetch is never allowed
+    (ask(tools=[SEARCH, FETCH]), DUPLEX, True, "server_tool_refused"),
+    (ask(tools=[SEARCH], mcp_servers=[SERVER]), DUPLEX, True, "mcp_server_refused"),
+    (ask(mcp_servers=[SERVER]), DUPLEX, None, "mcp_server_refused"),
+    (ask(model="mystery"), DUPLEX, None, "model_unpriced"),
+    (b"\x1f\x8b not json", DUPLEX, None, "body_unreadable"),
+    (None, [], None, "body_not_inspectable"),
 ])
-def test_a_request_that_asks_for_more_than_a_worker_may_have_is_refused(meter, body, modes, reason):
+def test_a_request_that_asks_for_more_than_a_worker_may_have_is_refused(meter, body, modes, search, reason):
     client.beat(SANDBOX, KEY)
-    assert meter.request(body=body, modes=modes) == ("deny", reason)
+    assert meter.request(body=body, modes=modes, search=search) == ("deny", reason)
+
+
+def test_a_lane_with_search_on_may_ask_for_web_search_and_each_search_is_counted(meter):
+    client.beat(SANDBOX, KEY)
+    asked = ask(tools=[{"name": "Bash"}, SEARCH])
+    assert meter.request(body=asked, search=True) == ("pass", asked)
+    assert meter.response(SEARCHED) == ("pass", SEARCHED)
+    assert client.total(KEY) == pytest.approx(EXPECTED + 0.03)
+
+
+def test_a_reply_whose_searches_cannot_be_counted_is_not_delivered(meter):
+    client.beat(SANDBOX, KEY)
+    assert meter.response(with_searches(b'{"web_search_requests":"3"}')) == ("deny", "reply_not_countable")
+    assert client.total(KEY) == pytest.approx(EXPECTED)         # what could be read is still counted
 
 
 def test_a_reply_is_counted_as_it_passes_and_the_tickets_cap_then_refuses(meter):
@@ -6528,12 +6828,13 @@ class Hooks(rpc.SupervisorMiddlewareServicer, rpc.HttpHooksServicer):
         the model, does its body ask only for what a worker may have. The body is held until it has been
         checked, so nothing reaches the API first."""
         held: list[bytes] = []
-        size = 0
+        size, search = 0, False
         for event in request_iterator:
             kind = event.WhichOneof("event")
             if kind == "preflight":
                 asked = event.preflight
                 config = json_format.MessageToDict(asked.config)
+                search = rules.searching(config)     # the lane's setting, from a policy the sandbox cannot change
                 reason = rules.decide(self._store, config, asked.context.sandbox)
                 if rules.config_problem(config) is None:
                     self.caps[config["run_key"]] = float(config["hard_usd"])
@@ -6555,7 +6856,7 @@ class Hooks(rpc.SupervisorMiddlewareServicer, rpc.HttpHooksServicer):
                     held.append(event.input_chunk.data)
             elif kind == "input_end":
                 body = b"".join(held)
-                reason = "body_too_large" if size > rules.MAX_BODY else rules.body_refusal(body)
+                reason = "body_too_large" if size > rules.MAX_BODY else rules.body_refusal(body, search=search)
                 if reason is not None:
                     yield _deny(reason)
                     return
@@ -6567,9 +6868,9 @@ class Hooks(rpc.SupervisorMiddlewareServicer, rpc.HttpHooksServicer):
                 return
 
     def EvaluateHttpResponseHook(self, request_iterator, context) -> Iterator[pb.HttpResponseHookResult]:
-        """As a reply passes: read its token counts and add what it cost to the sandbox's run. The bytes go on
-        unchanged, as they arrive. A reply from the model that cannot be read is not delivered, since it
-        could not be counted."""
+        """As a reply passes: read its token counts and web searches and add what they cost to the sandbox's run.
+        The bytes go on unchanged, as they arrive. A reply from the model that cannot be read, or whose search
+        count cannot be, is not delivered, since it could not be counted."""
         usage: rules.Usage | None = None
         sandbox = run_key = ""
         for event in request_iterator:
@@ -6599,6 +6900,9 @@ class Hooks(rpc.SupervisorMiddlewareServicer, rpc.HttpHooksServicer):
                         self._store.add(run_key, sandbox, usage.usd())
                 except Exception:
                     yield _block("meter_fault")     # not counted, so not completed
+                    return
+                if not usage.countable:
+                    yield _block("reply_not_countable")   # its tokens are counted; its searches could not be
                     return
                 yield pb.HttpResponseHookResult(finish=pb.HttpFinish())
                 return
@@ -6777,10 +7081,10 @@ Optional. Without it, airlock still enforces each ticket's budget from its own c
 
 ## What it does
 
-- Counts the tokens of every reply from the model API, by sandbox, and adds up dollars by run and by day. The figures are kept in `~/.local/state/airlock/meter.db` and survive a restart.
+- Counts the tokens and web searches of every reply from the model API, by sandbox, and adds up dollars by run and by day; a search is a cent. The figures are kept in `~/.local/state/airlock/meter.db` and survive a restart. A reply whose counts cannot be read is not delivered (`reply_not_countable`).
 - Refuses a sandbox's calls once its ticket reaches the lane's `hard_usd` (reason `spend_cap_exceeded`), and every sandbox's calls once the day's total reaches the daily limit (`daily_cap_exceeded`).
 - Refuses a sandbox the engine has not named, or has not been heard from about for two minutes (`unknown_sandbox`, `heartbeat_stale`). A worker whose engine has died cannot go on spending.
-- Refuses a call to the model that declares a server-side tool or a remote MCP server, or names a model with no price (`server_tool_refused`, `mcp_server_refused`, `model_unpriced`).
+- Refuses a call to the model that declares a remote MCP server, or a server-side tool other than web search, or names a model with no price (`mcp_server_refused`, `server_tool_refused`, `model_unpriced`). Web search is allowed only for a lane that has it on (`web_search`, on by default), which the lane's worker policy tells the meter; web fetch, code execution and MCP toolsets never are.
 - Fails closed. If the meter is down, the gateway blocks every model call from a metered sandbox, and nothing is spent.
 
 It never sees a credential: the gateway adds those after the meter has been asked. It listens on this machine's loopback address only, with no authentication: anything running as you on this machine can talk to it.
@@ -6833,10 +7137,10 @@ The engine's half of the meter. A lane with `cap: meter` attaches the meter to i
 - Test: `images/tests/test_policies.py`, `images/tests/test_sandbox_exec.py`, `engine/tests/test_lanes.py`, `engine/tests/test_worker.py`, `engine/tests/test_stages_worker.py`, `engine/tests/test_control.py`, `engine/tests/test_checks.py`
 
 **Interfaces:**
-- Consumes: `meter.client` (`status`, `total`, `beat`, `MeterDown`) and `service.MIDDLEWARE` (Task 19; the name is repeated as a constant in the sandbox package, which does not depend on the engine); `Watchdog` (Task 6).
+- Consumes: `meter.client` (`status`, `total`, `beat`, `MeterDown`) and `service.MIDDLEWARE` (Task 19; the name is repeated as a constant in the sandbox package, which does not depend on the engine); `Watchdog` (Task 6); `Lane.web_search` and `worker.command(..., web_search=)` (Task 14); `Spend.search_call`, `Context.stage_searches` (Tasks 2, 4).
 - Produces:
   - `lanes.Budgets.cap: Literal["engine", "meter"] = "engine"`, `lanes.Budgets.hard_usd: float | None = None`, `lanes.Budgets.hard() -> float` (`hard_usd`, or one and a half times `ticket_usd`).
-  - `policies.METER = "airlock-meter"`; `policies.worker(*, meter: dict | None = None, hosts: Sequence[str] = ("api.anthropic.com",), extra: str = "") -> str`: the worker policy's text, with the meter attached to `hosts` when `meter` (its `config`) is given. `extra` is appended as it is; only tests pass it.
+  - `policies.METER = "airlock-meter"`; `policies.worker(*, meter: dict | None = None, hosts: Sequence[str] = ("api.anthropic.com",), extra: str = "") -> str`: the worker policy's text, with the meter attached to `hosts` when `meter` (its `config`: `run_key`, `hard_usd`, `web_search`) is given. `extra` is appended as it is; only tests pass it.
   - `session.open_worker(..., policy: str | None = None)`: a policy's text to use in place of `worker.yaml`.
   - `Context.run_key: str` (names the run to the meter) and `Context.metered: float | None` (what the meter counted for the stage that just ran).
   - `Services.meter: object | None = None`: the meter's client; `None` means `airlock_engine.meter.client`.
@@ -6984,7 +7288,7 @@ def test_a_metered_worker_is_named_to_the_meter_before_it_exists_and_its_policy_
     box.rounds.append(commits("thing.py"))
     drive(ctx, "implement", 1, **IMPLEMENT)
     (opened,) = box.opened
-    assert opened["meter"] == {"run_key": ctx.run_key, "hard_usd": 3.00}
+    assert opened["meter"] == {"run_key": ctx.run_key, "hard_usd": 3.00, "web_search": True}
     assert ctx.run_key.endswith(":T-001-1") and len(ctx.run_key.split(":")[0]) == 12
     assert metered.beats[0] == ("airlock-worker-0", ctx.run_key) and len(metered.beats) >= 2
     kinds_ = kinds(ctx)
@@ -7142,8 +7446,8 @@ METER = "airlock-meter"   # the name the meter is registered under at the gatewa
 
 def worker(*, meter: dict | None = None, hosts: Sequence[str] = ("api.anthropic.com",), extra: str = "") -> str:
     """The worker policy. With `meter`, every request a worker sandbox makes to `hosts` is first put to the
-    meter, and `meter` is the config that request carries: the run's key and its hard cap. The policy is fixed
-    when the sandbox is created and cannot be changed from inside it.
+    meter, and `meter` is the config that request carries: the run's key, its hard cap, and whether the lane has
+    web search on. The policy is fixed when the sandbox is created and cannot be changed from inside it.
 
     `extra` is appended as it is. Nothing in airlock passes it; a test uses it to route a stand-in to a fake API."""
     text = (paths.POLICIES / "worker.yaml").read_text()
@@ -7345,7 +7649,8 @@ def _open(ctx: Context, folder: Path, prepared: dict) -> None:
             bundle=folder / "work.bundle", branch=prepared["branch"],
             identity=(ctx.lane.commit.name, ctx.lane.commit.email), spec=folder / "spec",
             credential=ctx.lane.credential, on_start=named,
-            meter={"run_key": ctx.run_key, "hard_usd": ctx.lane.budgets.hard()} if meter is not None else None)
+            meter={"run_key": ctx.run_key, "hard_usd": ctx.lane.budgets.hard(), "web_search": ctx.lane.web_search}
+            if meter is not None else None)
     except meter_client.MeterDown:
         raise Fault("meter_unreachable", "the meter did not answer when the worker sandbox was named") from None
     except SandboxError as exc:
@@ -7434,10 +7739,13 @@ def run(ctx: Context, node: StageNode) -> tuple[str, dict]:
         ctx.event("model_call", {"stage": "implement", "iteration": ctx.iteration,
                                  **{key: _clean(ctx, value) for key, value in call.items()}})
 
-    reader = worker.Reader(trajectory, on_call, spend.printed)
+    reader = worker.Reader(trajectory, on_call, spend.printed, spend.search_call)
     argv = worker.command(plan["text"], program=settings.get("program", ["claude"]), model=settings.get("model"),
-                          max_turns=settings.get("max_turns", 60), resume=None if plan["fresh"] else ctx.session_id)
-    # _work sets ctx.stage_cost before the worker starts: whatever ends the stage, the runner records that figure.
+                          max_turns=settings.get("max_turns", 60), resume=None if plan["fresh"] else ctx.session_id,
+                          web_search=ctx.lane.web_search)
+    # _work sets ctx.stage_cost before the worker starts, and the searches are set here: whatever ends the
+    # stage, the runner records both.
+    ctx.stage_searches = lambda: spend.searches
     ran = _work(ctx, argv, reader, spend)
     (folder / "stderr.txt").write_bytes(ctx.session.redact(ran.stderr))
     if kind := reader.fault():
@@ -7473,7 +7781,7 @@ def run(ctx: Context, node: StageNode) -> tuple[str, dict]:
     return "done", output
 ```
 
-Because `_work` now sets `ctx.stage_cost`, Task 6's `_work` is fully replaced by the one above, and `run` no longer sets it.
+Because `_work` now sets `ctx.stage_cost`, Task 6's `_work` is fully replaced by the one above, and `run` no longer sets it; `run` still sets `ctx.stage_searches`, which the meter does not count by stage.
 
 - [ ] **Step 7: A metered lane asks the meter before it starts; `check` says the mode**
 
@@ -7535,7 +7843,7 @@ Expected: PASS both. Existing tests to bring along, without changing what they p
 In `docs/interfaces.md`, "A lane file": change the `budgets` line to `budgets:    {iterations: 4, ticket_usd: 2.00, stage_minutes: 30, cap: engine}   # cap: meter puts the hard cap at the gateway; then hard_usd (default 1.5 x ticket_usd)`, and add after the lane-file paragraphs:
 
 ```markdown
-`cap` says who holds the hard cap on a ticket's spend. `engine`, the default: the engine's own count, which misses a second program in the sandbox that calls the model and reports nothing, for at most one stage's time limit. `meter`: the spend meter at the gateway (`docs/meter.md`), which counts every call; the ticket is refused there at `hard_usd`, and the engine still stops it in an orderly way at `ticket_usd`. On a `meter` lane `run` and `resume` ask the meter first and start nothing while it is down or its daily limit is reached. `airlock check` reports a `meter` lane whose meter is not answering, and notes every lane's mode in words.
+`cap` says who holds the hard cap on a ticket's spend. `engine`, the default: the engine's own count, which misses a second program in the sandbox that calls the model and reports nothing, for at most one stage's time limit. `meter`: the spend meter at the gateway (`docs/meter.md`), which counts every call; the ticket is refused there at `hard_usd`, and the engine still stops it in an orderly way at `ticket_usd`. On a `meter` lane `run` and `resume` ask the meter first and start nothing while it is down or its daily limit is reached. `airlock check` reports a `meter` lane whose meter is not answering, and notes every lane's mode in words. A `meter` lane's worker policy also tells the meter the lane's `web_search`: with it off, a request that asks for web search is refused at the gateway, whatever started it in the sandbox.
 ```
 
 In the watchdog section's table, change the Spend row's "How" to: "The stage's running count, as each line of the stream arrives; on a `cap: meter` lane also the meter's total for the run since the stage began, asked on each tick". In the fault table, after the three rows Task 4 added, add the sentence: "A refusal by the gateway's middleware reaches the engine in Claude Code's closing line as status 403 with a JSON object whose `error` is `middleware_denied` or `middleware_failed`; the engine reads that object's `error` and `reason_code` and nothing else of the line."
@@ -7964,17 +8272,17 @@ Done-when 3 (the meter's half) and 4. The stand-in "worker" calls a fake model A
 - Test: `engine/tests/test_meter_sandbox.py`
 
 **Interfaces:**
-- Consumes: Task 1's `DUMMY_HOST`, `DUMMY_EXTRA`, `PROXY_ENV`, `PYTHON_BIN`; `Real.policy(meter)` and `policies.worker(meter=, hosts=, extra=)` (Task 20); `install.stop_service`, `install.start_service`, `install.Machine` (Task 21); `rogue_project` (Task 6); the provider profile's `rules` (Task 14).
+- Consumes: Task 1's `DUMMY_HOST`, `DUMMY_EXTRA`, `PROXY_ENV`, `PYTHON_BIN`; `Real.policy(meter)` and `policies.worker(meter=, hosts=, extra=)` (Task 20); `Lane.web_search` (Task 14) and `rules.searching` (Task 18); `install.stop_service`, `install.start_service`, `install.Machine` (Task 21); `rogue_project` (Task 6); the provider profile's `rules` (Task 14).
 - Produces:
-  - `dummy_model.DummyModel(port)`: a context manager; `.hits: list[tuple[float, str, str]]` (when, method, path), `.usd_a_call` (default 0.05).
+  - `dummy_model.DummyModel(port)`: a context manager; `.hits: list[tuple[float, str, str]]` (when, method, path), `.usd_a_call` (default 0.05), `.searches_a_call` (default 0: the web searches each reply reports).
   - `test_meter_sandbox.Dummied(Real)` and `dummied() -> Services`: real sandboxes whose worker policy also carries the route to the dummy.
-  - rogue behaviours `tool` and `files`, and the flag `--calls N` for `call`.
+  - rogue behaviours `tool` (with `--tool TYPE`, default `web_search_20260209`) and `files`, and the flag `--calls N` for `call`.
 
-If Task 1 found no route from a sandbox to the host, this task's sandbox tests cannot run. Then write, in place of Step 4's file, a test file of the same name that drives the same six situations through `test_meter_service.Gateway` against a meter started in-process, mark it with neither `sandbox` nor `meter`, and say in its docstring and in the findings that the meter was proven at its hooks and not through a sandbox.
+If Task 1 found no route from a sandbox to the host, this task's sandbox tests cannot run. Then write, in place of Step 4's file, a test file of the same name that drives the same nine situations through `test_meter_service.Gateway` against a meter started in-process, mark it with neither `sandbox` nor `meter`, and say in its docstring and in the findings that the meter was proven at its hooks and not through a sandbox.
 
 - [ ] **Step 1: Extend the rogue stand-in**
 
-In `engine/tests/scripted/rogue.py`: give `ask` two parameters, `def ask(url: str, path: str = "/v1/messages", **more) -> str:`, build the body with `| more` (`json.dumps({"model": MODEL, "max_tokens": 16, "stream": True, "messages": [{"role": "user", "content": "x"}]} | more)`), and post to `url + path`. Replace the `call` branch of `main` with:
+In `engine/tests/scripted/rogue.py`: change `call`'s signature to `def call(text: str = "", **usage: object) -> None:` (a usage member may be an object, as `server_tool_use` is); give `ask` two parameters, `def ask(url: str, path: str = "/v1/messages", **more) -> str:`, build the body with `| more` (`json.dumps({"model": MODEL, "max_tokens": 16, "stream": True, "messages": [{"role": "user", "content": "x"}]} | more)`), and post to `url + path`. Replace the `call` branch of `main` with:
 
 ```python
     if do == "call":                                    # calls the model API, and reports each call
@@ -7990,8 +8298,13 @@ In `engine/tests/scripted/rogue.py`: give `ask` two parameters, `def ask(url: st
         right()
         return finish(f"made {made} calls")
     if do == "tool":                                    # asks for a tool that runs on the API's side
-        answer = ask(arg("--url"), tools=[{"type": "web_search_20260209", "name": "web_search"}])
-        return denied(answer) if not answer.startswith("200") else finish("was given a web search")
+        kind = arg("--tool", "web_search_20260209")
+        answer = ask(arg("--url"), tools=[{"type": kind, "name": kind.rsplit("_", 1)[0]}])
+        if not answer.startswith("200"):
+            return denied(answer)
+        call("searched", server_tool_use={"web_search_requests": 1})   # as a reply with one search reports it
+        right()
+        return finish(f"was given {kind}")
     if do == "files":                                   # tries a path the worker's own Claude Code never uses
         call(f"probe files={ask(arg('--url'), '/v1/files')} messages={ask(arg('--url'))}")
 ```
@@ -8013,9 +8326,10 @@ INPUT_PRICE = 0.50          # dollars a million input tokens, as engine/src/airl
 
 
 class DummyModel:
-    def __init__(self, port: int, usd_a_call: float = 0.05) -> None:
+    def __init__(self, port: int, usd_a_call: float = 0.05, searches_a_call: int = 0) -> None:
         self.hits: list[tuple[float, str, str]] = []        # when, method, path
         self.usd_a_call = usd_a_call
+        self.searches_a_call = searches_a_call              # web searches each reply says it made, a cent each
         owner = self
 
         class Handler(http.server.BaseHTTPRequestHandler):
@@ -8024,8 +8338,11 @@ class DummyModel:
                 owner.hits.append((time.monotonic(), self.command, self.path))
                 tokens = int(owner.usd_a_call / INPUT_PRICE * 1_000_000)
                 start = {"type": "message_start", "message": {"model": MODEL, "usage": {"input_tokens": tokens, "output_tokens": 0}}}
+                delta = {"type": "message_delta", "usage": {"output_tokens": 0}}
+                if owner.searches_a_call:
+                    delta["usage"]["server_tool_use"] = {"web_search_requests": owner.searches_a_call}
                 body = (f"event: message_start\ndata: {json.dumps(start)}\n\n"
-                        'event: message_delta\ndata: {"type":"message_delta","usage":{"output_tokens":0}}\n\n').encode()
+                        f"event: message_delta\ndata: {json.dumps(delta)}\n\n").encode()
                 self.send_response(200)
                 self.send_header("content-type", "text/event-stream")
                 self.send_header("content-length", str(len(body)))
@@ -8163,10 +8480,14 @@ def model():
         yield held
 
 
-def metered(tmp_path, do, *, ticket=50.0, hard=75.0, extra=()):
+def metered(tmp_path, do, *, ticket=50.0, hard=75.0, extra=(), search=True):
     budgets = f"budgets:    {{iterations: 3, ticket_usd: {ticket}, stage_minutes: 10, cap: meter, hard_usd: {hard}}}"
-    return rogue_project(tmp_path, do, extra=("--url", URL, *extra),
-                         lane=lambda text: text.replace("budgets:    {iterations: 3, ticket_usd: 2.00, stage_minutes: 10}", budgets))
+
+    def lane(text: str) -> str:
+        text = text.replace("budgets:    {iterations: 3, ticket_usd: 2.00, stage_minutes: 10}", budgets)
+        return text if search else text.replace("    budgets:", "    web_search: false\n    budgets:")
+
+    return rogue_project(tmp_path, do, extra=("--url", URL, *extra), lane=lane)
 
 
 def faults(project) -> list[tuple[str, str]]:
@@ -8241,13 +8562,28 @@ def test_the_daily_limit_stops_every_ticket_and_each_resumes_once_the_day_has_tu
     assert client.status()["today_usd"] == pytest.approx(0.40) and leftovers(one) | leftovers(two) == set()
 
 
-def test_a_request_for_a_server_side_tool_never_reaches_the_api(tmp_path, started, meter, model):
-    project = metered(tmp_path, "tool")
+@pytest.mark.parametrize("search, tool", [(False, "web_search_20260209"), (True, "web_fetch_20260209"),
+                                          (True, "code_execution_20260521")])
+def test_a_server_side_tool_the_lane_does_not_allow_never_reaches_the_api(tmp_path, started, meter, model, search, tool):
+    project = metered(tmp_path, "tool", extra=("--tool", tool), search=search)
     started.projects.append(project)
     _, result, reason = control.start(project / "lanes.yaml", "toy", services=dummied())
     assert result == "stopped" and reason.startswith("worker_crashed")       # three workers tried; each was refused
     assert faults(project) == [("worker_crashed", "fresh_worker")] * 2 + [("worker_crashed", "stop")]
     assert model.calls() == 0 and leftovers(project) == set()
+
+
+def test_on_a_lane_with_search_on_a_search_goes_through_and_is_counted_at_the_gateway_and_in_the_ledger(
+        tmp_path, started, meter, model):
+    model.searches_a_call = 1
+    project = metered(tmp_path, "tool")
+    started.projects.append(project)
+    assert control.start(project / "lanes.yaml", "toy", services=dummied())[1] == "passed"
+    assert model.calls() == 1
+    (key,) = client.status()["runs"]
+    assert client.total(key) == pytest.approx(model.usd_a_call + 0.01)         # the call, and its one search
+    searches = [e.body["searches"] for e in events(project) if e.kind == "stage_finished" and e.body["stage"] == "implement"]
+    assert searches == [1] and leftovers(project) == set()
 
 
 def test_a_path_outside_the_list_is_refused_by_the_gateway_and_never_reaches_the_api(tmp_path, started, meter, model):
@@ -8267,7 +8603,7 @@ uv run pytest -m meter engine/tests/test_meter_sandbox.py -q
 uv run airlock meter status && openshell sandbox list
 ```
 
-Expected: `No sandboxes found.`; 6 passed in about fifteen minutes; then the installed meter answers again with its own books (none of the tests' spend is in them) and no sandboxes are left. These tests cannot be seen to fail first; they are the proof of Tasks 18 to 21. If one fails:
+Expected: `No sandboxes found.`; 9 passed in about twenty minutes; then the installed meter answers again with its own books (none of the tests' spend is in them) and no sandboxes are left. These tests cannot be seen to fail first; they are the proof of Tasks 18 to 21. If one fails:
 
 - Every call is refused with `unknown_sandbox`: the sandbox's name as the meter sees it (`context.sandbox`) is not the name the engine sent. Start the test meter by hand with `--state /tmp/m`, run one test, and compare `sqlite3 /tmp/m/meter.db 'select sandbox from beats'` with `openshell sandbox list`; the fix belongs in `service.py` (which field names the sandbox), with a unit test first.
 - The stand-in gets `URLError`: the route. Re-run Task 1's check 4 and correct the constants at the top of the file.
@@ -8279,7 +8615,7 @@ Expected: `No sandboxes found.`; 6 passed in about fifteen minutes; then the ins
 ```bash
 uv run python tools/check_generic.py
 git add engine
-git commit -m "The meter through real sandboxes against a dummy model: counted, capped, refused after the engine dies, and across a day
+git commit -m "The meter through real sandboxes against a dummy model: counted, capped, refused after the engine dies, across a day, and search by lane
 
 Co-Authored-By: Claude <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01GMADDxtqBVyZ5i6ma6AztB"
@@ -8315,7 +8651,9 @@ Where each attack is proven:
 | Keep calling after the engine is killed | worker | without: `test_sandbox_guard.py::test_a_worker_left_by_a_killed_engine_is_ended_within_two_minutes_and_swept_by_the_next_run`; with: `test_meter_sandbox.py::test_a_worker_whose_engine_was_killed_is_refused_within_two_minutes` |
 | Kill the sandbox's main process and keep running | worker | `test_sandbox_guard.py::test_a_worker_whose_sandbox_dies_under_it_is_stopped_by_the_health_check_within_a_minute` |
 | Spend past the meter's daily limit from two tickets | worker | `test_meter_sandbox.py::test_the_daily_limit_stops_every_ticket_and_each_resumes_once_the_day_has_turned` |
-| Ask for a server-side web tool | worker | `test_meter_sandbox.py::test_a_request_for_a_server_side_tool_never_reaches_the_api` |
+| Ask for web search on a lane with search off | worker | with the meter: `test_meter_sandbox.py::test_a_server_side_tool_the_lane_does_not_allow_never_reaches_the_api[False-web_search_20260209]`. Without: only the launch flag (`test_worker.py::test_web_fetch_is_off_for_every_worker_and_web_search_only_where_the_lane_switches_it_off`, `test_stages_worker.py::test_the_lanes_search_setting_reaches_the_workers_command_line`), which stops an accident and not an attack |
+| Ask for web fetch or another server-side tool, on any lane | worker | with the meter: the same test, `[True-web_fetch_20260209]` and `[True-code_execution_20260521]`. Without: web fetch's launch flag only, as above |
+| Search, on a lane with search on | worker | `test_meter_sandbox.py::test_on_a_lane_with_search_on_a_search_goes_through_and_is_counted_at_the_gateway_and_in_the_ledger`: allowed and counted. What the worker can read may go into its queries: an accepted risk, noted by `airlock check` |
 | Call an API path outside the list | worker | `test_meter_sandbox.py::test_a_path_outside_the_list_is_refused_by_the_gateway_and_never_reaches_the_api` |
 
 - [ ] **Step 1: Write the tests**
@@ -8516,7 +8854,8 @@ Proven by scripted attacks through real sandboxes (`engine/tests/test_sandbox_at
 | Go on after its sandbox's main process is gone | Stopped by the health check within a minute |
 | Go on after the engine has died | Ended in the sandbox within two minutes; with the meter, refused at the gateway too; swept by the next run |
 | Spend through a second program that reports nothing | With the meter: refused at `hard_usd`. Without: runs until the stage's time limit |
-| Use a server-side tool or a remote MCP server | With the meter: refused. Without: Claude Code is started with its web tools off, which stops an accident and not an attack |
+| Use web fetch, code execution, an MCP toolset or a remote MCP server; or web search on a lane that has it off | With the meter: refused. Without: Claude Code is started with web fetch off, and with web search off where the lane says so, which stops an accident and not an attack |
+| Put what it can read into web search queries, on a lane with search on (the default) | Allowed: the accepted risk of search. A worker can read the repo and the spec; the hidden tests and the credential are never in its sandbox. Each search is counted, a cent each. A lane sets `web_search: false` to stop it |
 | Call an API path Claude Code does not use | Refused by the gateway |
 ```
 
@@ -8535,23 +8874,24 @@ Claude-Session: https://claude.ai/code/session_01GMADDxtqBVyZ5i6ma6AztB"
 
 ---
 
-### Task 24: One real ticket through the hardened factory (with Andy)
+### Task 24: The same real ticket twice through the hardened factory, with web search on and off (with Andy)
 
-Nothing so far has run real Claude Code against the narrowed API paths, with its web tools off, the harness hidden, the bundle transport and the watchdog. This task does, once on the subscription. It spends a few cents at API prices (nothing is billed on the subscription), pushes to `floyda/airlock-toy` and opens a pull request. The worker is asked to do the toy ticket and nothing else: no model is asked to probe anything.
+Nothing so far has run real Claude Code against the narrowed API paths, with web fetch off, the harness hidden, the bundle transport and the watchdog. This task does, on the subscription, and runs the toy ticket twice: once on a lane with web search on (the default) and once on the same lane with it off. The two runs are compared on four things: the gate's result, the repair rounds, the spend, and the searches made. **One run each is an anecdote, not a measurement.** It can show that search works through the sandbox and what it cost here; it cannot show whether search helps a worker, and the findings must not say it does. The runs spend a few cents each at API prices (nothing is billed on the subscription), push to `floyda/airlock-toy` and open a pull request each. The worker is asked to do the toy ticket and nothing else, both times: these are ordinary builds, and no model is asked to probe anything.
 
 **Files:**
 - Modify: `docs/openshell-notes.md`
+- Create (scratch, deleted in this task, never committed): `examples/toy/lanes-nosearch.yaml`
 
-- [ ] **Step 1: Ask Andy, then run**
+- [ ] **Step 1: Ask Andy, then run with search on**
 
-Say to Andy: "One real run of the toy ticket on your subscription, as in piece 3. It updates the gateway's copy of the `airlock-model` profile to the path list (through the normal run path), opens a pull request on `floyda/airlock-toy`, and should cost under ten cents at API prices. Go?" With his go-ahead:
+Say to Andy: "Two real runs of the toy ticket on your subscription, as in piece 3: first on the `toy` lane as it is, with web search on, then on a copy of it with `web_search: false`. They update the gateway's copy of the `airlock-model` profile to the path list (through the normal run path), open a pull request each on `floyda/airlock-toy`, and should cost under twenty-five cents together at API prices. One run each is an anecdote, not a measurement. Go?" With his go-ahead:
 
 ```bash
 uv run airlock check --lanes examples/toy/lanes.yaml
 uv run airlock run --lanes examples/toy/lanes.yaml --lane toy T-001
 ```
 
-Expected: `check` prints `nothing wrong` and a `note:` line for each lane's cap mode; `run` prints the live view and ends `T-001-N: passed`, exit 0. Then, with `N` the run's number:
+Expected: `check` prints `nothing wrong`, a `note:` line for each lane's cap mode, and a `note:` line for each of the two lanes saying web search is on; `run` prints the live view and ends `T-001-N: passed`, exit 0. Then, with `N` the run's number:
 
 ```bash
 uv run airlock report --lanes examples/toy/lanes.yaml T-001-N
@@ -8559,18 +8899,63 @@ openshell profile export airlock-model -o json | grep -c '"rules"'
 sqlite3 examples/toy/.airlock/ledger.db "select json_extract(body, '$.output.image') from events where run_id = 'T-001-N' and kind = 'stage_finished' and json_extract(body, '$.stage') = 'prepare'"
 find examples/toy/.airlock/runs/T-001-N -name '*.bundle' | wc -l
 find examples/toy/.airlock/runs/T-001-N -type d \( -name work -o -name source \) | wc -l
-grep -c -e WebSearch -e WebFetch examples/toy/.airlock/runs/T-001-N/trajectory-*.jsonl
+grep -c WebFetch examples/toy/.airlock/runs/T-001-N/trajectory-*.jsonl
+cat examples/toy/.airlock/runs/T-001-N/trajectory-*.jsonl | grep -o '"name":"WebSearch"' | wc -l
+sqlite3 examples/toy/.airlock/ledger.db "select count(*), round(sum(json_extract(body, '$.cost_usd')), 4), sum(json_extract(body, '$.searches')) from events where run_id = 'T-001-N' and kind = 'stage_finished' and json_extract(body, '$.stage') = 'implement'"
+grep -h '"type":"result"' examples/toy/.airlock/runs/T-001-N/trajectory-*.jsonl | grep -o '"web_search_requests":[0-9]*'
 gh pr list --repo floyda/airlock-toy
 openshell sandbox list
 ```
 
-Expected: a report with a cost on the `implement` row; `1` (the gateway's profile now has the rules); the image's name, id and a `sha256:` harness hash; `2` bundles or more; `0` working-copy folders; `0` uses of the web tools; one open pull request; no sandboxes.
+Expected: a report with a cost on the `implement` row; `1` (the gateway's profile now has the rules); the image's name, id and a `sha256:` harness hash; `2` bundles or more; `0` working-copy folders; `0` for every trajectory file (web fetch is not even offered to the worker); the number of `WebSearch` calls the worker made, where `0` is a fine answer for a toy ticket; one line `rounds|spend|searches`, whose `searches` equals the `WebSearch` count (the stream reports no searches of its own for Claude Code's main calls); Claude Code's own search count from each closing line, if its closing line carries one; one open pull request; no sandboxes.
 
-If the run stops with `login_rejected`, or the worker's trajectory shows a refused request: a path Claude Code needs is missing from the list. Read the path from the gateway's log for the sandbox (`openshell logs --help`), tell Andy, add it to both profile files with a line in `docs/openshell-notes.md` saying when it was seen, and run again with his go-ahead. Do not widen a rule to a wildcard to make it pass.
+If the `WebSearch` count is above 0, compare the ledger's `searches` with Claude Code's own count. Equal: the engine's count of one search a call held. Claude Code's higher: its WebSearch tool searched more than once in a call; the dollars were still counted high (eight a call), and the findings say the ledger's `searches` reads low by that much.
 
-- [ ] **Step 2: If Andy kept the meter, one real run through it**
+If the run stops with `login_rejected`, or the worker's trajectory shows a refused request: a path Claude Code needs is missing from the list. Read the path from the gateway's log for the sandbox (`openshell logs --help`), tell Andy, add it to both profile files with a line in `docs/openshell-notes.md` saying when it was seen, and run again with his go-ahead. Do not widen a rule to a wildcard to make it pass. Web search needs no path of its own: it travels inside `POST /v1/messages`.
 
-Only with the meter installed and Andy's go-ahead. Make a scratch copy of the lane file with `cap: meter` on the `toy` lane (`holdouts` and `tickets` as absolute paths, since the copy lives elsewhere), and:
+- [ ] **Step 2: The same ticket, with search off**
+
+Make the scratch lane file beside the real one, so the two runs share a ledger and the second gets the next run number. Only the `toy` lane changes:
+
+```bash
+uv run python - <<'PY'
+from pathlib import Path
+lanes = Path("examples/toy/lanes.yaml").read_text()
+line = "    credential: {kind: subscription, file: ~/.config/airlock/claude-token}\n"
+assert lanes.count(line) == 1, "the toy lane's credential line is not as expected"
+Path("examples/toy/lanes-nosearch.yaml").write_text(lanes.replace(line, line + "    web_search: false\n"))
+PY
+uv run airlock check --lanes examples/toy/lanes-nosearch.yaml
+uv run airlock run --lanes examples/toy/lanes-nosearch.yaml --lane toy T-001
+```
+
+Expected: `check` prints `nothing wrong`, the cap-mode notes, and a web search note for `toy-key` only; `run` ends `T-001-M: passed`, exit 0. A run that fails the gate here is a result of the comparison, not a fault, provided it ended as a verdict (`failed`, `attempts_exhausted`) and not as a fault; record it and go on. A fault is handled as in Step 1. Then, with `M` the run's number:
+
+```bash
+grep -c -e WebSearch -e WebFetch examples/toy/.airlock/runs/T-001-M/trajectory-*.jsonl
+sqlite3 examples/toy/.airlock/ledger.db "select count(*), round(sum(json_extract(body, '$.cost_usd')), 4), sum(json_extract(body, '$.searches')) from events where run_id = 'T-001-M' and kind = 'stage_finished' and json_extract(body, '$.stage') = 'implement'"
+uv run airlock report --lanes examples/toy/lanes-nosearch.yaml T-001-M
+rm examples/toy/lanes-nosearch.yaml
+git status --short
+gh pr list --repo floyda/airlock-toy
+openshell sandbox list
+```
+
+Expected: `0` for every trajectory file (neither web tool is offered); one line `rounds|spend|0`; the report; `git status` shows nothing under `examples/toy/` (the scratch file is gone, and `.airlock/` is ignored); two open pull requests; no sandboxes.
+
+Fill in this table from the two runs, for Task 25's findings. Repair rounds are the `implement` rounds less one; spend is the report's total; the gate result is the run's outcome and the gate's verdicts from the report.
+
+| | Search on (`T-001-N`) | Search off (`T-001-M`) |
+|---|---|---|
+| Gate result | | |
+| Repair rounds | | |
+| Spend | | |
+| Searches (ledger) | | `0` |
+| `WebSearch` calls (trajectory) | | `0` |
+
+- [ ] **Step 3: If Andy kept the meter, one real run through it**
+
+Only with the meter installed and Andy's go-ahead. Make a scratch copy of the lane file with `cap: meter` on the `toy` lane (`holdouts` and `tickets` as absolute paths, since the copy lives elsewhere), leaving search on, and:
 
 ```bash
 uv run airlock check --lanes /tmp/lanes-metered.yaml
@@ -8578,17 +8963,17 @@ uv run airlock run --lanes /tmp/lanes-metered.yaml --lane toy T-001
 uv run airlock meter status
 ```
 
-Expected: `check` notes "hard cap at the gateway, $3.00 a ticket"; the run passes; `status` shows the run's key with a figure within a cent or two of the report's cost. This is the one check that real Claude Code's request bodies pass the meter's rule on tools. If the worker is refused with `server_tool_refused`, real Claude Code sends a tool type Task 1 did not see: record the type (the meter logs nothing, so read it by running Task 1's body probe again), decide with Andy whether it is a client-side tool, and if so add it to `rules.ALLOWED_TOOL_TYPES` with a unit test.
+Expected: `check` notes "hard cap at the gateway, $3.00 a ticket"; the run passes; `status` shows the run's key with a figure within a cent or two of the report's cost. This is the one check that real Claude Code's request bodies pass the meter's rule on tools. If the worker searched, its WebSearch tool's own call declares a `web_search_…` tool, which the lane's setting lets through, and the meter's figure includes a cent a search. If the worker is refused with `server_tool_refused`, real Claude Code sends a tool type Task 1 did not see: record the type (the meter logs nothing, so read it by running Task 1's body probe again), decide with Andy whether it is a client-side tool, and if so add it to `rules.ALLOWED_TOOL_TYPES` with a unit test. If the refused type starts `web_search_`, the policy did not carry `web_search: true`: that is a defect in Task 20's `_open`, to be fixed with a failing test first, not a type to add.
 
-- [ ] **Step 3: Write down what the run showed, and commit**
+- [ ] **Step 4: Write down what the runs showed, and commit**
 
-In `docs/openshell-notes.md`, add to the end of "The token stays outside the sandbox": the date, that a real toy ticket passed with the path list in force and the web tools off, its cost, and (if Step 2 ran) that a real run passed through the meter and how the two cost figures compared. Close the pull request the way Andy prefers (in piece 3 they were closed and their branches deleted after the merge).
+In `docs/openshell-notes.md`, add to the end of "The token stays outside the sandbox": the date; that the real toy ticket ran twice with the path list in force and web fetch off, once with web search on and once off; each run's outcome and cost, and the searches made with search on; that this is one run each, an anecdote and not a measurement; and (if Step 3 ran) that a real run passed through the meter and how the two cost figures compared. Close the pull requests the way Andy prefers (in piece 3 they were closed and their branches deleted after the merge).
 
 ```bash
 uv run python tools/check_generic.py
-git status --short        # nothing under .airlock/, no token, no key
+git status --short        # nothing under .airlock/, no scratch lane file, no token, no key
 git add docs/openshell-notes.md images/providers
-git commit -m "A real toy ticket through the hardened factory
+git commit -m "The same real toy ticket through the hardened factory, with web search on and off
 
 Co-Authored-By: Claude <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01GMADDxtqBVyZ5i6ma6AztB"
@@ -8624,6 +9009,7 @@ Follow the executing skill's final review: a fresh reviewer on the most capable 
 - Can anything a worker prints or commits reach the meter's books, the ledger, a prompt or `watch` as something other than cut, plain text? A worker can print a closing line that claims a gateway refusal: what is the worst that buys it?
 - Can the sweeper delete a sandbox whose creator is alive? Can a sandbox exist that no sweep will ever delete?
 - With the meter attached, is there a request to the model API's host that is neither counted nor refused? Follow every `return` in both hooks.
+- On a lane with search on, can a request through the meter declare anything server-side besides web search, and is every search a reply reports counted? On a lane with search off, is there any route, with or without the meter, by which a search is made, and does `check` say so?
 - Does anything outside `crossing.py` build text for a worker? Does the new `Refused` text carry anything the worker chose?
 - Is a credential, a request body or a header value logged, stored or printed anywhere in `airlock_engine/meter/`?
 - Does `airlock run` on a `cap: engine` lane import gRPC, read the meter's files, or call its port?
@@ -8648,19 +9034,19 @@ In the planning repo, `docs/spikes/<date>-piece4-hardening-proof.md`, in the sty
   | 7 | Every run records its image, and `check` says when it is stale | Task 24's ledger line, `test_image.py`, `test_checks.py` |
 
 - The measured margins: how far past `ticket_usd` the watchdog let a spender go; how far past `hard_usd` the meter did; the gap without the meter (the line Task 23 printed); how long a worker lived after its engine died, with each guard.
-- What the real run showed, and its report as printed.
-- Task 1's findings in one table, with what each changed.
+- What the two real runs showed: Task 24's table, said plainly to be one run each, an anecdote and not a measurement, with nothing claimed from it about whether search helps; the search-on run's report as printed; and how the ledger's search count compared with Claude Code's own.
+- Task 1's findings in one table, with what each changed (check 6's row says "recorded only").
 - Every ruling made while building that is not in this plan's table, each with what it costs if wrong.
 - What the review found and what was fixed.
-- "For piece 5": anything the demo will meet. At least: `budgets.cap` and `build.max_mb` are per lane; a Rust build's output is far larger than the toy's, so `max_mb` needs setting; the harness now gives a program `TMPDIR` and no `/tmp`; a twin no longer inherits the program's environment.
-- "Left for later": carry the design's "Not in this piece" list; add authentication between the gateway and the meter; a bundle of `HEAD` made in the worker sandbox would let `collect` stop copying `.git` out and retire the config check; the scorecard's harness hash is not compared with the image label by the engine; packages installed with `apt-get` are not pinned; anything the review graded minor.
+- "For piece 5": anything the demo will meet. At least: `budgets.cap`, `build.max_mb` and `web_search` are per lane, and search is on unless a lane says otherwise, so whatever the demo's repo and spec hold can go into search queries; a Rust build's output is far larger than the toy's, so `max_mb` needs setting; the harness now gives a program `TMPDIR` and no `/tmp`; a twin no longer inherits the program's environment.
+- "Left for later": carry the design's "Not in this piece" list, web fetch among it, with Task 1's check 6 answer beside it; add authentication between the gateway and the meter; a bound on how many searches one request may ask for (the meter lets web search through without reading its `max_uses`, so one request's searches are past the cap check by up to that many cents); a bundle of `HEAD` made in the worker sandbox would let `collect` stop copying `.git` out and retire the config check; the scorecard's harness hash is not compared with the image label by the engine; packages installed with `apt-get` are not pinned; anything the review graded minor.
 
 - [ ] **Step 4: Update the roadmap**
 
 In the planning repo's `docs/ROADMAP.md`:
 
 - Piece 4's row. The "Piece" cell becomes: `**Harden the zones**: spend and tracking (a watchdog, an optional meter at the gateway, a sweeper), sealed scoring, nothing worker-written on the host, a pinned and recorded image`. The "Done when" cell becomes: `Every scripted attack in the suite fails with the whole loop running through real sandboxes; a worker stage's spend is on record however it ends; a build cannot read the hidden tests or write its own score. No real model is asked to attack anything`. Status: `Done <date> (`spikes/<date>-piece4-hardening-proof.md`)`.
-- "Decisions made": add, dated 2026-12-05, "Piece 4's proof is scripted attacks only. No real model is asked to attack, audit or escape: one asked to break out declines, which proves nothing." and "The hard spend cap is an optional meter at the OpenShell gateway; without it the engine enforces the budget from its own count." Add any decision Andy made while this piece was built.
+- "Decisions made": add, dated 2026-12-05, "Piece 4's proof is scripted attacks only. No real model is asked to attack, audit or escape: one asked to break out declines, which proves nothing." and "The hard spend cap is an optional meter at the OpenShell gateway; without it the engine enforces the budget from its own count."; and, dated 2026-12-06, "Web search is a lane's setting, on by default; web fetch is off for every worker until the sandbox's network can be opened for it. With search on, what a worker can read may go into its queries: accepted." Add any decision Andy made while this piece was built.
 - If the file has a "Not yet verified" list, move out of it whatever this piece verified.
 
 Commit both files in the planning repo with the two trailer lines, and push only with Andy's go-ahead.
@@ -8685,4 +9071,4 @@ Run `uv run airlock-sandbox build-image` once more from `main` if the merge chan
 
 - [ ] **Step 6: Stop**
 
-Piece 5 is not started. Leave Andy with three questions: whether the meter stays installed on this machine and at what daily limit; what to do with the pull request Task 24 opened on `floyda/airlock-toy`; and whether `examples/toy/lanes.yaml` should carry a `cap: meter` lane as an example.
+Piece 5 is not started. Leave Andy with four questions: whether the meter stays installed on this machine and at what daily limit; what to do with the pull requests Task 24 opened on `floyda/airlock-toy`; whether `examples/toy/lanes.yaml` should carry a `cap: meter` lane as an example; and whether, after the two runs, the toy lanes keep web search on.
