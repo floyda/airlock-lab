@@ -8459,6 +8459,8 @@ class DummyModel:
         owner = self
 
         class Handler(http.server.BaseHTTPRequestHandler):
+            protocol_version = "HTTP/1.1"
+
             def _any(self) -> None:
                 self.rfile.read(int(self.headers.get("content-length") or 0))
                 owner.hits.append((time.monotonic(), self.command, self.path))
@@ -8469,11 +8471,15 @@ class DummyModel:
                     delta["usage"]["server_tool_use"] = {"web_search_requests": owner.searches_a_call}
                 body = (f"event: message_start\ndata: {json.dumps(start)}\n\n"
                         f"event: message_delta\ndata: {json.dumps(delta)}\n\n").encode()
+                # Chunked, as the real API streams: the gateway does not hand the meter a reply
+                # whose end it could not tell from a cut connection (checks file, check 4).
                 self.send_response(200)
                 self.send_header("content-type", "text/event-stream")
-                self.send_header("content-length", str(len(body)))
+                self.send_header("transfer-encoding", "chunked")
                 self.end_headers()
-                self.wfile.write(body)
+                if self.command != "HEAD":
+                    self.wfile.write(b"%x\r\n%s\r\n" % (len(body), body))
+                self.wfile.write(b"0\r\n\r\n")
 
             do_POST = do_GET = do_HEAD = _any
 
