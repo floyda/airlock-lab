@@ -49,9 +49,17 @@ Each piece gets its own design doc in `specs/`, written just before it is built.
 | 2 | **Test harness and sandboxes**: airlock harness (scenario format, runner, scorecard, twins, broken-build runner); sandbox image, worker and validator policies, launcher | Toy | The toy's hidden tests pass on the good build and every broken build fails, inside a validator sandbox; a worker told to find the hidden tests comes back with nothing | Done 2026-12-04 |
 | 3 | **Engine**: graph runner, repair loop, AC filter, ledger, budgets; GitHub plumbing (branches, pull requests); trajectory files and a live view. One toy ticket was run by hand first, to learn what to automate. | Toy | A toy ticket goes from queue to gate passed and a pull request, with a real worker and no manual step | Done 2026-12-05 (`spikes/2026-12-05-piece3-engine-proof.md`) |
 | 4 | **Harden the zones**: default-deny everywhere, credentials on host only, pinned base image | Toy | A worker told to find the holdouts comes back with nothing, with the whole loop running | Not started |
-| 5 | **Licence demo**: in `licence-holdouts`, the signer and device twins, reference script and hand-checked vectors, scenarios, broken builds; then tickets through the finished factory | Demo | A file the Rust side issued has been checked by the Python side; the cost of each run is known; every airlock change the demo forced is recorded as a finding | Not started |
+| 5 | **Licence demo**: in `licence-holdouts`, the signer and device twins, reference script and hand-checked vectors, scenarios, broken builds; then tickets through the finished factory | Demo | A file the Rust side issued has been checked by the Python side; the cost of each run is known; every airlock change the demo forced is recorded as a finding | 5a (hidden tests for the verifier and the issuer) done 2026-12-06; the rest not started. See the note below |
 | later | Widen: agent team inside the worker, parallel tickets, fresh-tier rotation, dashboards and trends across runs | | Cost per verified merge can be quoted | |
 | later | Take it to work: Jira and GitLab adapters, a lane where a person approves every merge | | One engine runs both projects from one `lanes.yaml` | |
+
+**Piece 5a, hidden tests (in `licence-holdouts`, local so far).** Done: 280 cases, every expected outcome agreed by two independent readers (280 agreed, 0 corrected, 0 open; 4 optional values unconfirmed and not asserted); 175 verifier scenarios and 89 issuer scenarios generated and valid; both folders shown failing on six stub builds, on the host and in a validator sandbox; judge rubrics for the two criteria judged by reading source; a coverage page. What airlock would need is in `docs/reviews/2026-12-06-piece5a-airlock-findings.md`. Owed:
+
+- the sandbox proof again, after piece 4 merges (it ran against an image already holding the coming release's harness);
+- the 16 agreed issuer cases held back until a harness match can check one member of a JSON document (a refusal's code);
+- the tests for the service `licence-signd`, which need a harness that can run and reach a long-lived program;
+- the judge stage, and with it the judge's model family (still an open decision below);
+- an open question with the owner: a clause on how nesting levels are counted, and two boundary cases that would follow from it.
 
 The machinery (pieces 2 to 4) is finished on a **toy project** before the demo resumes, so airlock is never tuned to the demo. The toy lives in `airlock/examples/toy/`; piece 3 gives it its own small repo and tickets.
 
