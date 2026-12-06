@@ -8371,7 +8371,7 @@ Then, from the worktree, with his figure:
 ```bash
 openshell sandbox list                       # expected: No sandboxes found.
 cp /opt/homebrew/var/openshell/gateway.toml /tmp/gateway.toml.task21
-uv run airlock meter install --daily <Andy's figure>
+uv run airlock meter install --from-worktree --daily <Andy's figure>
 uv run airlock meter status
 openshell status
 launchctl print gui/$(id -u)/dev.airlock.meter | grep -E "state|program"
@@ -8949,7 +8949,7 @@ Expected: `Status: Connected`; every sandbox test passes (those of pieces 2 and 
 - [ ] **Step 3: Run it again with the meter installed**
 
 ```bash
-uv run airlock meter install --yes --daily <Andy's figure>
+uv run airlock meter install --from-worktree --yes --daily <Andy's figure>
 uv run pytest -m sandbox -q 2>&1 | tee /tmp/piece4-sandbox-with-meter.txt
 uv run pytest -m meter -q 2>&1 | tee /tmp/piece4-meter.txt
 uv run airlock meter status && openshell sandbox list
@@ -9114,6 +9114,8 @@ Claude-Session: https://claude.ai/code/session_01GMADDxtqBVyZ5i6ma6AztB"
 ---
 
 ### Task 25: Review, findings, roadmap, and stop
+
+**Before any worktree is removed (lead's ruling, 6 December):** the meter's login service, installed in Task 21 with `--from-worktree`, runs this worktree's code, and the gateway will not start without it. After the merge and with Andy: either `uv run airlock meter uninstall`, or `uv run airlock meter install` again from the main checkout (`airlock/`, after `uv sync` there), and see `openshell status` say `Connected`. Only then remove `airlock-wt/*`.
 
 **Files:**
 - Create (planning repo): `docs/spikes/<date>-piece4-hardening-proof.md`
