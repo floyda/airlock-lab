@@ -9197,6 +9197,12 @@ Co-Authored-By: Claude <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01GMADDxtqBVyZ5i6ma6AztB"
 uv sync && uv run pytest -q
 git push origin main
+# The installed meter runs from the worktree. Move it to the main checkout BEFORE the worktree goes, or the
+# gateway cannot start at the next login. No run on a `cap: meter` lane and no `-m meter` session may be live.
+uv run airlock meter install --daily 20          # from airlock/, no --from-worktree: replaces the service; the gateway is not restarted
+plutil -p ~/Library/LaunchAgents/dev.airlock.meter.plist | grep -c "demo-license-provisioning/airlock/.venv"   # must print 1
+uv run airlock meter status && openshell status   # the meter answers; Status: Connected
+# Only then:
 git worktree remove ../airlock-wt/piece4
 git branch -d piece4-hardening
 ```
