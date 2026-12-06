@@ -1,6 +1,6 @@
 # Piece 4 design: harden the zones
 
-Status: approved by Andy, 5 December 2026. Amended 6 December 2026 at Andy's request: web search is a lane's setting, on by default, and web fetch stays off (area 3). The amendment is for his review.
+Status: approved by Andy, 5 December 2026. Amended 6 December 2026 at Andy's request: web search is a lane's setting, on by default, and web fetch stays off (area 3). Amendment and plan approved by Andy, 6 December 2026.
 Part of `docs/ROADMAP.md`, piece 4. Rests on `docs/spikes/2026-12-05-piece3-engine-proof.md` (what piece 3 left open), `docs/spikes/2026-12-04-piece2-sandbox-test.md` (what piece 2 left open) and `docs/spikes/2026-12-05-piece4-gateway-meter.md` (a spend meter at the gateway works). The probes made while designing are at the end of this document.
 
 ## Goal
