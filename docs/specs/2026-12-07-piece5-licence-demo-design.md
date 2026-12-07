@@ -1,6 +1,6 @@
 # Piece 5 design: the licence demo, slice A (the two command-line programs)
 
-Status: draft for Andy's approval, 7 December 2026.
+Status: approved by Andy, 7 December 2026.
 Part of `docs/ROADMAP.md`, piece 5. Follows piece 4 (`docs/spikes/2026-12-07-piece4-hardening-proof.md`) and piece 5a (`docs/specs/2026-12-05-piece5a-holdouts-design.md`, `docs/reviews/2026-12-06-piece5a-airlock-findings.md`).
 
 ## Goal
