@@ -203,3 +203,33 @@ Clean in one line each: **`licence-spec`**, **`licence-issuer`**: nothing beyond
 - **Finding 1 (session links):** leave.
 - **Finding 2 (machine paths):** not to stay. On `main` every such path is now written `<workspace>` or `<scratchpad>` (examples quoted in this report included). The old text is still in the notebook's history; whether to rewrite that history is on the list for going public.
 - **Finding 3 (`airlock-toy`):** publish it with the rest, after the same audit.
+
+## Addendum: floyda/airlock-toy
+
+Audited on 8 December 2026 by the same method as the six above: a fresh `git clone --mirror` into `<scratchpad>/audit/airlock-toy.git`, gitleaks over all refs, the step 2 pattern searches over `git log --all -p` and `git grep` on every ref, author and committer e-mails, every path ever committed, the largest blobs, each ref's tree against its own `.gitignore`, and the step 3 GitHub calls (pull requests with bodies, comments and reviews, inline review comments, issues, repository settings, branches, releases, Actions secrets, variables, environments, runs, workflows and permissions, deployments, hooks, push events).
+
+**Summary.** Clean. No secret, no personal detail, no machine path, no accidental file. Nothing needs a history rewrite, a new commit or a rotated credential. No finding needs a new decision: the one session link is covered by the decision on finding 1.
+
+| Repository | Refs scanned | Commits scanned | Findings needing a decision |
+|---|---|---|---|
+| `airlock-toy` | 12 (`main`, `refs/pull/1/head` to `refs/pull/11/head`) | 13 (no merges) | 0 |
+
+**Findings.**
+
+- **A1. One session link, in a commit and in a pull-request body.** Commit `f838dbe` (the skeleton, the only commit on `main`) has a `Claude-Session` trailer, and the body of pull request 1 (the hand-run spike of piece 3) ends with the same link. None of the 12 worker commits has one. Proposed remedy: *leave*, as decided for finding 1. The pull-request body could be edited on GitHub without touching git, if wanted.
+- **A2. The worker code lives only on pull-request refs.** `main` holds only the skeleton (spec, build script, placeholder program, README, `.gitignore`). The 12 worker commits, from 4 to 8 December, are reachable only through `refs/pull/1/head` to `refs/pull/11/head`; their `ticket/*` branches have been deleted. Once the repository is public, every attempt stays readable through its closed pull request. Nothing in them is private: `src/convert.py`, `build.sh` and small shell tests. Proposed remedy: *leave*. Pull-request refs cannot be removed by the owner.
+
+**Checked and found clean.**
+
+- **Gitleaks:** no leaks in 13 commits.
+- **Commit identities:** 12 commits as `airlock worker` and 1 as Andy Floyd, all `2824846+floyda@users.noreply.github.com` as author and committer. The only other address in content is `noreply@anthropic.com` in `Co-Authored-By` trailers (Claude Sonnet 5.5 on the worker commits).
+- **Patterns:** no hits for `/Users/`, `/private/tmp`, `floyda@`, `gmail`, `andyfloyd`, `claude-token`, `sk-ant`, `ghp_`, `github_pat_`, `Bearer `, `ANTHROPIC_API_KEY`, `CLAUDE_CODE_OAUTH_TOKEN`, `.config/airlock`, `BEGIN `, `oat01`, `api03`, `password`, `seed` or `secret`, in history or on any ref. No IP address. The only URL host is `claude.ai` (finding A1).
+- **Names:** no person but Andy Floyd and no employer is named. The capitalised words are ordinary English, tool names and Claude's model names.
+- **Files:** eight paths in all history: `.gitignore`, `README.md`, `build.sh`, `spec/SPEC.md`, `src/convert.py`, `tests/rates_ok.sh`, `tests/run.sh` and `tests/smoke.sh`. No binary file. The largest blob is `spec/SPEC.md` at 4 KB. No ref tracks a file its own `.gitignore` (`out/`, `__pycache__/`) excludes.
+- **Pull requests:** 11, all closed, none merged, none a draft, and no inline review comments. Every body was read. Pull request 1 is the piece 3 hand-run spike; 2 to 11 were opened by airlock runs (T-001-1 to T-001-5 over 5 to 8 December). The bodies hold the ticket text, a verdict table of AC-01 to AC-06 (public in `spec/SPEC.md`), run times and costs, and the worker's own summary. There is no path outside the sandbox, no token, and no test name or id that cannot be placed. The comments are Andy's three closing notes (on 1, 10 and 11).
+- **Stale branches and open pull requests from test runs:** none. GitHub lists only `main`. The pull requests that earlier documents describe as left open (4 to 8) are closed.
+- **Issues:** none; the issues endpoint returned only the 11 pull requests.
+- **Settings:** private, described as "Toy project that airlock builds (spike)". No wiki, Pages, homepage or topics. Actions is disabled, with no workflows and no runs. No releases, Actions secrets, variables, environments, deployments or webhooks.
+- **Push events:** every commit named in the recent push events is in the mirror.
+
+**Not checked.** The same gaps as for the six (see "What was not searched and why"): commits GitHub holds but no ref reaches (the events check is partial); traffic, alerts and rulesets; and anything only in a local clone. `airlock-toy` has no hidden tests, so there was no id search to make.
