@@ -63,6 +63,8 @@ Each piece gets its own design doc in `specs/`, written just before it is built.
 
 **Piece 5, slice A (done 2026-12-08).** Each product was written by a worker in one run from one ticket and merged: `licence-verifier` (15 criteria, 185 of 185 hidden scenarios, $0.41) and `licence-issuer` (7 criteria, 105 of 105, $0.52). The joint lane passed on the two base branches: 206 of 206 scenarios, a licence the Rust side issued checked by the Python side. Of what piece 5a owed: the sandbox proof is paid (496 scenarios, 0 problems, on airlock `cee4bc1`), the 16 held-back issuer cases are generated, and the nesting question is closed in the specification (`87cdc38`). Because nothing failed, the feedback loop was then exercised on an ambiguous copy of the specification; that led to two changes in airlock the same day (counts to the worker, stop when stuck, hand back as a draft: `9871beb`; `airlock feedback`: `c2608ed`). The findings, what is not proven and what to settle before production use are in `spikes/2026-12-08-piece5-licence-demo.md`.
 
+**In the open (done 2026-12-08).** airlock has a README, a page for each kind of reader, five diagrams, CI and a tagged release, `v0.1.0`; this repository was renamed `airlock-lab` and given a README; every repository to be public was audited (`reviews/2026-12-08-public-audit.md`). Nothing has been made public: the order and what to check are in `notes/going-public.md`, and an outline for a project page is in `notes/project-page-outline.md`. Design and plan: `specs/2026-12-08-airlock-in-the-open-design.md`, `plans/2026-12-08-airlock-in-the-open-plan.md`.
+
 **Next slice.** The service `licence-signd` (a harness that can start and reach a long-lived program); the judge stage and its model family; a worker that can stop and say the specification does not decide something; repository guidelines supplied by the project, with an optional lint stage; feedback read from an issue tracker.
 
 The machinery (pieces 2 to 4) is finished on a **toy project** before the demo resumes, so airlock is never tuned to the demo. The toy lives in `airlock/examples/toy/`; piece 3 gives it its own small repo and tickets.
@@ -112,6 +114,9 @@ The machinery (pieces 2 to 4) is finished on a **toy project** before the demo r
 | 2026-12-08 | **A run that is stuck, out of attempts or out of budget is handed back** as a draft pull request marked `[not passing]`, and holds its lane. |
 | 2026-12-08 | **Feedback is given to the run, not in a new ticket**: `airlock feedback RUN FILE` carries the same run on, on its branch and pull request. The answer to an unclear specification goes into the specification; the feedback points at it. |
 | 2026-12-08 | **A tool a ticket asks the worker to use is put in the dev image by hand before the run**; a worker's own image change is built only after its merge. |
+| 2026-12-08 | **Two repositories in the open**: `airlock` (the tool, generic, learnings first) and `airlock-lab` (this notebook, the full trail). The hidden tests stay private until the worked example is retired. airlock's pages may link only to the notebook; the generic check excuses the address of such a link and nothing else. |
+| 2026-12-08 | **Diagrams are drawn by a script** (`tools/draw_diagrams.py`) as light and dark SVG files, not left to Mermaid's layout. |
+| 2026-12-08 | airlock's pages claim only that **no scenario file is public**: the plan for the hidden tests, with the kinds of case for each criterion, is in this notebook. Whether it stays is Andy's decision before publication. |
 
 ## Open decisions
 
