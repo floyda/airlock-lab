@@ -26,7 +26,7 @@ All start as **private** GitHub repos.
 
 | Local folder | GitHub repo | Kind | Who sees it |
 |---|---|---|---|
-| `.` (this folder) | `licence-demo` | Demo, host side | Andy and the host session only. Docs, tickets, lane config. Never mounted in a sandbox. |
+| `.` (this folder) | `airlock-lab` (was `licence-demo`) | Demo, host side | Andy and the host session only. Docs, tickets, lane config. Never mounted in a sandbox. |
 | `airlock/` | `airlock` | Building blocks | Host; harness and images are installed into the sandboxes |
 | `licence-spec/` | `licence-spec` | Demo | Every worker, read-only |
 | `licence-issuer-rs/` | `licence-issuer-rs` | Demo | The worker on a Rust ticket |
