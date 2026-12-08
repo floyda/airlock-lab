@@ -87,3 +87,12 @@ Other rules:
 Unit tests for each rule above, written first, including: numbers that are not whole or out of range are refused by the crossing type; a scorecard's scenario ids and texts never appear in a prompt (a test that plants a marker string in a scorecard and searches every prompt and the pull request body for it); two no-commits end the loop, one does not, a refused commit between them does not count, and a resume counts the same; a graph with no `stuck` branch takes `exhausted`; the draft pull request body for a falling-then-stalled trend, a flat trend, and no tested attempt. `tools/check_generic.py` stays clean. The default suites pass.
 
 Then, by the controller: the real-sandbox suite alone; the ambiguous-specification ticket run again, compared with G-001-1.
+
+## Changed during the build
+
+- **The note about the specification is narrower than written above.** It is printed only when the count of failing checks fell at least once and then either the run ended stuck or the last tested count is not lower than the one before. Counts that fell at every attempt until the attempts ran out (6, 5, 4, every attempt used) get no note: that worker was still making progress, and more iterations are the likelier answer than a better specification. The same counts in a run that ended stuck do get it.
+- **A count that fell and then rose** gets its own fixed line: "The count fell and then rose: the last change undid some of what had been gained."
+- **A draft whose branch tip is later than the last tested attempt says so** in a fixed sentence: the commit on the branch did not build, or was not tested, and the table and counts are for an earlier commit (found in review).
+- **`airlock status` and `airlock report` show a run's pull request address**, for a delivered run as well as a handed-back one. Before, only the watch view did.
+- **A scorecard with no readable list of scenarios is a fault in the hidden tests** (`holdouts_faulty`), since the counts cannot be made from it.
+- Left for later, listed in the findings: a run that stops on its budget is not handed back; a commit that was made and not taken (other than for CI workflows) counts as "no new commit"; a handed-back draft does not hold the lane.
