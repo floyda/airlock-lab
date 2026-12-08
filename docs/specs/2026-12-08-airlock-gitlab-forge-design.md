@@ -6,7 +6,7 @@ Draft for approval, 8 December 2026.
 
 airlock delivers a ticket's work to a project on GitLab, on gitlab.com or a self-hosted instance, exactly as it does to GitHub today: it clones, pushes the worker's branch, opens a merge request (ready when the run passes, draft and `[not passing]` when it is handed back), rewrites it when feedback carries the run on, and reads its state. Andy wants to try airlock on a project at work, which is on a self-hosted GitLab where pipelines run on every pushed branch.
 
-Done when: the toy ticket runs to a merged-ready merge request on a project on gitlab.com; a handed-back run opens a draft and `airlock feedback` carries it on in the same merge request; `airlock check` says what GitLab's pipelines would run; and a worker's commit that changes the project's CI configuration is refused.
+Done when: the toy ticket runs to a merged-ready merge request on a project on gitlab.com; a handed-back run opens a draft and `airlock feedback` carries it on in the same merge request; one pipeline runs for a run that passes and none before; `airlock check` says what GitLab's pipelines would run; and a worker's commit that changes the project's CI configuration is refused.
 
 ## What does not change
 
@@ -49,18 +49,19 @@ Two facts decide this section. airlock pushes the worker's branch at every itera
 
 Three rules, each on by default:
 
-1. **airlock's pushes ask GitLab not to start a pipeline.** Every push to a GitLab forge carries the push option `ci.skip`. A new lane setting, `pipelines: skip` (the default) or `pipelines: run`, chooses. With `skip`, a person starts the pipeline from the merge request after reading the diff, as they would before merging anyway.
+1. **A pipeline runs once, on work that has passed.** Every push to a GitLab forge carries the push option `ci.skip`, so no pipeline starts while a worker is still iterating. When a run passes the hidden tests and its merge request is opened as ready (or made ready after feedback), airlock starts one pipeline on the branch (`POST projects/ID/pipeline?ref=BRANCH`) and puts its address in the run's record. A handed-back draft gets none. A new lane setting chooses: `pipelines: on_pass` (the default), `skip` (never; a person starts it), or `run` (GitLab's own behaviour: one at every push). If the project has pipelines switched off or no configuration, `on_pass` starts nothing and says so; a pipeline that cannot be started does not fail the run, and the pull request's body says it was not started.
 2. **A worker's commit that changes the CI configuration is refused,** as one that changes `.github/workflows/` is today, and the worker is told so in one fixed sentence. The configuration is the file named in the project's own settings (`ci_config_path`, read at the start of a run; `.gitlab-ci.yml` when unset), plus every file that the base branch's configuration brings in with `include: local:`, read once from the base branch. `allow_workflows: true` turns the rule off for a lane, as it does on GitHub.
-3. **`airlock check` says what would run.** For a GitLab lane it reports whether pipelines are switched on for the project, where its configuration lives, and, when `pipelines: run` is set, that the pipeline will run the worker's build and test scripts on the instance's runners at every iteration with whatever variables the project gives unprotected branches.
+3. **`airlock check` says what would run.** For a GitLab lane it reports whether pipelines are switched on for the project, where its configuration lives, that with `on_pass` one pipeline runs the worker's build and test scripts once the hidden tests have passed, and, when `pipelines: run` is set, that the pipeline will run the worker's build and test scripts on the instance's runners at every iteration with whatever variables the project gives unprotected branches.
 
-What these do not cover, said plainly in `check` and the documents: a pipeline started by a person runs the worker's scripts, as any merge request's does; rule 2 guards the configuration files, not the scripts they call; a configuration brought in from another project or a remote address is not the worker's to change and is not checked; and whether opening a merge request starts a merge-request pipeline in spite of `ci.skip` is measured during the build (see below).
+What these do not cover, said plainly in `check` and the documents: a pipeline started by a person runs the worker's scripts, as any merge request's does; rule 2 guards the configuration files, not the scripts they call; a configuration brought in from another project or a remote address is not the worker's to change and is not checked; and exactly what starts a pipeline when pushes were skipped is measured during the build (see below).
 
 ## What is checked for real
 
 - **Unit tests** with a stand-in `glab`, as `gh` has today: each of the six operations, the draft prefix both ways, a nested project path, a host other than gitlab.com, a 404 for a missing file, a `locked` merge request, a failed login, an unreadable answer.
+- **Pipelines:** each value of the setting, with a stand-in: the push option present or absent, one pipeline started on a pass and on a draft made ready, none on a hand-back, a refusal to start that does not fail the run.
 - **The CI rule:** a commit that changes the configuration file, a renamed configuration path, a locally included file, a link or submodule in its place; and one that changes none of them.
 - **A real test on gitlab.com**, marked `real` and run alone: the toy ticket to an open merge request, then closed and its branch deleted by the test, as the GitHub one now does. It needs a toy project there: a private project `airlock-toy` under Andy's account, created by the build with `glab repo create` and filled with the same three files as the GitHub one. Approving this design approves creating that one project.
-- **Measured on gitlab.com during the build, and written into the documents:** whether a push with `ci.skip` starts no pipeline when the project has a `.gitlab-ci.yml`; and whether opening the merge request then starts one. If opening does start one, the design is amended before the work is called done.
+- **Measured on gitlab.com during the build, and written into the documents:** on a project with a `.gitlab-ci.yml`, that a push with `ci.skip` starts no pipeline; whether opening a merge request, or making a draft ready, starts one by itself; and that the pipeline airlock starts on a pass is the only one for the run. If GitLab starts one where the design says none runs (a handed-back draft, an iteration), or two where it says one, the design is amended before the work is called done.
 - **By hand, once:** a handed-back run and `airlock feedback` on the gitlab.com toy, to see the draft prefix go on and come off.
 
 ## Not in this piece
@@ -75,5 +76,5 @@ What these do not cover, said plainly in `check` and the documents: a pipeline s
 
 ## Open, for Andy
 
-1. **`pipelines: skip` as the default.** It keeps a worker's untested code off the instance's runners. The cost is that a merge request from airlock shows no pipeline until a person starts one. Recommended.
+1. **`pipelines: on_pass` as the default** (agreed 8 December). A worker's untested code stays off the instance's runners; reviewers still get a pipeline on work that passed. The run's unit tests cover all three values; the real test covers `on_pass`.
 2. **The model credential for work code** is outside this design and is for the employer's policy.
