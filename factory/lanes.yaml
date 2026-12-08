@@ -60,6 +60,19 @@ lanes:
     credential: {kind: subscription, file: ~/.config/airlock/claude-token}
     budgets:    {iterations: 6, ticket_usd: 10.00, stage_minutes: 30, cap: meter, hard_usd: 15.00}
     graph:      product-haiku
+  vague:
+    # Scratch, 8 December: the ambiguous-specification experiment. The full ticket, an ambiguous copy of the specification (experiments/spec-ambiguous/CHANGES.md), the same hidden tests.
+    repo:       {forge: github, name: floyda/licence-verifier-thin, base: main}
+    commit:     {name: airlock worker, email: 2824846+floyda@users.noreply.github.com}
+    spec:       ../experiments/spec-ambiguous/spec
+    holdouts:   ../licence-holdouts/verifier
+    build:      {command: "sh build.sh", built_dir: out}
+    tickets:    tickets/vague
+    images:     {dev: images/dev.Dockerfile, run: images/run.Dockerfile}
+    packages:   [pypi.org, files.pythonhosted.org]
+    credential: {kind: subscription, file: ~/.config/airlock/claude-token}
+    budgets:    {iterations: 6, ticket_usd: 10.00, stage_minutes: 30, cap: meter, hard_usd: 15.00}
+    graph:      product
   system:
     inputs:
       issuer:   {repo: {forge: github, name: floyda/licence-issuer, base: main},
