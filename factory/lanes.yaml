@@ -17,6 +17,7 @@ lanes:
     tickets:    tickets/verifier
     images:     {dev: images/dev.Dockerfile, run: images/run.Dockerfile}
     packages:   [pypi.org, files.pythonhosted.org]
+    lock:       uv.lock
     credential: {kind: subscription, file: ~/.config/airlock/claude-token}
     budgets:    {iterations: 6, ticket_usd: 45.00, stage_minutes: 30, cap: meter, hard_usd: 50.00}
     graph:      product
