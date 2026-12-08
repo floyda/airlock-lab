@@ -50,3 +50,12 @@ Carrying on from a different ticket; feedback read from an issue tracker or from
 ## Testing
 
 Unit tests for each rule, written first, including: every refusal above; a handed-back run given feedback that then passes (draft made ready, title and body rewritten, feedback section present); one that is handed back again (two trend lists); a passed run given feedback that passes again, and one that ends stuck (ready turned to draft); the feedback text reaches every prompt of the round and nothing of a scorecard but the counts does (the planted-marker test extended); the no-commit count starts again; a round interrupted and resumed; the waiting rule for a handed-back run. `tools/check_generic.py` clean; default suites pass. Then, by the controller: the real-sandbox suite alone, and run G-001-2 given feedback.
+
+## Changed during the build
+
+- **A passed run whose worker makes no change after feedback keeps its pull request ready.** The design turned it into a `[not passing]` draft; that would mark passing work as failing. The body says in a fixed sentence that the worker made no change in answer to the feedback. It applies however the round ended.
+- **A run that fails on its cost limit is handed back**, in any round: the runner runs the graph's `hand_back` stage before the run ends, and the draft gives the reason in fixed words. Found in review: without it a round stopped by the limit left the pull request as the round before wrote it.
+- **Feedback that was recorded but whose round never started is resumed** with `airlock resume` (found in review).
+- **A feedback file is refused** when it lies inside the run records, hidden tests, a tickets folder or a credential's folder, when it is not a regular file, and when it holds a lone carriage return; Windows line endings are accepted.
+- **airlock owns the title and body of its pull requests** and rewrites them whenever it finds one. Hand edits are lost; comments are not.
+- Left for later, listed in the findings: a hand-back that itself fails after a cost stop leaves a stale pull request; "time" includes the time a pull request waited for its owner; feedback read from an issue tracker.
