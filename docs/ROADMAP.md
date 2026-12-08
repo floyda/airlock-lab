@@ -49,7 +49,7 @@ Each piece gets its own design doc in `specs/`, written just before it is built.
 | 2 | **Test harness and sandboxes**: airlock harness (scenario format, runner, scorecard, twins, broken-build runner); sandbox image, worker and validator policies, launcher | Toy | The toy's hidden tests pass on the good build and every broken build fails, inside a validator sandbox; a worker told to find the hidden tests comes back with nothing | Done 2026-12-04 |
 | 3 | **Engine**: graph runner, repair loop, AC filter, ledger, budgets; GitHub plumbing (branches, pull requests); trajectory files and a live view. One toy ticket was run by hand first, to learn what to automate. | Toy | A toy ticket goes from queue to gate passed and a pull request, with a real worker and no manual step | Done 2026-12-05 (`spikes/2026-12-05-piece3-engine-proof.md`) |
 | 4 | **Harden the zones**: spend and tracking (a watchdog, an optional meter at the gateway, a sweeper), sealed scoring, nothing worker-written on the host, a pinned and recorded image | Toy | Every scripted attack in the suite fails with the whole loop running through real sandboxes; a worker stage's spend is on record however it ends; a build cannot read the hidden tests or write its own score. No real model is asked to attack anything | Done 2026-12-07 (`spikes/2026-12-07-piece4-hardening-proof.md`) |
-| 5 | **Licence demo**: in `licence-holdouts`, the signer and device twins, reference script and hand-checked vectors, scenarios, broken builds; then tickets through the finished factory | Demo | A file the Rust side issued has been checked by the Python side; the cost of each run is known; every airlock change the demo forced is recorded as a finding | 5a (hidden tests for the verifier and the issuer) done 2026-12-06; the rest not started. See the note below |
+| 5 | **Licence demo**: in `licence-holdouts`, the signer and device twins, reference script and hand-checked vectors, scenarios, broken builds; then tickets through the finished factory | Demo | A file the Rust side issued has been checked by the Python side; the cost of each run is known; every airlock change the demo forced is recorded as a finding | Slice A (the two command-line programs) done 2026-12-08 (`spikes/2026-12-08-piece5-licence-demo.md`); the service and the judge stage are the next slice. See the notes below |
 | later | Widen: agent team inside the worker, parallel tickets, fresh-tier rotation, dashboards and trends across runs | | Cost per verified merge can be quoted | |
 | later | Take it to work: Jira and GitLab adapters, a lane where a person approves every merge | | One engine runs both projects from one `lanes.yaml` | |
 
@@ -60,6 +60,10 @@ Each piece gets its own design doc in `specs/`, written just before it is built.
 - the tests for the service `licence-signd`, which need a harness that can run and reach a long-lived program;
 - the judge stage, and with it the judge's model family (still an open decision below);
 - an open question with the owner: a clause on how nesting levels are counted, and two boundary cases that would follow from it.
+
+**Piece 5, slice A (done 2026-12-08).** Each product was written by a worker in one run from one ticket and merged: `licence-verifier` (15 criteria, 185 of 185 hidden scenarios, $0.41) and `licence-issuer` (7 criteria, 105 of 105, $0.52). The joint lane passed on the two base branches: 206 of 206 scenarios, a licence the Rust side issued checked by the Python side. Of what piece 5a owed: the sandbox proof is paid (496 scenarios, 0 problems, on airlock `cee4bc1`), the 16 held-back issuer cases are generated, and the nesting question is closed in the specification (`87cdc38`). Because nothing failed, the feedback loop was then exercised on an ambiguous copy of the specification; that led to two changes in airlock the same day (counts to the worker, stop when stuck, hand back as a draft: `9871beb`; `airlock feedback`: `c2608ed`). The findings, what is not proven and what to settle before production use are in `spikes/2026-12-08-piece5-licence-demo.md`.
+
+**Next slice.** The service `licence-signd` (a harness that can start and reach a long-lived program); the judge stage and its model family; a worker that can stop and say the specification does not decide something; repository guidelines supplied by the project, with an optional lint stage; feedback read from an issue tracker.
 
 The machinery (pieces 2 to 4) is finished on a **toy project** before the demo resumes, so airlock is never tuned to the demo. The toy lives in `airlock/examples/toy/`; piece 3 gives it its own small repo and tickets.
 
@@ -103,13 +107,20 @@ The machinery (pieces 2 to 4) is finished on a **toy project** before the demo r
 | 2026-12-07 | A worker's commits leave its sandbox as **one bundle file**, which the host fetches into its own repository. This replaces "the host copies back only `.git`": the final review showed git run in a worker-written folder could run a command on the host. |
 | 2026-12-07 | A **stale image stops** `check`, `run` and `resume`; it is no longer a note. |
 | 2026-12-07 | On a metered lane a **streamed call whose reply never begins** is booked for its input only, after 60 seconds: the real gateway gives the meter no way to tell a dropped connection from an abandoned call. |
+| 2026-12-08 | **One ticket for each product**, judged on every criterion, in place of the design's three: hidden scenarios are shared between criteria, so a part of a product cannot be gated, and the first worker wrote the whole product anyway. |
+| 2026-12-08 | **Counts of failing checks cross to a worker** (for each unmet criterion, and in all): whole numbers only. A widening of the clean room, accepted by Andy. |
+| 2026-12-08 | **A run that is stuck, out of attempts or out of budget is handed back** as a draft pull request marked `[not passing]`, and holds its lane. |
+| 2026-12-08 | **Feedback is given to the run, not in a new ticket**: `airlock feedback RUN FILE` carries the same run on, on its branch and pull request. The answer to an unclear specification goes into the specification; the feedback points at it. |
+| 2026-12-08 | **A tool a ticket asks the worker to use is put in the dev image by hand before the run**; a worker's own image change is built only after its merge. |
 
 ## Open decisions
 
 | Decision | Needed by |
 |---|---|
-| Judge model family (used only for error-message quality and API shape) | Piece 5 |
-| How the compiler cache is shared between sandboxes | Piece 5 |
+| Judge model family (used only for error-message quality and API shape) | Piece 5, next slice |
+| How the compiler cache is shared between sandboxes | Carried forward on 8 December 2026 with numbers: a cold Rust build of the issuer takes 12 to 14 seconds with nothing shared. Decide when a product's cold build passes a few minutes |
+| Whether a ticket may be judged on part of a criterion (a ticket `scope`) | When a product is again split into tickets that share hidden scenarios |
+| Whether the scratch repo `licence-verifier-thin`, its lanes and the ambiguous specification are kept as a regression example | Andy |
 
 ## Not yet verified
 
