@@ -11,6 +11,8 @@ Entries 1 to 9 are about airlock. Entries 10 and 11 are about how the work was d
 **Smallest change.** A match that checks the named members and ignores the rest.
 **Held back meanwhile.** The code of every issuer refusal goes unchecked: a refusal is checked only as a refusal. The cases that turn only on which code a request gets are agreed by two readers but are not generated: 16 of them. Three criteria are tested only as "refused or not", and one in part. How much those criteria are worth as gates today is a question for the owner.
 
+**Closed, 8 December.** Piece 5b added `json_has`, a match on named members. Every issuer refusal is now checked on its code (73 scenarios), and the 16 cases that turn only on the code are generated. One gap remains, and it is a follow-up for airlock: the shape of a refusal's output (one line, a `message` member, no members beyond those the specification gives) cannot be stated, because `json_has` ignores every member it is not given.
+
 ## 2. Servers
 
 **Needed.** To test the service, `licence-signd`: start a long-lived program, wait until it is ready, send it HTTP requests (some of them at once), and stop it.
@@ -71,9 +73,13 @@ Entries 1 to 9 are about airlock. Entries 10 and 11 are about how the work was d
 
 A scenario id and a fixture name appear in a scorecard. They must never cross to a worker, because a name can describe what is being tested and a worker could use it to aim. Today the engine sends a worker only per-criterion verdicts, by criterion id. The hidden tests rely on that: they name scenarios and fixtures freely and are checked for it. Any future change that sends a worker more of a scorecard (a scenario's name, its input, a diff, a log line) breaks that reliance and needs the hidden tests renamed first.
 
+**Closed, 8 December.** Piece 5b decided it: a product's run-time dependencies go into the built folder by the product's own build, which may download from the lane's package hosts; the test sandbox still has no network. The first real verifier run (V-001-1, 8 December) was built and scored this way in a sandbox, against all 185 scenarios.
+
 ## What was proved, and what is owed
 
 The hidden tests were proved against six stub builds (three per side) so that every scenario can be seen to fail. The sandbox proof was run with airlock `main`'s launcher against an image that already holds the harness of the coming release, not of `main`. It is owed again, against that release's own launcher and image, after the release merges. Until then the sandbox proof shows that the scenarios work in a validator sandbox, but not that they work with `main` as it will stand.
+
+**Paid, 8 December.** The sandbox proof was run again on airlock `main` at `cee4bc1`, with its own launcher and image: 496 scenarios (verifier 185, issuer 105, and a system suite of 206 added since), 0 problems.
 
 ## About the process
 
