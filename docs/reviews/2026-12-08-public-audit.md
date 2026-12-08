@@ -233,3 +233,9 @@ Audited on 8 December 2026 by the same method as the six above: a fresh `git clo
 - **Push events:** every commit named in the recent push events is in the mirror.
 
 **Not checked.** The same gaps as for the six (see "What was not searched and why"): commits GitHub holds but no ref reaches (the events check is partial); traffic, alerts and rulesets; and anything only in a local clone. `airlock-toy` has no hidden tests, so there was no id search to make.
+
+## Correction to finding 8, 8 December 2026 (found by the final reader)
+
+Finding 8 said that no scenario, input or expected output is in the plan. That was measured by matching lines of the hidden tests' files word for word, and the measure missed something. The same plan (`docs/plans/2026-12-06-piece5a-holdouts-plan.md`, Tasks 10 and 11) holds the brief given to the writer of the cases: a table that says, criterion by criterion, which kinds of case each must have, down to particular values, and one worked example case with its inputs. No scenario file and no expected result is in it, but a reader learns what the tests try.
+
+This is more than "part of the method". The decision to leave it was made on the earlier, narrower description, so it is put to Andy again. The tool's pages now claim only that the scenario files and their expected results are private, and name this plan.
