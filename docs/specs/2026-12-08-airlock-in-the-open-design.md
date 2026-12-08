@@ -15,7 +15,8 @@ The model is `floyda/ntsb-probable-cause`: a README that makes the argument and 
 3. An audit of every commit of every repository that is to be public has been read by Andy, and everything it found is dealt with.
 4. airlock has a licence, a security policy, secret scanning and its default tests running in CI.
 5. The notebook repository is renamed and its links are right.
-6. Andy has a short, ordered list of what to make public and in what order. Making them public is his action, not part of this work.
+6. airlock has a tagged release, and the notebook holds an outline for a project page on floyda.dev.
+7. Andy has a short, ordered list of what to make public and in what order. Making them public is his action, not part of this work.
 
 ## The repositories
 
@@ -98,7 +99,21 @@ Rules for all of them:
 4. The licence, security policy, scanning and CI; the toy test's clean-up.
 5. The notebook's rename and README; the other repositories' READMEs.
 6. A final read of everything by a reader who has not seen the project, asked to find what a stranger would not understand or would not believe.
-7. The ordered list for Andy of what to make public.
+7. A tagged release of airlock, and the outline for the project page.
+8. The ordered list for Andy of what to make public.
+
+## Later: a project page on floyda.dev
+
+Andy will eventually want a page for airlock like `https://floyda.dev/projects/ellery/`: a first-person essay of about 1,200 words in numbered sections (how it began, what it is, where it stands, what was built and the calls made, how the numbers are known to hold, what is not done, how the work was done, a summary), with a line giving the date, the repository and the release its figures come from.
+
+It is not built in this piece: it lives in the site's own repository and is in Andy's voice. This piece is shaped so that it can be written from what is here without new research:
+
+- the README's results table and its "not proven" list are the page's "where it stands" and "what isn't done yet";
+- the four diagrams can be reused as they are;
+- `decisions.md` and the notebook's findings are "the calls I made" and "how I know";
+- airlock gets a tagged release when the documents are done, so the page's figures can name the version they come from.
+
+The last step of this piece leaves an outline for that page in the notebook, section by section, each with the facts and links it would draw on. The prose is left to Andy.
 
 ## Not in this piece
 
