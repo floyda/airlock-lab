@@ -1,6 +1,6 @@
 # Piece 5 design: the licence demo, slice A (the two command-line programs)
 
-Status: approved by Andy, 7 December 2026.
+Status: approved by Andy, 7 December 2026. Amended the same day, during the build of the airlock changes: the section "Changed during the build" at the end lists what moved, and the text above is brought into line with it.
 Part of `docs/ROADMAP.md`, piece 5. Follows piece 4 (`docs/spikes/2026-12-07-piece4-hardening-proof.md`) and piece 5a (`docs/specs/2026-12-05-piece5a-holdouts-design.md`, `docs/reviews/2026-12-06-piece5a-airlock-findings.md`).
 
 ## Goal
@@ -29,7 +29,7 @@ A licence file issued by the Rust program is checked by the Python program. Both
 | Decision | Why |
 |---|---|
 | Slice A: command-line programs first. | The shortest route to "Rust issued it, Python checked it". The service needs a harness extension of its own. |
-| Two product repos, one per language. | No agent and no worker ever spans the Rust and Python sides. Each repo has its own lane, images and tickets. |
+| Two product repos, one per language. | No agent and no worker ever spans the Rust and Python sides. Each repo has its own lane and images. |
 | Each project defines two images, a dev image and a run image, on top of the airlock base. | The environment belongs to the project, not to airlock. The program is scored where it will run, not where it was built. |
 | The host builds both images from the base branch only. | A worker cannot change the environment its own work is scored in. A worker may propose an image change in its pull request; it takes effect after Andy merges it. |
 | Workers pull dependencies from the package hosts. | Andy's call. No merge-and-rerun cycle for a new dependency, and little is seeded by hand. |
@@ -39,18 +39,21 @@ A licence file issued by the Rust program is checked by the Python program. Both
 | The cross-product tests belong to `licence-holdouts`, run by a lane with no worker. | Neither worker sees them. They test what is merged, not what a worker claimed. |
 | Three tickets per product, a review and merge between each. | It is how airlock will really be used: later tickets build on merged work. Runs stay bounded. |
 | Subscription credential, metered: $50 a ticket, $100 a day. | Andy's call. |
+| Nothing the host takes its instructions from lives in a repo a worker commits to. | Andy's call, 7 December. In real use tickets come from a tracker, and the spec is the contract both products must keep: one copy, which neither can change. The lane file, the tickets and the spec stay with the operator; only the image definitions stay in the project, and a change to one is flagged in the pull request. |
 
 ## The repos
 
 | Repo | Holds | Written by |
 |---|---|---|
-| `floyda/licence-verifier` | The Python verifier, its lane file, two image definitions, tickets, a pinned copy of `licence-spec` | `airlock init`, a few configuration lines by hand, then workers |
+| `floyda/licence-verifier` | The Python verifier, its build script and lock file, two image definitions, a copy of the project contract | `airlock init`, a few lines in the image definitions by hand, then workers |
 | `floyda/licence-issuer` | The Rust issuer, the same layout | The same |
-| `floyda/licence-holdouts` | The hidden tests (`verifier/`, `issuer/`), a new `system/` suite, and the lane file for the `system` lane | By hand and by the piece 5a tools; never seen by a worker |
+| `floyda/licence-holdouts` | The hidden tests (`verifier/`, `issuer/`) and a new `system/` suite | By hand and by the piece 5a tools; never seen by a worker |
+| `floyda/licence-demo` (the planning repo) | The operator's side of the demo: one lane file holding the `verifier`, `issuer` and `system` lanes, and the tickets, in `factory/`. The run records sit beside the lane file and are ignored by git | By hand |
+| `floyda/licence-spec` | The contract. Airlock hands each worker the checkout on this machine, and records its commit on every run | Already written |
 
 All private under `floyda`, `user.email` set per repo to the no-reply address, GitHub Actions off in both product repos (a workflow on the base branch would run a worker's scripts on GitHub's runners).
 
-**What is hand-written in a product repo, and nothing else:** the lane file's values, the lines of the two image definitions that name a toolchain or runtime, the pinned spec copy (a copy, with the commit it came from), the tickets, and a `README.md` that says what the repo is. The build script, the package manifest, the lock file and all source are the worker's.
+**What is hand-written in a product repo, and nothing else:** the lines of the two image definitions that name a toolchain or runtime, and a `README.md` that says what the repo is. The build script, the package manifest, the lock file and all source are the worker's. The lane file, the tickets and the spec are not in a product repo at all.
 
 ## Changes to airlock
 
@@ -67,23 +70,23 @@ One module holds the contract as data: what a project repo must provide for a la
   - the package hosts that are open, and that every dependency must be in a committed lock file;
   - that the two image definitions may be changed in the pull request, and that a change takes effect only after it is merged;
   - the entry points the tests will call (from the hidden tests' project file; names and paths only).
-- **`airlock check`**, which reports each missing or wrong item in the contract's own words, before anything starts.
+- **`airlock check`**, which reports a lane whose image definitions are missing, malformed or not built, an entry point a worker cannot be told, a package host that is the model's own, and a lane file kept inside the repo it runs. (It does not check every item of the contract: a missing spec folder is a problem at load, and a missing lock file is not checked.)
 
-`airlock init DIR` writes: a lane file with every field and a comment on each, the two image definitions holding only a `FROM` of the airlock base, a build command that fails with "no build yet", empty `tickets/` and `spec/` folders, and the contract document.
+`airlock init PROJECT_DIR --lanes LANE_FILE` writes into the project the two image definitions (each only a `FROM` of the airlock base), a build command that fails with "no build yet", the contract document and a `.gitignore`; and, at a place outside the project, a lane file with every field and a comment on each, and an empty tickets folder. It refuses a lane file inside the project, and writes everything or nothing.
 
 ### 2. Two images per lane
 
-A lane gains `images: {dev: PATH, run: PATH}`, paths inside the repo.
+A lane gains `images: {dev: PATH, run: PATH}`, paths inside the repo. A definition begins `ARG AIRLOCK_BASE` and `FROM ${AIRLOCK_BASE}`, has no other `FROM`, and is built with no build context, so it cannot copy files from the repo. `ENV` lines in a definition do not reach a sandbox: programs go on the default path, and anything else is set by the build command.
 
 - The host reads both definitions from the **base branch** in its own clone, never from a ticket branch, and builds them with Docker. Their content is what Andy merged, and is trusted as such.
 - Each must start from the current airlock base image. After the build airlock checks that the harness inside is the shipped one (the existing hash label) and refuses the image otherwise.
-- Built images are named by lane and by a hash of the definition and the base image. `check` reports a lane whose image is missing or out of date with the base branch, and `run` and `resume` start nothing until it is rebuilt. A new command builds a lane's images.
+- A built image is named by its content: a hash of the definition, the base image's id and the harness. Two lanes with the same definition share one image, and rebuilding the base means building the layers again. `check` reports a lane whose image is missing or out of date with the base branch, and `run` and `resume` start nothing until it is rebuilt. `airlock images --lane NAME` builds a lane's images. Each stage of a run names the images again from the base commit in the host's own clone, so a resumed run never uses a stale one.
 - The worker sandbox and the build sandbox use the dev image. The test sandbox uses the run image.
 - A lane with no `images` runs on the airlock base for all three, as today. The toy stays as it is.
 
 ### 3. Package hosts
 
-A lane gains `packages: [HOST, ...]`. The hosts are added to the network policy of the worker sandbox and the build sandbox, for downloads only where the gateway can hold that. The test sandbox's policy is unchanged: no network.
+A lane gains `packages: [HOST, ...]`. The hosts are added to the network policy of the worker sandbox and the build sandbox, for `GET` and `HEAD` only, on port 443, to every program in them. The test sandbox's policy is unchanged: no network.
 
 The build already runs in its own sandbox, from the commit, with no model credential. With the lock file committed, that build pulls exactly what the worker's lock file names. The built folder then holds the program and its dependencies, and is carried to the test sandbox the way it is today (the archive, unpacked under the seal). `build.max_mb` is raised in the lane where a product needs it.
 
@@ -99,7 +102,7 @@ A lane may name `inputs:` in place of `repo:`: a list of product repos, each wit
 
 Such a lane has no tickets and no credential. `airlock run --lane NAME` runs it once; each run is recorded like any other, at no model cost.
 
-The harness's project file gains a way to say which built folder an entry point comes from, so one suite can call programs from two products.
+The harness needs no change for this: each input's built folder is unpacked at `/sandbox/built/<input name>`, and the hidden tests' entry points name that folder first. A joint lane has a fixed three-stage run (`gather`, `assemble`, `verdict`), not a graph in the lane file, and is not resumed: it is run again.
 
 ### 5. Matching named members of a JSON document
 
@@ -107,11 +110,11 @@ The harness gains a match that checks the named members of a JSON document and i
 
 ### 6. The pull request
 
-The body airlock writes gains: each gate criterion with `met` or `not met`; iterations, cost and time; what the lock file added or changed; a plain flag when an image definition is changed; the worker's closing summary. Criteria ids only, as today; nothing from a scorecard.
+The body airlock writes gains: which specification the work was built against (its commit and a hash); a bold line when the commit changes an image definition; and, on a lane that names its lock file, whether that file changed and by how many lines (airlock cannot know a lock file's name or format without knowing the language). The worker's closing summary is set in a block quote and marked as the worker's own words. Criteria ids only, as today; nothing from a scorecard.
 
 ### 7. Waiting for the merge
 
-`airlock run` starts nothing while the lane's previous ticket has a passed run whose pull request is not merged, and says which. For a GitHub lane it asks GitHub for the pull request's state (a squash merge leaves no ancestry to read); for a local lane it reads the base branch. A ticket named on the command line is held to the same rule. The `system` lane builds from base branches, so it tests reviewed work by construction.
+`airlock run` starts nothing while another ticket of the lane has a passed run whose pull request is still **open**, or cannot be asked about, and says which. A merged or a closed pull request holds nothing back: closing is a review outcome, and its follow-up ticket must be able to start. For a GitHub lane it asks GitHub for the pull request's state (a squash merge leaves no ancestry to read); for a local lane a pull request counts as merged once its branch is in the base branch. Naming the same ticket again is never held by its own pull request, a resume is not held, and lanes do not hold each other back. The `system` lane builds from base branches, so it tests reviewed work by construction.
 
 ## The system suite
 
@@ -122,7 +125,7 @@ The body airlock writes gains: each gate criterion with `met` or `not met`; iter
 - **Rejecting cases**, limited to what composition allows: the right file on another device, at a clock after its end or before its start, and with the signing key not among the trusted keys.
 - The suite is proved the way the others were: `airlock-harness validate`, and every case fails against the trivial stubs.
 
-The lane file for the `system` lane lives in `licence-holdouts`, with its `.airlock/` run files beside it and ignored by git.
+The `system` lane is in the demo's one lane file, in the planning repo's `factory/` folder, beside the `verifier` and `issuer` lanes; its `holdouts` setting points at `licence-holdouts/system`.
 
 ## Tickets
 
@@ -185,3 +188,20 @@ The `system` lane is run after V-001 and I-001 are both merged, and again after 
 | A Rust build from nothing does not fit the stage limit or `build.max_mb`. | Measured on I-001 before the limits are trusted; both are lane settings. |
 | The run image lacks something the program needs at run time. | The build must leave a self-contained folder, and the worker's brief says so. A failure shows as a failed gate with the build passing; the fix is an image change Andy merges. |
 | A ticket's gate holds a case that needs a later ticket's work. | Checked against the coverage map in the plan, before any run. |
+
+## Changed during the build
+
+Decided on 7 December 2026 while the airlock changes were built and reviewed. The findings page (`docs/reviews/2026-12-07-piece5b-airlock-changes.md`) gives the evidence for each.
+
+| What changed | From | To | Why |
+|---|---|---|---|
+| Where the host's instructions live | Lane file, tickets and a pinned spec copy in each product repo | With the operator, outside any repo a worker commits to | Andy's decision after the final review: a worker's commit could otherwise change the rules of later runs, and in real use tickets come from a tracker and the spec is a shared contract |
+| The spec | A folder in the repo, exported from the base branch | A folder on the host; each run records its hash and commit | The same decision |
+| An image's name | By lane | By content | Two lanes with one definition share an image |
+| How a definition is built | Not said | With no build context | A definition cannot pull in files a worker wrote |
+| What holds the next ticket back | A pull request not merged | A pull request still open | A closed pull request's follow-up must be able to start |
+| What the pull request says about dependencies | What the lock file added or changed | Whether the named lock file changed, by lines | Airlock does not know a lock file's format |
+| The joint lane's graph | In the lane file | Fixed, in code | Nothing about it varies yet |
+| Two programs in one suite | A new field in the hidden tests' project file | A folder per input | No harness change needed |
+| Package hosts | "Downloads only where the gateway can hold that" | `GET` and `HEAD` only, enforced | Measured: the gateway's own read-only setting let an upload through |
+
