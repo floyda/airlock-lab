@@ -4,13 +4,13 @@ Status: draft for Andy's approval, 8 December 2026. Agreed in conversation the s
 
 ## Goal
 
-airlock is built in the open. A visitor to its repository learns what it is, why it is designed as it is, what has been measured and what went wrong, and can check each claim. Every kind of reader has a document written for them. The repositories are fit to be public, and Andy makes each one public himself.
+airlock is built in the open. A visitor to its repository learns what it is, why it is designed as it is, and the few things that stood out from building it, and can check each claim. The reader is not walked through the journey or through every decision: the full trail is in the notebook for whoever wants it. Every kind of reader has a document written for them. The repositories are fit to be public, and Andy makes each one public himself.
 
 The model is `floyda/ntsb-probable-cause`: a README that makes the argument and publishes the results that went against expectation, every claim pointing at evidence, the working record public, the exploratory work in a second repository, and the basics in place (a licence, a security policy).
 
 **Done when:**
 
-1. airlock's README tells the story to someone who has never seen the project, with four diagrams, the measured results and what is not proven.
+1. airlock's README tells someone who has never seen the project what it is, why it is built this way and what was learned, with four diagrams, in a length that can be read in one sitting.
 2. Each of the six readers below has a document, linked from the README, that answers what they came for.
 3. An audit of every commit of every repository that is to be public has been read by Andy, and everything it found is dealt with.
 4. airlock has a licence, a security policy, secret scanning and its default tests running in CI.
@@ -43,9 +43,17 @@ Written for the engineer who has never heard of the project, and the main work o
 
 1. **What it is**, in three sentences.
 2. **The question it tests**: can a worker in a sandbox build real software against tests it never sees, what does it cost, and what does a person still have to do?
-3. **What was measured**, as a table from the notebook's findings, each row linked to its evidence. The results that went against expectation are in it and are not softened: the feedback loop was not exercised until the specification was made ambiguous on purpose; a smaller model was not cheaper; the ticket's wording did not change correctness; the hidden tests were the cost.
+3. **What stood out**: five or six learnings, each a sentence or two with one figure and one link to its evidence. Chosen for what a reader would not have guessed, and not softened where they went against expectation. As things stand:
+   - the specification did the work: neither the ticket's wording nor the size of the model changed whether the code was right;
+   - the cost is the hidden tests, not the model: days against cents;
+   - nothing failed, so the feedback loop went untested until the specification was made ambiguous on purpose;
+   - a worker told only how many checks fail can still say exactly what is unclear, and was right both times;
+   - an unclear specification costs the wait for its owner, not the rework: once it was answered, the fix took seconds;
+   - a smaller model was not cheaper.
+
+   One small table of the runs behind them follows; the full table stays in the notebook's findings.
 4. **Why it is designed this way**: four diagrams, each followed by the decision it shows and the reason for it.
-5. **What is not proven**, taken from the findings.
+5. **What is not proven**: the three or four gaps that matter most, with a link to the full list.
 6. **Where to go next**: one line for each reader, linking their document.
 
 **The diagrams**, in Mermaid, so that GitHub draws them and they stay as text beside the code:
@@ -69,7 +77,7 @@ In airlock's `docs/`, each linked from the README and each opening with who it i
 | The operator | How to run it on my machine, and what it costs | `getting-started.md` (what is needed, the toy ticket from nothing to a pull request); `operating.md` (the lane file, each command, feedback and resume, the meter and costs, what to do when a run stops) |
 | The project owner | What my repository must supply, and what I do at review | `your-project.md` (the specification, the hidden tests and how they are written and proved, the images, repository guidelines, reading a pull request, giving feedback); `project-contract.md` stays the generated reference |
 | The security reader | What stops a worker cheating or getting out | `clean-room.md` (each zone and what it can reach; each claim with the test that proves it; what is not claimed; what was measured about the sandbox); `SECURITY.md` for reports |
-| The contributor, and an agent working on it | How it fits together and how to change it | `architecture.md` (the packages, a run from start to end, the ledger, where each rule lives); `interfaces.md` as now; `decisions.md` (the dated decisions, with the reason for each); `CONTRIBUTING.md`; `CLAUDE.md` |
+| The contributor, and an agent working on it | How it fits together and how to change it | `architecture.md` (the packages, a run from start to end, the ledger, where each rule lives); `interfaces.md` as now; `decisions.md` (the ten or so decisions that shape it, with the reason for each); `CONTRIBUTING.md`; `CLAUDE.md` |
 | A colleague weighing a trial | Whether to try it on real work | `trying-it-at-work.md` (what it needs from a team, what it costs to set up, what must be settled first, what is unproven) |
 
 Rules for all of them:
@@ -77,9 +85,10 @@ Rules for all of them:
 - Every figure and every claim of "proven" links to a test, a results page or a run.
 - Nothing is described that the code does not do. What is planned is under a heading that says so.
 - Plain words, short sentences, no jargon the page has not explained.
+- **Learnings before history.** A page says what is true now and what was learned, and links to the notebook for how it came to be. No page retells the build piece by piece, and none lists every decision or every finding. If a reader has to scroll past the journey to reach the point, the page is wrong.
 - `docs/openshell-notes.md` and `docs/meter.md` stay as reference and are linked from `operating.md` and `clean-room.md`.
 
-`decisions.md` is made from the dated table in the notebook's `ROADMAP.md`, which then points to it. One page, not a file for each decision.
+`decisions.md` holds only the decisions that shape airlock, about ten, each with what was chosen, what was turned down and why. It is not the dated table in the notebook's `ROADMAP.md`, which stays there as the full record and is linked from the foot of the page.
 
 ## Making the repositories fit to be public
 
@@ -98,7 +107,7 @@ Rules for all of them:
 3. The documents for each reader.
 4. The licence, security policy, scanning and CI; the toy test's clean-up.
 5. The notebook's rename and README; the other repositories' READMEs.
-6. A final read of everything by a reader who has not seen the project, asked to find what a stranger would not understand or would not believe.
+6. A final read of everything by a reader who has not seen the project, asked to find what a stranger would not understand or would not believe, and anything that reads as a diary where a learning was wanted.
 7. A tagged release of airlock, and the outline for the project page.
 8. The ordered list for Andy of what to make public.
 
@@ -108,12 +117,12 @@ Andy will eventually want a page for airlock like `https://floyda.dev/projects/e
 
 It is not built in this piece: it lives in the site's own repository and is in Andy's voice. This piece is shaped so that it can be written from what is here without new research:
 
-- the README's results table and its "not proven" list are the page's "where it stands" and "what isn't done yet";
+- the README's learnings and its "not proven" list are the page's "where it stands" and "what isn't done yet";
 - the four diagrams can be reused as they are;
 - `decisions.md` and the notebook's findings are "the calls I made" and "how I know";
 - airlock gets a tagged release when the documents are done, so the page's figures can name the version they come from.
 
-The last step of this piece leaves an outline for that page in the notebook, section by section, each with the facts and links it would draw on. The prose is left to Andy.
+The last step of this piece leaves an outline for that page in the notebook, section by section, each with the facts and links it would draw on. Like the README, it leads with what stood out, not with the order things happened in. The prose is left to Andy.
 
 ## Not in this piece
 
