@@ -112,7 +112,7 @@ These rules apply to every JSON text in this specification: the header, the payl
 - The text is strict JSON (RFC 8259) in strict UTF-8: no byte-order mark, no invalid UTF-8, and no `\u` escape that decodes to an unpaired surrogate. `NaN`, `Infinity` and other non-JSON literals are not allowed.
 - Every value this specification calls a plain integer is a JSON number written as a plain integer (section 2). `1767225600.0`, `1.7672256e9` and `-1` are not plain integers. `true` and `false` are never integers.
 - Members not listed in this specification are not allowed.
-- Implementations must cope with unusual JSON, such as a very long run of digits or very deep nesting, without crashing. Such a text is malformed.
+- Implementations read integers from their text, so that a very long run of digits is reported by the rules here and never crashes a parser. A number that is not a plain integer (section 2) is never an integer, whatever its value: `1.0` is not. Very deep nesting is malformed, and never crashes a parser.
 
 The verifier does not require canonical form: the order of members and the whitespace inside a decoded header or payload do not matter. A verifier compares decoded string values; how a string is escaped in the text does not matter. (The file itself has no whitespace, because every part is base64url.)
 
@@ -176,7 +176,7 @@ The verifier runs these checks in order and **stops at the first failure**. That
 | 3 | `alg` is exactly `"Ed25519"` and `typ` is exactly `"licence+jws"`. | `BAD_ALG` |
 | 4 | `kid` is the key ID of a key in the trusted key set. | `UNKNOWN_KEY` |
 | 5 | The signature is valid, under that key, over the signing input exactly as received. | `BAD_SIGNATURE` |
-| 6 | The payload decodes to a JSON object with a member `v` that is an integer. | `MALFORMED` |
+| 6 | The payload decodes to strict UTF-8 JSON, is an object with no duplicate member names, and has a member `v` that is a plain integer no greater than 9007199254740991. The no-duplicate-names rule applies to every object in the payload, not only the outermost. Of the other rules of sections 3.7 and 3.8, only the nesting limit applies at this check. | `MALFORMED` |
 | 7 | `v` is a supported format version. Version 1 is the only one. | `UNSUPPORTED_VERSION` |
 | 8 | The payload follows sections 3.4, 3.7 and 3.8. | `MALFORMED` |
 | 9 | `dev` equals this device's ID. | `WRONG_DEVICE` |
