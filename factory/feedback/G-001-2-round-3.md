@@ -1,0 +1,1 @@
+You were right about what is still open: the specification did not say how deep nesting may go. Section 3.7 of `SPEC.md` now gives the limit and says how levels are counted. Read its last rule again and bring the verifier into line with it. Nothing else in the specification has changed, and your reading of check 6 stands.

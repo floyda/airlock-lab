@@ -19,3 +19,7 @@ Run G-001-2 ended `worker_stuck` and its draft pull request named two places the
 - the last rule of section 3.7 says again that integers are read from their text, and that a number not written as a plain integer is never one. The nesting limit is still not a number.
 
 Everything else in the list above is still blurred.
+
+## After the second hand-back (8 December)
+
+Round 2 of G-001-2 used every attempt with one check still failing. The worker named the place: the specification says deep nesting is malformed but not how deep. Answered in section 3.7: the limit is 16 levels, counted as the real specification counts them. The other blurred places stand.
