@@ -196,3 +196,10 @@ Clean in one line each: **`licence-spec`**, **`licence-issuer`**: nothing beyond
 - **GitHub-side content not reachable by the API calls above**: traffic and insights, Dependabot or code-scanning alerts, repository rulesets, and anything in the owner's account rather than the repositories (gists, Codespaces, Projects).
 - **The content of `refs/pull/*/merge`** in `licence-verifier-thin` was scanned with `git grep` (step 2), but these refs are test merges GitHub makes and may change; they were scanned as they stood on 8 December 2026.
 - **Names of people** were searched by word lists and by reading; a name that is also an ordinary English word could be missed.
+
+## Andy's decisions, 8 December 2026
+
+- **Finding 8 (part of the hidden tests in a plan):** leave. The clean-room page says "no test is public", not "nothing of the hidden tests is public".
+- **Finding 1 (session links):** leave.
+- **Finding 2 (machine paths):** not to stay. On `main` every such path is now written `<workspace>` or `<scratchpad>` (examples quoted in this report included). The old text is still in the notebook's history; whether to rewrite that history is on the list for going public.
+- **Finding 3 (`airlock-toy`):** publish it with the rest, after the same audit.
