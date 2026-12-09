@@ -41,7 +41,7 @@ Start with [the roadmap](docs/ROADMAP.md): the whole project on one page, with i
 | [licence-verifier-thin](https://github.com/floyda/licence-verifier-thin) | Scratch: the experiments with a one-line ticket, a smaller model and an ambiguous specification. |
 | [airlock-toy](https://github.com/floyda/airlock-toy) | The small repository airlock's own example and tests use. |
 
-The worked example's hidden tests are in a repository that stays private while the example is in use. The scenario files and their expected results are not public. How the tests were built is: [the plan for them](docs/plans/2026-12-06-piece5a-holdouts-plan.md) holds the builder's code and the brief given to the writer of the cases, which lists, criterion by criterion, the kinds of case each must have.
+The worked example's hidden tests are in a repository that stays private while the example is in use. The scenario files and their expected results are not public. How the tests were built is: [the plan for them](docs/plans/2026-12-06-piece5a-holdouts-plan.md) holds the builder's code. The brief given to the writer of the cases (the plan's Tasks 10 and 11), which listed the kinds of case for each criterion, was taken out of this repository's history before it was made public, and stays private with the hidden tests.
 
 ## A record, not a manual
 

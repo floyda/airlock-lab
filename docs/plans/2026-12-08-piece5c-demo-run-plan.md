@@ -81,7 +81,7 @@ If a newly written scenario cannot fail on any issuer stub, that is a finding ab
 
 - [ ] **Step 6: A review of the generator change** by a fresh reviewer (read only): does any of the 16 new scenarios say more than its case does, or less; could the `json_has` expectation be met by a refusal with the wrong code. Fix what is Important.
 
-- [ ] **Step 7: Clear up and push.** Confirm `git -C ../licence-holdouts-cases log -1 --format=%H` is an ancestor of `licence-holdouts`'s `main`, then remove `licence-holdouts-cases`, every `<scratchpad>*` folder and the session scratchpad's `5a-lead/` folder. Commit in `licence-holdouts` ("Round 10; the 16 refusal-code cases are in; proofs over 290 scenarios"), record in `authoring/derivations/NOTES.md` which airlock commit and image the sandbox proof ran against, and `git push origin main`. Update the airlock findings page in the planning repo: entry 1 (matching a JSON document whole) and entry 3 (run-time dependencies) are closed, with the commits.
+- [ ] **Step 7: Clear up and push.** Confirm `git -C ../licence-holdouts-cases log -1 --format=%H` is an ancestor of `licence-holdouts`'s `main`, then remove `licence-holdouts-cases`, every `5a-reader-b-*` folder under the scratch folder and the session scratchpad's `5a-lead/` folder. Commit in `licence-holdouts` ("Round 10; the 16 refusal-code cases are in; proofs over 290 scenarios"), record in `authoring/derivations/NOTES.md` which airlock commit and image the sandbox proof ran against, and `git push origin main`. Update the airlock findings page in the planning repo: entry 1 (matching a JSON document whole) and entry 3 (run-time dependencies) are closed, with the commits.
 
 ---
 

@@ -117,7 +117,7 @@ No finding needs a history rewrite or a rotated credential.
 ### 2. Machine paths in the planning repository (decision needed)
 
 - **Repository.** `licence-demo` only. History: 62 lines with `/Users/`, 11 with `/private/tmp`. On `main`: 40 lines in seven plans. No other repository has any.
-- **Examples.** `docs/plans/2026-12-04-piece2-harness-sandboxes-plan.md:74` (`cd <workspace>/airlock`); `docs/plans/2026-12-06-piece5a-holdouts-plan.md:18` (the local path of the hidden-test repository); `docs/plans/2026-12-05-piece4-hardening-plan.md:285` (a `<scratchpad>/…/scratchpad/…` path).
+- **Examples.** `docs/plans/2026-12-04-piece2-harness-sandboxes-plan.md:74` (`cd <workspace>/airlock`); `docs/plans/2026-12-06-piece5a-holdouts-plan.md:18` (the local path of the hidden-test repository); `docs/plans/2026-12-05-piece4-hardening-plan.md:285` (a path into the session's scratch folder).
 - **What it is.** Only two prefixes occur: `<workspace>` (66 occurrences) and `<scratchpad>/<a local session folder id>/scratchpad` (10). They reveal the macOS user name `floyda` (the same as the GitHub handle), the user id 501, the workspace folder and a local Claude Code session folder id. That id is a folder name on this machine, not a link and not a credential.
 - **How sure.** Certain.
 - **Proposed remedy: leave.** Nothing in them is not already public through the handle. The plans are the working record, and the paths make the commands in them exact. Rewriting would cost the planning repository's whole history for no gain in privacy.
@@ -239,3 +239,7 @@ Audited on 8 December 2026 by the same method as the six above: a fresh `git clo
 Finding 8 said that no scenario, input or expected output is in the plan. That was measured by matching lines of the hidden tests' files word for word, and the measure missed something. The same plan (`docs/plans/2026-12-06-piece5a-holdouts-plan.md`, Tasks 10 and 11) holds the brief given to the writer of the cases: a table that says, criterion by criterion, which kinds of case each must have, down to particular values, and one worked example case with its inputs. No scenario file and no expected result is in it, but a reader learns what the tests try.
 
 This is more than "part of the method". The decision to leave it was made on the earlier, narrower description, so it is put to Andy again. The tool's pages now claim only that the scenario files and their expected results are private, and name this plan.
+
+## After the audit, 9 December 2026
+
+Andy chose to rewrite this repository's history before publication. Tasks 10 and 11 of the plan for the hidden tests, and this machine's paths, were removed from every commit. Commit hashes quoted in this report, and line numbers in that plan after line 4266, are from before the rewrite and no longer resolve. Findings 8 (as corrected) and the one on machine paths are closed by it.

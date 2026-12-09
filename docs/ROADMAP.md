@@ -117,6 +117,7 @@ The machinery (pieces 2 to 4) is finished on a **toy project** before the demo r
 | 2026-12-08 | **Two repositories in the open**: `airlock` (the tool, generic, learnings first) and `airlock-lab` (this notebook, the full trail). The hidden tests stay private until the worked example is retired. airlock's pages may link only to the notebook; the generic check excuses the address of such a link and nothing else. |
 | 2026-12-08 | **Diagrams are drawn by a script** (`tools/draw_diagrams.py`) as light and dark SVG files, not left to Mermaid's layout. |
 | 2026-12-08 | airlock's pages claim only that **no scenario file is public**: the plan for the hidden tests, with the kinds of case for each criterion, is in this notebook. Whether it stays is Andy's decision before publication. |
+| 2026-12-09 | Andy's decision: the brief to the writer of the cases (Tasks 10 and 11 of the plan for the hidden tests) and this machine's paths were removed from this notebook's history before publication. Every commit hash here changed; hashes quoted in earlier notes are from before. The repository was pushed fresh, so the old history is not on the public one. |
 
 ## Open decisions
 

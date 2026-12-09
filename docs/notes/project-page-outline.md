@@ -44,7 +44,7 @@ About ten decisions, each with its reason and link: airlock `docs/decisions.md`;
 - What the clean room claims, each with its test: airlock `docs/clean-room.md`; [the hardening proof](../spikes/2026-12-07-piece4-hardening-proof.md).
 - Cost figures are the meter's and Claude Code's own, at API prices; run ids are in the findings' table.
 - The honest limits: one run per comparison; the runs were made before the code was public; a later run by a worker that can search the web is not a clean test.
-- What of the hidden tests is public: no scenario file; the plan for them, including the kinds of case for each criterion ([audit, finding 8 and its correction](../reviews/2026-12-08-public-audit.md)).
+- What of the hidden tests is public: no scenario file, and not the brief to the writer of the cases (removed from the notebook's history on 9 December); the plan for them, with the builder's code, is ([audit, finding 8 and its correction](../reviews/2026-12-08-public-audit.md)).
 
 ## 06 What isn't done yet
 

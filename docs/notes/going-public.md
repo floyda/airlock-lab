@@ -2,12 +2,12 @@
 
 For Andy to carry out. Nothing in the work so far made a repository public; all eight are private on 8 December 2026. The audit behind this list is [`docs/reviews/2026-12-08-public-audit.md`](../reviews/2026-12-08-public-audit.md).
 
-## Decide first
+## Decided, 9 December 2026
 
-1. **The plan for the hidden tests** ([`docs/plans/2026-12-06-piece5a-holdouts-plan.md`](../plans/2026-12-06-piece5a-holdouts-plan.md)). It holds the builder's code and the brief given to the writer of the cases, which lists the kinds of case for each criterion and one whole case. The decision on 8 December was to leave it, but it was made on a narrower description (see the correction at the foot of the audit). Choose again: leave it (the pages already say exactly what is and is not public); rewrite this repository's history to remove the plan or its Tasks 10 and 11; or hold this repository back until the hidden tests are published.
-2. **Machine paths in this repository's history.** They are gone from `main` (written `<workspace>` and `<scratchpad>`) but are in earlier commits. Leave them, or rewrite history. If item 1 needs a rewrite, do both in one pass.
+1. **The plan for the hidden tests.** Andy chose to rewrite this repository's history: Tasks 10 and 11 of [`docs/plans/2026-12-06-piece5a-holdouts-plan.md`](../plans/2026-12-06-piece5a-holdouts-plan.md) (the brief to the writer of the cases) are gone from every commit. The builder's code and the stubs in the same plan stay, as decided on 8 December.
+2. **Machine paths** are gone from every commit (written `<workspace>`, `<scratchpad>`, `<home>`).
 
-A rewrite changes every commit hash in this repository from 4 December on. Nothing outside it links to those hashes. It must be done before the repository is public, and the old clone thrown away.
+Every commit hash in this repository changed. The rewritten history was pushed to a new GitHub repository of the same name; the old one was renamed and stays private, so no old commit can be fetched from the public one. Five repositories (rows 1 to 4 below) were made public on 9 December at Andy's request.
 
 ## The order
 
