@@ -50,3 +50,14 @@ The alternative that keeps the design's promise is not to open a merge request f
 A self-hosted instance; an older GitLab; a pipeline whose jobs really execute (this account cannot run CI without identity verification); protected variables; merge trains.
 
 Everything made for the measurements (four branches, three merge requests, now closed) was removed. The project keeps a one-job `.gitlab-ci.yml` on `main`, for the real test.
+
+## What was proven after the build, 9 December 2026
+
+With airlock 0.2.0 (the amendment accepted and built), on the same private toy project on gitlab.com:
+
+- **A pass.** The toy ticket passed and opened a ready merge request. The push's pipeline record was `skipped`; opening the merge request made its own pipeline; airlock found that one and started no second.
+- **A hand-back.** A run given one attempt and a ticket line that contradicts the hidden tests ended as `Draft: [not passing] T-001: Write convert`. The draft's own merge-request pipeline ran, as the amendment says it will.
+- **Feedback.** `airlock feedback` carried the same run on; it passed; the same merge request became ready under its plain title. That round's push, to a branch with an open merge request, left two `skipped` records (one `push`, one `merge_request_event`). airlock started exactly one merge-request pipeline for the final commit and wrote its address in the body.
+- The real-sandbox suite passed alone at the fix-round commit (71 passed, 3 skipped); the real GitLab test passed again at the final commit.
+
+Still not proven: a self-hosted instance; an older GitLab; a pipeline whose jobs really execute (every pipeline here failed at once, because the account cannot run CI); merged-results pipelines; an instance slow enough that a merge request's pipeline appears more than four seconds after it is opened, where airlock could start a second.

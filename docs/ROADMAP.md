@@ -118,6 +118,7 @@ The machinery (pieces 2 to 4) is finished on a **toy project** before the demo r
 | 2026-12-08 | **Diagrams are drawn by a script** (`tools/draw_diagrams.py`) as light and dark SVG files, not left to Mermaid's layout. |
 | 2026-12-08 | airlock's pages claim only that **no scenario file is public**: the plan for the hidden tests, with the kinds of case for each criterion, is in this notebook. Whether it stays is Andy's decision before publication. |
 | 2026-12-09 | Andy's decision: the brief to the writer of the cases (Tasks 10 and 11 of the plan for the hidden tests) and this machine's paths were removed from this notebook's history before publication. Every commit hash here changed; hashes quoted in earlier notes are from before. The repository was pushed fresh, so the old history is not on the public one. |
+| 2026-12-09 | **airlock 0.2.0: GitLab.** A third forge through `glab` on the host; the CI-configuration rule there; `pipelines: on_pass`, amended after measurement (opening a merge request starts the project's own pipeline, a handed-back draft's too; on a pass airlock makes sure one has run for the final commit). Tried for real on gitlab.com: a pass, a hand-back, feedback. Not tried: a self-hosted instance, an older GitLab, a pipeline whose jobs execute. Design, plan and measurements: `docs/specs/2026-12-08-airlock-gitlab-forge-design.md`, `docs/plans/2026-12-08-airlock-gitlab-forge-plan.md`, `docs/spikes/2026-12-08-gitlab-pipelines.md`. The Jira adapter and the first run at work are still to come. |
 
 ## Open decisions
 
