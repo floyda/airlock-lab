@@ -55,6 +55,15 @@ Three rules, each on by default:
 
 What these do not cover, said plainly in `check` and the documents: a pipeline started by a person runs the worker's scripts, as any merge request's does; rule 2 guards the configuration files, not the scripts they call; a configuration brought in from another project or a remote address is not the worker's to change and is not checked; and exactly what starts a pipeline when pushes were skipped is measured during the build (see below).
 
+## Amendment, 9 December 2026: what `on_pass` means, as measured
+
+Measured on gitlab.com (`docs/spikes/2026-12-08-gitlab-pipelines.md`): opening a merge request starts the project's merge-request pipeline whenever its configuration has one, draft or not, and `ci.skip` on the push does not prevent it. Andy accepted the following on 9 December; where it differs from rule 1 above, this section governs.
+
+1. Every push carries `ci.skip`, as designed. No pipeline runs while a worker iterates.
+2. Opening a merge request starts whatever the project's configuration starts for a merge request. airlock does not prevent it. So on a project with merge-request pipelines, a handed-back draft runs the worker's scripts once, when the draft is opened. `check` and the documents say so.
+3. On a pass, after the merge request is open and ready, airlock makes sure one pipeline that is not `skipped` exists for the branch's commit. If opening the merge request made one, that is the one. If not, airlock starts a merge-request pipeline (`POST projects/ID/merge_requests/IID/pipelines`), and failing that a branch pipeline (`POST projects/ID/pipeline?ref=BRANCH`). Its address goes in the run's record and the pull request's body.
+4. A pipeline that cannot be found or started never fails a run; the body says it was not started and why.
+
 ## What is checked for real
 
 - **Unit tests** with a stand-in `glab`, as `gh` has today: each of the six operations, the draft prefix both ways, a nested project path, a host other than gitlab.com, a 404 for a missing file, a `locked` merge request, a failed login, an unreadable answer.
