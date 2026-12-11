@@ -1,6 +1,6 @@
 # A run viewer and a live dashboard for airlock: design
 
-Draft for approval, 11 December 2026.
+Draft for approval, 11 December 2026. Every open question was settled with Andy the same day; approval is the merge of this note.
 
 ## What is wanted
 
@@ -145,13 +145,13 @@ Built by agents from a plan, as airlock is, with Andy's reviews between.
 
 About 6 to 7 days for A, then 5 to 7 for B: two to three weeks in all. Doing them together saves a day or two over doing them apart, because B reuses A's module, page and tests whole; it does not change the plan. Footage is separate: a real repairing run is an afternoon once a ticket is chosen.
 
-## Open questions for Andy
+## Questions for Andy (all settled 11 December)
 
 1. ~~**Ticket body, feedback text and the worker's summary.**~~ Settled by Andy, 11 December: an export carries all three; the page keeps them folded away (see "Stage A: the page").
-2. **Worker actions' detail.** Commands and file paths make the demo come alive, and may show a product's internals. Keep them (the proposal), or tool names only?
+2. ~~**Worker actions' detail.**~~ Settled by Andy, 11 December: commands and file paths stay.
 3. ~~**Footage.**~~ Settled: a real run that repairs (see "Footage").
 4. ~~**Issue #9.**~~ Aligned with its design (PR #3): one `view.py`, notifications built first.
-5. **The port.** 8470, or another?
+5. ~~**The port.**~~ Settled by Andy, 11 December: 8470.
 
 ## Not in this design
 
