@@ -49,8 +49,9 @@ With `body: plain`:
 - the ticket's body, as now;
 - one result line in fixed words: `Acceptance: passed (N of N).`, or on a draft `Acceptance: not passing (M of N met).` N counts criteria. There are no criterion ids, no table and no counts of hidden checks;
 - `Specification: commit <hash>.`, the pipeline line, the size line from #11 when built, and the iterations, time and cost line, as now;
-- the worker's summary under `## Notes from the author`, still quoted line by line;
-- `## Why this needs a person` keeps its fixed sentences, reworded so they name neither the tool nor the worker;
+- the worker's summary under `## Notes from the author`, still quoted line by line. A worker that has just read the contract and its repair prompts may name the tool, "hidden tests" or a criterion id there, so with `words` or `criteria` set the same list is applied to the summary on the host before the body is written. Each match is replaced with `[removed]`, and the ledger records that it happened and how many times, not the words. It is the plain string match of section 4, so nothing slow runs over the worker's text;
+- `## Why this needs a person` keeps its fixed sentences, reworded so they name neither the tool nor the worker. It drops the per-attempt counts of failing checks ("Checks failing after each tested attempt: 6, 5, 4"): they are counts of hidden checks. It says only how many attempts were tested. The trend stays in `airlock report` on the host;
+- `## Feedback from the owner` keeps the owner's text, which is the owner's own responsibility, but its heading and the line for each round follow plain mode too: `## Feedback` and `Round N.`, with no per-round counts of checks;
 - no `Opened by ...` line. The run id stays in the ledger, and `airlock report` gives the full verdict table on the host;
 - a handed-back run's title is `Draft: <title>` in place of `[not passing] <ticket id>: <title>`. `deliver` takes `Draft: ` off as it takes `[not passing] ` off today. GitLab also reads `Draft:` as marking a draft, which matches what the merge request already is.
 
@@ -63,6 +64,7 @@ With `body: plain`:
 - `collect` refuses a commit when a word is in its message, in a path it adds, or in a line it adds, compared with the base commit. This is the same way it refuses a commit that changes CI configuration today. The check reads the commits through the same scan that looks for the credential, which reads git objects and never checks the commit out on the host.
 - **The worker is told,** in fixed words, which word matched and where (the commit, or the file and line). It can then commit again. The word is the owner's and the worker has seen it already, so naming it widens nothing.
 - **The worker is also told the rule** up front (issue question 3), in one fixed sentence added to the brief: "Do not name the tools used to run this work, or the acceptance criteria's ids, in anything you commit." That makes the check rarely fire. The list itself is not shown, and it never appears in the pull request.
+- **The contract the worker reads is neutral too.** With `footprint` set, the project contract handed to the worker (`contract.py`) is built with neutral words, such as "the system running this work", in place of the tool's name, so the worker is not asked not to name a tool that the page beside the request names throughout. The text is fixed, like the contract today. This narrows what crosses and widens nothing. The contract in airlock's own docs keeps the tool's name.
 
 ## 5. `airlock init --no-contract`
 
@@ -74,7 +76,7 @@ Issue question 4. `ci.skip` is a push option on GitLab, not text in the reposito
 
 ## What crosses
 
-Only the fixed sentence in section 4, and the matched word with its place when a commit is refused. Both are the owner's words or fixed text. `crossing.py` gains them as two entries.
+Only the fixed sentence in section 4, and the matched word with its place when a commit is refused. Both are the owner's words or fixed text. `crossing.py` gains them as two entries. The neutral contract replaces the usual one and adds nothing.
 
 ## Testing
 
@@ -85,6 +87,9 @@ Unit tests, written first, with test names as sentences:
 - branch names follow the lane's template, `check` refuses a template that could repeat or makes a name git refuses, and the waiting rule finds the branch by the template;
 - a plain body holds no tool name, no criterion id and no verdict table, on a passed run and on a handed-back one, and the handed-back title is `Draft: <title>`;
 - `deliver` takes `Draft: ` off a ready pull request's title;
+- a plain body never holds a listed word or a criterion id that came from the worker's summary, each is replaced with `[removed]`, and the ledger records how many;
+- a plain body's hand-back section has no per-attempt counts of failing checks, and its feedback section's heading and round lines name no tool and give no counts;
+- with `footprint` set, the contract the worker is given does not name the tool;
 - a commit whose message, added path or added line holds a listed word is refused, and the worker is told the word and where;
 - with `criteria: true`, a criterion id in an added line is refused, and the same text inside a longer word is not;
 - the brief has the fixed sentence when `words` or `criteria` is set, and the list itself reaches no prompt;
