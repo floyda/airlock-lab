@@ -173,3 +173,12 @@ Six changes merged into airlock after this note was drafted, and the second work
 **Effort, again.** `view.py`'s first half is built, which saves about a day in stage A. The pipeline stage, footprint names and the agreement run add about two to three days. Stage A is about 7 to 8 days, stage B 5 to 7 as before.
 
 **Stage B is now on the demo's path.** PR 9's phase 3 waits for the dashboard, so B is no longer "later": both stages are needed before ticket 1 of the second worked example is run.
+
+## Also to settle before the plan (11 December, late)
+
+- **Older ledgers.** Runs recorded before `graph_result.code` and the `pipeline` stage existed (the 8 December runs among them) must still export: a missing field is shown as unknown, never guessed from free text.
+- **More than one lane file.** `serve` reads one lane file. If the second worked example keeps its agreement lane and its ticket lane in different files, `serve` takes `--lanes` more than once.
+- **The agreement lane comes first.** Its events are not built yet; the viewer's part for it waits for #10, or is built against its design and checked once #10 merges.
+- **A browser test needs a browser.** airlock has none in its tests today. The page's escaping and its no-network rule are proven by one test marked `browser`, run only when asked; adding Playwright as a development dependency is Andy's call.
+- **A new kind of file in airlock.** The page is plain HTML and JavaScript with no build step and no package. `check_generic` and the docs check must read it, and its sample data in tests must stay generic.
+- **Times.** The ledger is in UTC; the page shows the viewer's own time zone and says so.
