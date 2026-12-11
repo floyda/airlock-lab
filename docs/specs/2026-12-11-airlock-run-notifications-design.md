@@ -8,7 +8,7 @@ A stuck run mostly waits for a person who does not yet know they are needed: the
 
 airlock should hand a fixed summary of each run event to a command the operator names, and know nothing about chat tools, trackers or dashboards.
 
-Done when: a lane file can name a `notify` command; it is given one JSON object for each run started, each attempt and each run ended, and for a run the meter refused; nothing but the fields below leaves the host; a receiver that fails, hangs or is missing never changes a run; `airlock check` refuses a receiver a worker could have written; and `airlock notify --test` sends one made-up event. The tests below pass.
+Done when: a lane file can name a `notify` command; it is given one JSON object for each run started, each attempt and each run ended, and for each run refused before it starts; nothing but the fields below leaves the host; a receiver that fails, hangs or is missing never changes a run; `airlock check` refuses a receiver a worker could have written; and `airlock notify --test` sends one made-up event. The tests below pass.
 
 ## What does not change
 
