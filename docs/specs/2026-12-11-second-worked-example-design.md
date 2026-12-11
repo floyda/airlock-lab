@@ -30,7 +30,7 @@ Why it fits:
 - **Every answer is a JSON value.** The agreement lane compares answers only as equal JSON values, so the product's output must be one. A price in pence, a service name, or a refusal code is.
 - **Rules that meet at edges.** Weight bands (is 2.0 kg in the band up to 2 kg?), volume weight from the sizes rounded up to the next half kilogram, the larger of the two weights charged, surcharges with a cap, a peak season by date. A first draft of such a specification always leaves some edges open, so the agreement lane will hand back, which is half of what it is for.
 - **Rules that pull against each other.** The cap on surcharges and the rounding of weight interact, so a fix for one can break the other for a round. That is what makes a repair loop go round without an unclear specification (the viewer note asks for this, "Footage").
-- **Two outputs a fixed answer cannot judge**, both natural: `--all` lists every service that can carry the parcel, in any order; and each quote carries a reference whose last character is a check digit over the rest. Both need a hidden checker (#8).
+- **An output a fixed answer cannot judge**: each quote carries a random reference whose last character is a check character over the rest. A hidden checker (#8) judges it. (`--all` lists its services in a fixed order, so a plain `json` match does; a checker gets no expected answer to compare a list with.)
 - **Small and cheap.** Python, standard library only, as the toy is. No service, no twin, no cryptography. A cold build takes seconds.
 
 Alternatives, if Andy prefers: a working-day calculator (add N working days to a date, given a list of holidays) or a timesheet pay calculator (overtime and night rates). Both have edges and JSON answers. The working-day one leans on real calendars a model already knows, and the pay one on real law, which blurs "from the specification alone". The parcel calculator has neither problem.
@@ -69,7 +69,7 @@ What it proves: that the lane turns a draft specification and a set of inputs in
 ### Phase 2: turn answers into hidden tests (#12, #8)
 
 7. A generator in `holdouts/` turns each agreed answer into a scenario: the case on standard input, the answer as a `json` match on standard output, and the exit status. Refusals also check `stderr: {not_empty}`, the pattern the stubs docs recommend.
-8. Two checkers: one that the `--all` list holds the agreed services in any order, one that a reference's check digit is right. Each is a few lines of Python, sealed when run.
+8. One checker: that a reference has the right form and check character. A few lines of Python, sealed when run. The price and the other members are judged with `json_has`, so the random reference does not get in the way.
 9. `airlock-harness validate`, then `airlock-harness stubs`. The `proved` list should name every criterion. A scenario that passes a stub is fixed, or allowed with a reason. The report goes in the write-up.
 
 What it proves: hidden tests built from agreed answers, shown able to fail before any build exists, with properties judged by checkers.
@@ -150,5 +150,5 @@ The licence demo's hidden tests took three days by hand. Phase 1 and 2 together 
 ## Open questions for Andy
 
 1. The product: the parcel price calculator, or one of the alternatives?
-2. Phase 0 now, while the features are finished, or everything after the dashboard?
+2. ~~Phase 0 now, or everything after the dashboard?~~ Settled by Andy, 11 December: phase 0 now. Its drafts are in the project's shared files, `second-example/`, until the repositories are agreed.
 3. A new project on gitlab.com under your account, for the pipeline gate: agreed?
