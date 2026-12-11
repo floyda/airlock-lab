@@ -24,7 +24,8 @@ lanes:
 ```
 
 - **One run per chunk.** `airlock run --lane agree-tests` takes the first chunk, in name order, with no passed run, as a ticket lane takes tickets. A chunk can also be named: `airlock run --lane agree-tests chunk-03`. The run id is `<chunk>-<n>`.
-- **A case** is one file in the chunk, at most 64 KB, any text. Its file name is its id. At most 1,000 cases in a chunk.
+- **A case** is one file in the chunk, at most 64 KB, any text. Its file name is its id. At most 1,000 cases in a chunk. A case that needs several inputs, such as a request and its arguments or two files, is bundled by the project into that one file, in any form it likes; the 64 KB limit applies to the bundle. The docs say so, with an example.
+- **Agreeing again after a pass.** A chunk that has passed is taken again only when named: `airlock run --lane agree-tests chunk-03`, for example after a spec fix found during a build or in review. Answers are never overwritten in place. Each passed run writes to its own folder, `answers/<chunk>/<run id>/`, and `answers/<chunk>/latest` names the newest. Each record says which round and which spec commit its answers came from. Re-asking only the cases a fix touches is left out: a named run reads the whole chunk again.
 - **The graph is fixed**, as a joint lane's is: `read`, `compare`, then the run passes or is handed back. Stages a project can place in its own graph are left for later.
 
 ## Reading
@@ -43,14 +44,18 @@ A reader may answer a case with `{"undecided": "<one paragraph, at most 2,000 ch
 
 The engine compares on the host, with no code of the project's and nothing the readers wrote run.
 
-1. **Each answer is parsed** strictly as JSON, no more than 64 KB, with no repeated keys. It is then checked against the lane's format with a JSON Schema validator: a pure-Python library, which runs no code from the schema or the answer. An answer that is missing, too large, not JSON or not in the format fails that case for that reader, as a disagreement with the reason in fixed words.
+1. **Each answer is parsed** strictly as JSON, no more than 64 KB, with no repeated keys. It is then checked against the lane's format with a JSON Schema validator: `jsonschema`, a new dependency, pinned to one version in `uv.lock`. It runs no code from the schema or the answer. The format file must be self-contained: `airlock check` refuses a `$ref` that points outside it, and the validator is given no way to fetch one (no network, no other files). The format file is the owner's, but the answers are reader-written strings, so a `pattern` in the format is matched with a time bound per answer and a length bound on the string, and a match that runs over fails that case for that reader with the reason in fixed words. The host cannot be made to spin. An answer that is missing, too large, not JSON or not in the format fails that case for that reader, as a disagreement with the reason in fixed words.
 2. **Two answers agree when they are equal as JSON values.** Key order and white space don't matter. Numbers are compared as JSON numbers, so `1` and `1.0` are equal. Nothing else is loosened. A comparer supplied by the project is out: it would run the project's code over the readers' data on the host, and one rule for every project is easier to trust.
-3. **Agreed:** every case agrees across every reader. The answers are written to `answers/<chunk>/` on the host, with `agreed.json`, a record of the spec commit (or hash) the answers were read from, the models and the run id. The run passes.
-4. **Not agreed:** the run is handed back. A report is written to `answers/<chunk>/disagreements.json` on the host, never to a forge. It holds each case that did not agree, each reader's answer or `undecided` paragraph, and why an answer was refused. No answers are written for the chunk.
+3. **Agreed:** every case agrees across every reader. The answers are written to `answers/<chunk>/<run id>/` on the host, with `agreed.json`, a record of the spec commit (or hash) the answers were read from, the models and the run id. The run passes.
+4. **Not agreed:** the run is handed back. A report is written to `answers/<chunk>/<run id>/disagreements.json` on the host, never to a forge. It holds each case that did not agree, each reader's answer or `undecided` paragraph, and why an answer was refused. No answers are written for the chunk.
 
 ## Rounds
 
 The owner fixes the specification (or a case), then runs `airlock feedback RUN FILE`, as for a ticket lane. The file is kept in the ledger for the record and is **not** given to the readers: it would say which cases disagreed. The next round starts fresh readers, on the specification as it now is, for every case. Later rounds never re-ask only the cases that disagreed. The ledger, `status`, `report` and the cost limit work across rounds. Each round records how many cases disagreed and how many were undecided, which measures how unclear the specification was.
+
+## Seeing a hand-back
+
+With no forge, a handed-back agreement run is seen only on the host. `airlock status` shows, for each agreement run, its chunk, its round, how many cases disagreed, how many were undecided, and the report's path. `airlock report RUN` prints the same with the cost. If the run notifications design (airlock#9) is agreed, it gains a matching event, `agreement_handed_back`, carrying the counts and the run id only, never a case or an answer.
 
 ## Independence
 
@@ -90,6 +95,10 @@ Unit tests, written first, with test names as sentences:
 - feedback starts a new round with fresh readers on the changed specification, and the feedback text reaches no reader;
 - `airlock check` refuses a cases or answers folder inside a spec, hidden-tests or tickets folder, or a checkout of a lane's repository;
 - the cost limit counts every reader, across rounds;
-- `run --lane` takes the next chunk with no passed run.
+- `run --lane` takes the next chunk with no passed run;
+- a named run of a passed chunk writes its answers to a new folder and leaves the earlier answers as they were;
+- a format with a `$ref` outside its own file is refused by `airlock check`;
+- a pattern that would run too long on a reader's answer fails that case for that reader within the time bound;
+- `status` shows the disagreed and undecided counts and the report's path for a handed-back agreement run.
 
 Then the default suite, `check_generic` and `check_docs`. Then, with Andy's go-ahead, the real-sandbox suite and one real run on a small chunk of the worked example's cases.
