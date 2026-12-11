@@ -45,7 +45,7 @@ By kind:
 | `run_started` | the `run_started` event, on a first start and on each resume or round | `resumed` |
 | `attempt` | `filter`'s `stage_finished` (tested), `assemble`'s that failed (`build_failed`), or `collect`'s with no commit (`no_commit`) | `iteration`, `outcome`; when tested, `criteria_met`, `criteria_total`, `failing_all`: the counts the worker already sees |
 | `run_ended` | `graph_result` | `result` (`passed`, `failed`, `stopped`), `reason` (a code, below), `pull_request` (`url`, `draft`) or null, `pipeline` (its address) or null, `iterations`, `rounds`, `wall_s`, `cost_usd` |
-| `run_refused` | the meter's refusal in `run` or `resume`; no ledger event | `reason`: `meter_down`, `meter_unreadable`, `daily_limit` or `meter_stopped_run`. No `seq`; `run_id` only on a resume |
+| `run_refused` | any refusal by `run`, `resume` or `feedback` before anything starts; no ledger event | `command`, `reason` (a code, below), `held_by` (a run id) for `lane_held`. No `seq`; `run_id` when a run was named; `ticket` and `title` when one is known |
 
 Nothing else: no scorecard content (scenario ids, inputs, outputs), no build log, no fault detail, no worker output or summary, no ticket body, spec or feedback text.
 
@@ -59,6 +59,27 @@ Nothing else: no scorecard content (scenario ids, inputs, outputs), no build log
 - `graph`, with the `fail` node's declared reason from the lane file: the operator's own words.
 
 `graph_result` gains a `code` field with this, so the code is recorded once at the source and not parsed back out of text.
+
+### Refusals
+
+`run_refused` covers every refusal, not only the meter's, because the one running these commands may be an agent on a loop rather than a person reading the terminal. Each is a fixed code; the refusal's own words (which hold paths and figures) never leave:
+
+| Code | When |
+|---|---|
+| `meter_down`, `meter_unreadable`, `meter_unclear`, `daily_limit`, `meter_stopped_run` | the meter is not answering, cannot read its config, answered with figures that are not numbers, has its daily limit reached, or has stopped the run |
+| `lane_held` | an earlier run's pull request in the lane is still open; `held_by` names that run |
+| `no_ticket_waiting`, `no_such_ticket`, `no_such_lane`, `no_such_run` | nothing to run, or a name that is not there |
+| `lane_file` | the lane file's checks failed (a missing folder, a credential program not found and the rest); `problems` gives how many |
+| `run_ended` | `resume` of a run that has ended |
+| `run_still_going` | `feedback` for a run that has not ended |
+| `joint_lane` | a ticket named for a joint lane, or a joint lane's run resumed or given feedback |
+| `feedback_missing` | a round's feedback is no longer in the run's folder as it was given |
+| `feedback_unreadable` | the feedback file is not a regular file, cannot be read, or is in a place it may not come from |
+| `other` | any refusal not listed; a test fails if `control.py` raises one without a code |
+
+`CannotStart` gains a `code`, set where it is raised, so the code is never read back out of the words.
+
+A refusal can only be sent when the lane file can be read and its `notify` passes its own check (below). A lane file that cannot be parsed, or whose receiver is refused, sends nothing; the refusal is on standard error as today, and an agent on a loop sees the exit status.
 
 ### The pull request
 
@@ -104,6 +125,9 @@ Each claim gets a test, named as a sentence:
 - `run` refuses a receiver moved into the `.airlock` folder after `check`.
 - A resumed run sends `run_started` again with the same `run_id` and a later `seq`.
 - A run the meter refuses sends `run_refused` with its code.
+- Every `CannotStart` in `control.py` carries a code from the list, and none of a refusal's own words is sent.
+- A lane held by an open pull request sends `lane_held` naming the run that holds it.
+- A lane file that cannot be parsed sends nothing and exits as today.
 - `notify --test` sends one event with every field and writes nothing to the ledger.
 
 All run with the local forge and a fake worker: no sandbox, meter, money or Docker.
@@ -115,16 +139,17 @@ All run with the local forge and a fake worker: no sandbox, meter, money or Dock
 | `view.py`'s notification fields, reason codes, `code` on `graph_result`, `draft` on the pull request | 1 |
 | Running the receiver, `notify_failed`, the four sending points | 1 |
 | The `check` and start-of-run refusals | 0.5 |
+| A code on every refusal, `run_refused` from `run`, `resume` and `feedback` | 0.5 |
 | `airlock notify --test` | 0.5 |
 | Docs (`interfaces.md`, a section in `operating.md`), contract, review | 0.5 |
 
-About three and a half days. It is built before the run viewer's stage A, which then adds to `view.py`.
+About four days. It is built before the run viewer's stage A, which then adds to `view.py`.
 
 ## Open questions for Andy
 
 1. ~~**Order.**~~ Settled by Andy, 11 December: notifications are built before the run viewer's stage A, and settle `view.py`'s run summary and reason codes, which the viewer then reuses.
 2. ~~**The ticket's title.**~~ Settled by Andy, 11 December: in, cut to 120 characters and made plain.
-3. **`run_refused`.** Meter refusals only (the proposal), or also "no ticket is waiting" and a lane still held by an open pull request?
+3. ~~**`run_refused`.**~~ Settled by Andy, 11 December: every refusal, since an agent on a loop may be running the commands (see "Refusals").
 
 ## Not in this design
 
