@@ -8,7 +8,9 @@
 
 **Tech stack:** Python 3.14, `uv`, pytest. One new dependency: `jsonschema` 4.26.0, pinned in `uv.lock` (with `referencing`, `jsonschema-specifications`, `rpds-py`, `attrs`). No `format` extra.
 
-**Spec:** `docs/specs/2026-12-11-airlock-agreement-lane-design.md` (in this repository). Andy approved it by merging airlock-lab PR #6 on 11 December 2026. That merge is also his agreement, by name, that case inputs may cross to readers.
+**Spec:** `docs/specs/2026-12-11-airlock-agreement-lane-design.md` (in this repository).
+
+**Approved:** Andy approved this plan on 11 December 2026 at 22:13 UTC ("ok yes start building"), native execution, with the meter and the toy lane in. Andy approved it by merging airlock-lab PR #6 on 11 December 2026. That merge is also his agreement, by name, that case inputs may cross to readers.
 
 ## Global constraints
 
