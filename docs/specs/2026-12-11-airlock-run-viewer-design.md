@@ -1,0 +1,141 @@
+# A run viewer and a live dashboard for airlock: design
+
+Draft for approval, 11 December 2026.
+
+## What is wanted
+
+Andy wants a frontend that shows people what airlock does: a ticket going through its path, the repair loop going round, the count of criteria met moving, the cost adding up, and a run handed back and carried on after feedback. It is for demonstrating the idea, not for running the factory.
+
+It comes in two stages, each approved before it is built:
+
+- **Stage A, a replay viewer.** `airlock export RUN` writes one file that tells a run's story. A page plays it back: no server, no network, no spend.
+- **Stage B, a live dashboard.** `airlock serve` shows every lane and run on this machine as they happen, in the same page, read-only.
+
+Done when, for A: a recorded run plays back in a browser from one file, with its graph, each iteration, the criteria met, the cost, faults, hand-back and feedback rounds, and the pull request; and the tests below pass. For B: a run started in a terminal can be followed live in the browser, from its first stage to `run_closed`, and nothing in the page can change a run.
+
+## What does not change
+
+The viewer only reads. Nothing it does starts, stops, resumes or gives feedback to a run; that stays on the command line. Nothing crosses to a worker, so `crossing.py` and `stages/filter.py` are untouched. The host never runs, builds or unpacks anything a worker wrote. airlock stays generic: no word of the worked example goes into the viewer, and `check_generic` stays clean.
+
+## The clean room, for what leaves the host
+
+Today, what leaves the host is a pull request. An export is a second way out: a file that will be shown on a screen, and may be sent on. So it gets the same rule issue #9 proposes for notifications, built once and used by both:
+
+- **One module decides what goes in.** `engine/src/airlock_engine/view.py` turns a run's events and trajectories into a fixed list of items. Every field is named in that module; nothing is copied through whole. A new field is a change to that module and its tests, as a new word to a worker is a change to `crossing.py`.
+- **Of the hidden tests, only what a worker already sees.** For each gate criterion: its id, met or not met, and how many of its checks fail. Never a scorecard, a scenario's name, input or output, a build log or `harness.log`.
+- **Worker text as `watch` shows it.** For each worker action: its time, the tool's name and one short input (a command, a file path, a pattern), cut and made plain exactly as `watch.action_line` does. The worker's closing summary is not in by default (see the open questions).
+- **No secrets.** The export is scanned for the lane's credential before it is written, as a worker's output is (`airlock_sandbox/guard.py`); a hit withholds the file and says why. Absolute paths on the host are not included: folders are named relative to the lane file.
+- **A version.** The file says `schema: 1`. Added fields keep it; a changed meaning raises it. The viewer refuses a schema it does not know.
+
+The ledger's event bodies stay what they are: airlock's own, not a promise. Only the export's format is a promise.
+
+## Stage A: the export
+
+```
+airlock export [--lanes FILE] [RUN] [--out FILE] [--html]
+```
+
+`RUN` defaults to the latest, as `status` does. It opens the ledger read-only and writes nothing under `.airlock/`.
+
+The file holds:
+
+| Part | What |
+|---|---|
+| `run` | id, ticket id and title, lane, the forge's kind, the pull request's address and whether it is a draft, the result and its reason code |
+| `graph` | the lane's graph as declared: its stages, the loop with its `max`, the choice's branches. Enough to draw the ticket's path for any lane, not only the default |
+| `budgets` | iterations, `ticket_usd`, `stage_minutes` |
+| `items` | in ledger order, each with its `seq` and time: run started (and round), stage started and finished (signal, duration, cost), sandbox started (role only), each worker action, verdicts after `filter`, fault (kind and response, never its detail), iteration restarted, repo refused (reason code only), feedback given (round), result, run closed |
+| `totals` | wall time, model time, cost, iterations, rounds |
+| `source` | `recorded`, or `simulated` when the ledger came from a fake worker (see "Footage"); the viewer shows the latter on every frame |
+
+`--html` writes one self-contained page: the viewer with the export inside it, as JSON in a `<script type="application/json">` element with every `<` written `<`. One file to open, mail or put on a slide machine. Without `--html` it writes the JSON alone.
+
+## Stage A: the page
+
+One HTML file with its own script and styles: no build step, no framework, no font or script from the network. It lives in airlock, under `engine/src/airlock_engine/viewer/`, and is shipped in the package.
+
+What it shows:
+
+- **The ticket's path**, drawn from `graph`: intake and prepare, the loop of implement, collect, validate and filter, then deliver or hand back. The stage running lights up; the loop shows which iteration it is on, out of how many allowed.
+- **Criteria met**, one row per gate criterion, met or not, with its count of failing checks; and a small chart of failing checks by iteration, so the repair loop's progress can be seen.
+- **The worker's actions**, a running list beside the graph, as `watch` shows them.
+- **Cost and time**, adding up against the ticket's budget.
+- **Faults, hand-back and feedback** as marks on a timeline: a fresh worker, a draft opened `[not passing]`, feedback starting round 2.
+- **The result** and a link to the pull request.
+
+Playing it back: play, pause, a speed (1x to 50x), long waits squeezed to a few seconds and marked so, and a timeline to jump to any point. Light and dark, from the reader's setting, as the diagrams are.
+
+All text goes into the page as text (`textContent`), never as HTML. The page sets a strict content security policy (no network, no script but its own), so a worker that wrote `<script>` into a file name shows as that text and nothing more.
+
+## Stage B: the live dashboard
+
+```
+airlock serve [--lanes FILE] [--port 8470]
+```
+
+A small server from Python's standard library: no new dependency. It answers on `127.0.0.1` only, and refuses a request whose `Host` is not `127.0.0.1` or `localhost` with its port, so a web page elsewhere cannot read it through a renamed address. It has no route that writes, no CORS headers, and serves no file from `.airlock/`: every answer is made by `view.py`.
+
+| Address | Answer |
+|---|---|
+| `/` | the same page as stage A, in live mode |
+| `/runs` | every run: id, ticket, lane, state, cost, pull request |
+| `/runs/RUN` | that run's export |
+| `/runs/RUN/items?after=SEQ` | a stream (server-sent events) of new items as the ledger and trajectory grow, using the reading that `watch.Follower` does now |
+
+The page's first screen lists the lanes and their runs; choosing one opens the same view as the replay, following it. It reads the ledger read-only in write-ahead mode, so a runner is never blocked.
+
+Showing it to people in a room is a screen share. Serving it beyond this machine is not part of this design.
+
+## Footage: a run worth showing
+
+The code is the smaller problem. Every real run so far passed first time, so no recorded run shows the repair loop with a real worker (the roadmap lists this as not proven). What there is, in the ledgers on Andy's Mac, not in git:
+
+- the piece 5 runs: a ticket passing first time, and the joint lane;
+- the ambiguous-specification experiment on 8 December: hand-back, feedback, round 2. The best existing story.
+
+Three ways to show the repair loop, in order of preference:
+
+1. **A real run that has to repair.** A toy ticket whose first attempt is likely to miss a criterion. A few dollars on the meter, under its $20 daily limit, and it would also prove a roadmap item. Andy's call, since `airlock run` spends money.
+2. **The recorded runs as they are**, with the hand-back and feedback round carrying the loop.
+3. **A simulated run**: the engine's tests already drive whole runs with a fake worker and a local forge. An export from one is marked `simulated` and shown so. Free, but a demo of a fake.
+
+## Tests
+
+Each claim gets a test, named as a sentence:
+
+- An export holds no scorecard content: a ledger and run folder whose scorecard, build log and harness log hold marker strings, exported, and no marker is in the file.
+- A fault's detail, a refused repository's text and a worker's summary are not in an export.
+- An export holding the credential is withheld.
+- Worker text is cut and made plain as `watch` does it (shared with `watch`'s tests).
+- The page shows a worker's `<script>` as text, and loads nothing from the network: a browser test, marked so it runs only when asked, like the sandbox tests.
+- The page refuses an unknown schema.
+- `serve` refuses a foreign `Host`, has no route that writes, and answers nothing from `.airlock/` but through `view.py`.
+- A live run's items arrive in order, once each, from `stage_started` to `run_closed`.
+
+## Effort
+
+Built by agents from a plan, as airlock is, with Andy's reviews between.
+
+| Stage | Work | Days |
+|---|---|---|
+| A | `view.py` and its tests | 1.5 |
+| A | `airlock export`, `--html`, the credential scan | 1 |
+| A | the page: graph, verdicts, actions, timeline, playback | 2 to 3 |
+| A | docs (`interfaces.md`, a section in `operating.md`), final review | 1 |
+| B | `airlock serve`, the stream, the host check | 2 to 3 |
+| B | live mode in the page, the run list | 2 |
+| B | tests, docs, final review | 1.5 |
+
+About 6 to 7 days for A, then 5 to 7 for B: two to three weeks in all. Doing them together saves a day or two over doing them apart, because B reuses A's module, page and tests whole; it does not change the plan. Footage is separate: a real repairing run is an afternoon once a ticket is chosen.
+
+## Open questions for Andy
+
+1. **Ticket body, feedback text and the worker's summary.** All three are already in the pull request. Should an export carry them? The proposal: the ticket's title always; the rest only with `--with-text`.
+2. **Worker actions' detail.** Commands and file paths make the demo come alive, and may show a product's internals. Keep them (the proposal), or tool names only?
+3. **Footage.** A real repairing run (option 1), or the recorded runs first?
+4. **Issue #9.** Build `view.py` so that notifications can use it, and settle #9 after stage A? The proposal: yes.
+5. **The port.** 8470, or another?
+
+## Not in this design
+
+Starting runs, resuming them or giving feedback from the browser; logins and users; serving beyond this machine; trends across many runs (the roadmap's later "dashboards and trends"). Stage B's run list is a first step towards the last.
