@@ -41,7 +41,7 @@ These are the places where the note leaves a choice open. Each is settled here a
 11. **The spec within a round.** Each reader records the `spec_hash` and `spec_commit` it was given. If the readers of one round were given different specs (the owner edited it mid-round), `compare` stops the run (`misconfigured`, "the specification changed while the readers read it; run the chunk again") and writes nothing.
 12. **Rounds and runs.** `airlock feedback RUN FILE` on a handed-back agreement run checks that the run failed `not_agreed` and that the cost limit is not spent. It keeps the file and its hash in the run folder and the ledger, as for a ticket lane, and walks the graph again from the next iteration with fresh readers. A stopped agreement run is not resumed, as a joint lane's is not. `run --lane` takes its chunk again, because it has no passed run. `run --lane` with no chunk takes the first chunk, in name order, with no passed run.
 13. **The reader prompt.** `prompts/read.md` is fixed text plus one marker, `@CHANGED@`. That marker is empty in round 1 and holds `SPEC_CHANGED_FOR_READERS` later. Nothing from the lane file, the cases or the format is put into the prompt. The reader reads them from the sandbox.
-14. **Notifications (#9).** airlock PR 17 is still open. If it merges before this branch's PR is opened, Task 7 adds `agreement_handed_back` with the run id and the two counts only. If not, whichever of the two merges second adds it, and the PR says so.
+14. **Notifications (#9).** airlock PR 17 is still open. If it merges before this branch's PR is opened, Task 8 adds `agreement_handed_back` with the run id and the two counts only. If not, whichever of the two merges second adds it, and the PR says so.
 
 ## Review focus
 
@@ -117,14 +117,23 @@ These are the inputs most likely to hurt someone that no single task's tests are
 - [ ] Tests first: feedback starts a new round with fresh readers on the changed spec, and the feedback text reaches no reader (prompt, sandbox, or anything else crossed). Each round records its disagreed and undecided counts. The cost limit carries across rounds, and feedback is refused when it is spent. On a metered lane, the run keeps one meter key across rounds, `report` shows the meter's total beside the ledger's, and feedback is refused while the meter is down or has stopped the run. Feedback on a passed run is refused (Review focus 5), as is feedback on a stopped run. `resume` of an agreement run is refused with "run the chunk again". `status` shows, for an agreement run, the chunk, the round, the disagreed and undecided counts and the report's path. `report` adds the cost. `list` shows each chunk and its latest run's state.
 - [ ] Commit.
 
-### Task 7: docs, notifications, review (0.5 day)
+### Task 7: the toy gets an agreement lane (0.25 day)
+
+**Files:** `examples/toy/agree/cases/chunk-01/` (about eight cases, from the toy's own spec), `examples/toy/agree/answer.schema.json`, an `agree-tests` lane in `examples/toy/lanes.yaml` (and `lanes-gitlab.yaml`), and `engine/tests/test_real_toy_agree.py` (new, marked `real`).
+
+- [ ] Tests first: `airlock check` on the toy's lane file is clean with the new lane (default suite, as the toy's other lanes are checked). The toy's chunk passes `agreement_files.case_files` and its format passes `load_format`. Every case's answer can be worked out from `examples/toy/spec/SPEC.md` alone, and one case is left open on purpose so that the docs can show an `undecided`.
+- [ ] `test_real_toy_agree.py` runs the toy's chunk with two real readers on two models and checks that the run passed and `agreed.json` holds every case. It spends a little money and runs only with Andy's go-ahead, in place of the run on the worked example's cases (which stays possible but is not part of this build).
+- [ ] The docs (Task 8) quote the toy's real `status` and `agreed.json`.
+- [ ] Commit.
+
+### Task 8: docs, notifications, review (0.5 day)
 
 **Files:** `docs/interfaces.md` (the `agree` keys, commands, files written, the answer and undecided shapes), `docs/your-project.md` ("How they are written": the lane replaces the manual method, with a bundled-case example and the advice on two models), `docs/clean-room.md` (the reader's zone row, and one claim row for each new crossing, each naming its test), `docs/architecture.md`, `docs/decisions.md` (why comparison is fixed and on the host, and why readers run in turn).
 
 - [ ] If #9 (PR 17) has merged: add `agreement_handed_back` with `{run, disagreed, undecided}` only, and its test.
 - [ ] `check_generic`, `check_docs`, the default suite and the quick part. Commit and push.
 - [ ] One fresh reviewer reads the whole branch against the design note. I fix what holds up, then ask Andy before opening the PR on floyda/airlock. Nothing merges without his OK.
-- [ ] Ask Andy for the sandbox runs: the real-sandbox test of a reader's sandbox contents (`sandbox` marker), and one real run on a small chunk of the worked example's cases. Both need `airlock-base:dev` to hold a harness built from main, and that rebuild is Andy's call.
+- [ ] Ask Andy for the sandbox runs: the real-sandbox test of a reader's sandbox contents (`sandbox` marker), and the toy's real agreement run (Task 7). Both need `airlock-base:dev` to hold a harness built from main, and that rebuild is Andy's call.
 
 ## Out of scope (from the note)
 
