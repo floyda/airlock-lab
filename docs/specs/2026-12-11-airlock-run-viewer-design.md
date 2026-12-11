@@ -176,7 +176,7 @@ Six changes merged into airlock after this note was drafted, and the second work
 
 ## Also to settle before the plan (11 December, late)
 
-Proposed answers, each written into the item: older ledgers export with unknowns; `--lanes` may be given more than once; the agreement part is built against #10's design and checked once #10 merges, and nothing else waits for it; `check_generic` and `check_docs` are widened to read `.html` and `.js`; times are shown in the viewer's zone, named. The browser test is Andy's decision.
+Proposed answers, each written into the item: older ledgers export with unknowns; `--lanes` may be given more than once; the agreement part is built against #10's design and checked once #10 merges, and nothing else waits for it; `check_generic` and `check_docs` are widened to read `.html` and `.js`; times are shown in the viewer's zone, named. The browser test: settled by Andy, 11 December: Playwright as a development dependency only, one test marked `browser`, run only when asked.
 
 - **Older ledgers.** Runs recorded before `graph_result.code` and the `pipeline` stage existed (the 8 December runs among them) must still export: a missing field is shown as unknown, never guessed from free text.
 - **More than one lane file.** `serve` reads one lane file. If the second worked example keeps its agreement lane and its ticket lane in different files, `serve` takes `--lanes` more than once.
