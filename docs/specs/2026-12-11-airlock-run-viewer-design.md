@@ -156,3 +156,20 @@ About 6 to 7 days for A, then 5 to 7 for B: two to three weeks in all. Doing the
 ## Not in this design
 
 Starting runs, resuming them or giving feedback from the browser; logins and users; serving beyond this machine; trends across many runs (the roadmap's later "dashboards and trends"). Stage B's run list is a first step towards the last.
+
+## Amendment, 11 December 2026 (evening): what changed in airlock today
+
+Six changes merged into airlock after this note was drafted, and the second worked example (airlock-lab PR 9) now plans to be watched in the dashboard. What each means here:
+
+| Change | What the viewer must do |
+|---|---|
+| Run notifications (#9, airlock PR 17) | `view.py` now exists, with a narrow set of fields and a docstring that says the ticket's body, feedback and the worker's summary never leave. The export's wider set (settled above) is a second, named set in the same module, and the docstring is changed to say which set may carry the owner's own text. Neither set ever holds hidden-test material. `graph_result.code` is there to use |
+| The pipeline gate (#13, airlock PR 18) | A `pipeline` stage at the end of the loop on a `gate` lane, `passed` or `failed`, with a wait of up to `pipeline_minutes` that does not count against `stage_minutes`. The graph shows it; the timeline shows the wait as waiting, not as the worker; a red attempt is told apart from a missed criterion; the pipeline's address is shown. A failed job's name and stage may be shown; its log tail is not exported (it is the project's text, and it may be long). `view.py`'s attempts do not yet count a red pipeline as an attempt: this adds it, for notifications too |
+| Hidden checkers (#8, airlock PR 19) | Nothing new on screen: a criterion judged by a checker still shows as met or not, with counts. The export test's marker strings must include a checker's own output |
+| The change's size in the pull request (#11, airlock PR 15) | The size line can be shown with the result, folded away like the other long text |
+| No trace of the tool (#14, airlock PR 20) | The branch is named by the lane's template, so the viewer takes it from the ledger and never builds `ticket/<run id>` itself. A plain body is shown as written. The page and the export are airlock's own and say so; they live on the host and never go into the product's repository |
+| An agreement lane (#10, being built) | A run of another shape: `read` for each reader, then `compare`, by chunk and round, with counts of agreed, disagreed and undecided cases. The export holds the counts and never a case or an answer, with a test. The page draws this path from the graph, as it does any other |
+
+**Effort, again.** `view.py`'s first half is built, which saves about a day in stage A. The pipeline stage, footprint names and the agreement run add about two to three days. Stage A is about 7 to 8 days, stage B 5 to 7 as before.
+
+**Stage B is now on the demo's path.** PR 9's phase 3 waits for the dashboard, so B is no longer "later": both stages are needed before ticket 1 of the second worked example is run.
