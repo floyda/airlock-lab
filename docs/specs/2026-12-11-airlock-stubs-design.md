@@ -19,7 +19,7 @@ uv run airlock-harness stubs --holdouts <dir> [--seed N] [--seal]
    - `1`: some scenario passed on some stub and is not allowed to;
    - `2`: an error in any scenario on any stub, or a malformed folder. A scenario that errors on a stub has not been shown to fail.
 
-The report lists, for each stub, the scenarios that passed and the scenarios that errored, each by id. It also lists each criterion where every scenario failed on every stub. A scenario counts as failed if any of its steps fails. A later step is as good a proof as the first.
+The report lists, for each stub, the scenarios that passed and the scenarios that errored, each by id. It also lists each criterion where every scenario failed on every stub. The docs' example output shows this list, as it is what a reviewer of the hidden tests reads first. A scenario counts as failed if any of its steps fails. A later step is as good a proof as the first.
 
 ## The built-in stubs
 
@@ -56,9 +56,14 @@ may_pass:
   - {scenario: SCN-EMPTY-INPUT, stub: exit-1}
 ```
 
-- Only a written scenario's id can be named. A generated scenario's ids can change with the seed. If a generated scenario passes a stub, the generator must be fixed.
+- Only a written scenario's id can be named. A generated scenario's ids can change with the seed, so generated scenarios have no `may_pass`. If a generated scenario passes a stub, the generator must be fixed.
+- The recommended fix, written or generated, is to check standard error too. When the specification decides the words of an error, check them. When it decides only that an error is printed, `stderr: {not_empty}` is the most a scenario can check, and that is enough: `exit-1` prints nothing, so it fails. The docs show this pattern beside the table of stubs.
 - `validate` refuses a `may_pass` that names a scenario or stub that does not exist.
 - An allowed pass is still listed in the report, marked as allowed, so a reviewer sees it.
+
+## Later: `may_pass` for a stable generated scenario
+
+A table-driven generator gives the same scenario for an id whatever the seed. A later version could allow `may_pass` on such an id, with `stubs` running the generator under two seeds and refusing the entry if that scenario differs. It is left out of this version: the `not_empty` pattern above covers the case without it.
 
 ## In a sandbox
 
@@ -85,6 +90,8 @@ Unit tests, written first, with test names as sentences:
 - a scenario allowed to pass a stub is listed as allowed and does not change the exit status;
 - a scenario that fails only at a later step counts as failed;
 - a scenario that errors on a stub makes the command exit 2;
+- a generated scenario that checks `stderr: {not_empty}` fails on `exit-1`;
+- `validate` refuses a `may_pass` that names a generated scenario's id;
 - a project's own stub, listed in the manifest, is run as well;
 - `validate` refuses a stub folder that is missing, a repeated or built-in name, and a `may_pass` naming an unknown scenario or stub;
 - the command needs no good build and no network;
