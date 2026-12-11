@@ -29,6 +29,10 @@ Today, what leaves the host is a pull request. An export is a second way out: a 
 
 The ledger's event bodies stay what they are: airlock's own, not a promise. Only the export's format is a promise.
 
+**With run notifications (issue #9, design in airlock-lab PR #3).** That design uses the same `view.py`. Two things follow. The result's reason is the fixed code PR #3 adds to `graph_result` (`code`), never `graph_result`'s free-text `reason`, which can hold a fault's detail. And `view.py` has two sets of fields: a narrow one for notifications, which leave the machine, and a wider one for exports, which also carry the owner's own text (the ticket's body, feedback) and the worker's summary, all already in the pull request. Neither ever holds hidden-test detail.
+
+**Build order.** Notifications first, as PR #3 proposes: they are smaller and settle `view.py`'s run summary and reason codes, which stage A then reuses. Stage A's `view.py` line below shrinks to about half a day.
+
 ## Stage A: the export
 
 ```
@@ -41,7 +45,7 @@ The file holds:
 
 | Part | What |
 |---|---|
-| `run` | id, ticket id, title and body, lane, the forge's kind, the pull request's address and whether it is a draft, the result and its reason code |
+| `run` | id, ticket id, title and body, lane, the forge's kind, the pull request's address and whether it is a draft, the result and its reason code (`graph_result.code`) |
 | `graph` | the lane's graph as declared: its stages, the loop with its `max`, the choice's branches. Enough to draw the ticket's path for any lane, not only the default |
 | `budgets` | iterations, `ticket_usd`, `stage_minutes` |
 | `items` | in ledger order, each with its `seq` and time: run started (and round), stage started and finished (signal, duration, cost), sandbox started (role only), each worker action, verdicts after `filter`, fault (kind and response, never its detail), iteration restarted, repo refused (reason code only), feedback given (round, and the owner's text), result, run closed |
@@ -146,7 +150,7 @@ About 6 to 7 days for A, then 5 to 7 for B: two to three weeks in all. Doing the
 1. ~~**Ticket body, feedback text and the worker's summary.**~~ Settled by Andy, 11 December: an export carries all three; the page keeps them folded away (see "Stage A: the page").
 2. **Worker actions' detail.** Commands and file paths make the demo come alive, and may show a product's internals. Keep them (the proposal), or tool names only?
 3. ~~**Footage.**~~ Settled: a real run that repairs (see "Footage").
-4. **Issue #9.** Build `view.py` so that notifications can use it, and settle #9 after stage A? The proposal: yes.
+4. ~~**Issue #9.**~~ Aligned with its design (PR #3): one `view.py`, notifications built first.
 5. **The port.** 8470, or another?
 
 ## Not in this design
