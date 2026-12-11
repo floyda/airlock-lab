@@ -1,6 +1,6 @@
 # airlock: leave no trace of the tool in the product's repository and pull requests
 
-Proposed on 11 December 2026, from [floyda/airlock#14](https://github.com/floyda/airlock/issues/14). **Not yet approved.** Nothing is built until Andy agrees this note. Once agreed, the work is done on a branch, tests first, with one independent review before merging. It may be built in parts, in the order of the sections below.
+Proposed on 11 December 2026, from [floyda/airlock#14](https://github.com/floyda/airlock/issues/14). **Approved** by Andy by merging airlock-lab PR #8, 11 December 2026. The work is done on one branch, tests first, with one independent review before merging. All five parts are built together, in one pull request.
 
 ## Why
 
