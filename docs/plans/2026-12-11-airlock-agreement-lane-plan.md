@@ -121,7 +121,7 @@ These are the inputs most likely to hurt someone that no single task's tests are
 
 **Files:** `examples/toy/agree/cases/chunk-01/` (about eight cases, from the toy's own spec), `examples/toy/agree/answer.schema.json`, an `agree-tests` lane in `examples/toy/lanes.yaml` (and `lanes-gitlab.yaml`), and `engine/tests/test_real_toy_agree.py` (new, marked `real`).
 
-- [ ] Tests first: `airlock check` on the toy's lane file is clean with the new lane (default suite, as the toy's other lanes are checked). The toy's chunk passes `agreement_files.case_files` and its format passes `load_format`. Every case's answer can be worked out from `examples/toy/spec/SPEC.md` alone, and one case is left open on purpose so that the docs can show an `undecided`.
+- [ ] Tests first: `airlock check` on the toy's lane file is clean with the new lane (default suite, as the toy's other lanes are checked). The toy's chunk passes `agreement_files.case_files` and its format passes `load_format`. Every case's answer can be worked out from `examples/toy/spec/SPEC.md` alone, so a good pair of readers agrees on all of them.
 - [ ] `test_real_toy_agree.py` runs the toy's chunk with two real readers on two models and checks that the run passed and `agreed.json` holds every case. It spends a little money and runs only with Andy's go-ahead, in place of the run on the worked example's cases (which stays possible but is not part of this build).
 - [ ] The docs (Task 8) quote the toy's real `status` and `agreed.json`.
 - [ ] Commit.
