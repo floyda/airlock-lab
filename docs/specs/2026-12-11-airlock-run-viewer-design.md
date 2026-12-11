@@ -23,7 +23,7 @@ Today, what leaves the host is a pull request. An export is a second way out: a 
 
 - **One module decides what goes in.** `engine/src/airlock_engine/view.py` turns a run's events and trajectories into a fixed list of items. Every field is named in that module; nothing is copied through whole. A new field is a change to that module and its tests, as a new word to a worker is a change to `crossing.py`.
 - **Of the hidden tests, only what a worker already sees.** For each gate criterion: its id, met or not met, and how many of its checks fail. Never a scorecard, a scenario's name, input or output, a build log or `harness.log`.
-- **Worker text as `watch` shows it.** For each worker action: its time, the tool's name and one short input (a command, a file path, a pattern), cut and made plain exactly as `watch.action_line` does. The worker's closing summary is not in by default (see the open questions).
+- **Worker text as `watch` shows it.** For each worker action: its time, the tool's name and one short input (a command, a file path, a pattern), cut and made plain exactly as `watch.action_line` does. The worker's closing summary is in too: it is in the pull request already.
 - **No secrets.** The export is scanned for the lane's credential before it is written, as a worker's output is (`airlock_sandbox/guard.py`); a hit withholds the file and says why. Absolute paths on the host are not included: folders are named relative to the lane file.
 - **A version.** The file says `schema: 1`. Added fields keep it; a changed meaning raises it. The viewer refuses a schema it does not know.
 
@@ -41,10 +41,10 @@ The file holds:
 
 | Part | What |
 |---|---|
-| `run` | id, ticket id and title, lane, the forge's kind, the pull request's address and whether it is a draft, the result and its reason code |
+| `run` | id, ticket id, title and body, lane, the forge's kind, the pull request's address and whether it is a draft, the result and its reason code |
 | `graph` | the lane's graph as declared: its stages, the loop with its `max`, the choice's branches. Enough to draw the ticket's path for any lane, not only the default |
 | `budgets` | iterations, `ticket_usd`, `stage_minutes` |
-| `items` | in ledger order, each with its `seq` and time: run started (and round), stage started and finished (signal, duration, cost), sandbox started (role only), each worker action, verdicts after `filter`, fault (kind and response, never its detail), iteration restarted, repo refused (reason code only), feedback given (round), result, run closed |
+| `items` | in ledger order, each with its `seq` and time: run started (and round), stage started and finished (signal, duration, cost), sandbox started (role only), each worker action, verdicts after `filter`, fault (kind and response, never its detail), iteration restarted, repo refused (reason code only), feedback given (round, and the owner's text), result, run closed |
 | `totals` | wall time, model time, cost, iterations, rounds |
 | `source` | `recorded`, or `simulated` when the ledger came from a fake worker (see "Footage"); the viewer shows the latter on every frame |
 
@@ -64,6 +64,8 @@ What it shows:
 - **Cost and time**, adding up against the ticket's budget.
 - **Faults, hand-back and feedback** as marks on a timeline: a fresh worker, a draft opened `[not passing]`, feedback starting round 2.
 - **The result** and a link to the pull request.
+
+The page must not get crowded. Settled by Andy, 11 December: the export may hold everything that is safe to show, but the page shows by default only what the mock-up shows. The ticket's body, the owner's feedback, the worker's summary and a fault's kind open on a click, beside the step they belong to, and close again.
 
 Playing it back: play, pause, a speed (1x to 50x), long waits squeezed to a few seconds and marked so, and a timeline to jump to any point. Light and dark, from the reader's setting, as the diagrams are.
 
@@ -141,7 +143,7 @@ About 6 to 7 days for A, then 5 to 7 for B: two to three weeks in all. Doing the
 
 ## Open questions for Andy
 
-1. **Ticket body, feedback text and the worker's summary.** All three are already in the pull request. Should an export carry them? The proposal: the ticket's title always; the rest only with `--with-text`.
+1. ~~**Ticket body, feedback text and the worker's summary.**~~ Settled by Andy, 11 December: an export carries all three; the page keeps them folded away (see "Stage A: the page").
 2. **Worker actions' detail.** Commands and file paths make the demo come alive, and may show a product's internals. Keep them (the proposal), or tool names only?
 3. ~~**Footage.**~~ Settled: a real run that repairs (see "Footage").
 4. **Issue #9.** Build `view.py` so that notifications can use it, and settle #9 after stage A? The proposal: yes.
