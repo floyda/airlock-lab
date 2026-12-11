@@ -36,6 +36,7 @@ Every event:
 | `kind` | `run_started`, `attempt`, `run_ended` or `run_refused` |
 | `run_id`, `seq`, `at` | the run, the ledger sequence number of the event that caused this, and its time (UTC, ISO 8601) |
 | `ticket`, `lane`, `round` | as in the ledger |
+| `title` | the ticket's title, cut to 120 characters and made plain (control characters out). The owner's text, already in the pull request's title |
 
 By kind:
 
@@ -117,12 +118,12 @@ All run with the local forge and a fake worker: no sandbox, meter, money or Dock
 | `airlock notify --test` | 0.5 |
 | Docs (`interfaces.md`, a section in `operating.md`), contract, review | 0.5 |
 
-About three and a half days. If the run viewer's stage A is built first, the `view.py` part shrinks.
+About three and a half days. It is built before the run viewer's stage A, which then adds to `view.py`.
 
 ## Open questions for Andy
 
-1. **Order.** Build this before or after the run viewer's stage A? Both share `view.py`. The proposal: notifications first, since they are smaller and settle `view.py`'s run summary and reason codes, which the viewer then reuses.
-2. **The ticket's title.** It would make a notification readable at a glance, and it is the owner's text, already in the pull request's title. In, or ticket id only? The proposal: in, cut to 120 characters and made plain.
+1. ~~**Order.**~~ Settled by Andy, 11 December: notifications are built before the run viewer's stage A, and settle `view.py`'s run summary and reason codes, which the viewer then reuses.
+2. ~~**The ticket's title.**~~ Settled by Andy, 11 December: in, cut to 120 characters and made plain.
 3. **`run_refused`.** Meter refusals only (the proposal), or also "no ticket is waiting" and a lane still held by an open pull request?
 
 ## Not in this design
