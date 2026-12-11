@@ -52,6 +52,8 @@ The file holds:
 
 ## Stage A: the page
 
+A clickable mock-up of both screens, with made-up data, is in the project's artifacts ("airlock run viewer mock-up"). It is a sketch of the layout, not the build.
+
 One HTML file with its own script and styles: no build step, no framework, no font or script from the network. It lives in airlock, under `engine/src/airlock_engine/viewer/`, and is shipped in the package.
 
 What it shows:
@@ -99,6 +101,15 @@ Three ways to show the repair loop, in order of preference:
 2. **The recorded runs as they are**, with the hand-back and feedback round carrying the loop.
 3. **A simulated run**: the engine's tests already drive whole runs with a fake worker and a local forge. An export from one is marked `simulated` and shown so. Free, but a demo of a fake.
 
+**Settled by Andy, 11 December: assume a real run that has to repair will be available.** That likely needs a ticket with a slightly richer set of requirements than the toy's, so that a first attempt misses something. What makes the loop go round, without making the specification unclear (an unclear one ends in a hand-back, which is the other story):
+
+- more criteria in one gate, seven or so, where the toy has few;
+- criteria that meet at a boundary: limits, rounding, ordering, an empty input, a time window's edge;
+- two criteria that pull against each other, so fixing one can break the other for a round;
+- hidden checks spread unevenly, so the count of failing checks falls round by round rather than all at once.
+
+Choosing that ticket and its specification is its own small design, written before the run. `simulated` stays in the format for tests and for a page shown before any real run exists.
+
 ## Tests
 
 Each claim gets a test, named as a sentence:
@@ -132,7 +143,7 @@ About 6 to 7 days for A, then 5 to 7 for B: two to three weeks in all. Doing the
 
 1. **Ticket body, feedback text and the worker's summary.** All three are already in the pull request. Should an export carry them? The proposal: the ticket's title always; the rest only with `--with-text`.
 2. **Worker actions' detail.** Commands and file paths make the demo come alive, and may show a product's internals. Keep them (the proposal), or tool names only?
-3. **Footage.** A real repairing run (option 1), or the recorded runs first?
+3. ~~**Footage.**~~ Settled: a real run that repairs (see "Footage").
 4. **Issue #9.** Build `view.py` so that notifications can use it, and settle #9 after stage A? The proposal: yes.
 5. **The port.** 8470, or another?
 
