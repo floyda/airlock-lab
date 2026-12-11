@@ -23,7 +23,7 @@ These fill gaps the note leaves; none of them widens what crosses.
 2. **What a checker prints** goes to `/dev/null`, both streams. It is never read, so it cannot reach the scorecard, a log or a fault message.
 3. **Its input** is written by the harness to a temporary file outside `work` and given as standard input, as a step's own input is.
 4. **Its environment** is `PATH`, `HOME`, `LANG` and `TMPDIR`, with `HOME` and `TMPDIR` its own folder. (The note names the first three; a step already gets `TMPDIR`, and without it a checker's temporary files would be refused by the seal.) None of the step's `env` reaches it.
-5. **A checker that cannot be sealed** where a seal is in force stops the run with `seal_unavailable`, exactly as the program does. It is never run unsealed in a sealed run.
+5. **A checker that cannot be sealed** where a seal is in force is treated exactly as the program is: `run --seal` already refuses up front with `seal_unavailable` on a kernel that cannot seal, and a seal that fails mid-run makes the scenario an `error`. It is never run unsealed in a sealed run. (Corrected while building: the plan first said the run stops, but the program's own rule is the error outcome, and the checker follows it.)
 6. **Fixed reasons** (scorecard only), `<where>` being `stdout`, `stderr` or `file <name>`: `<where>: checker <name> said no` (fail); `<where>: checker <name> failed (exit status N)`, `... failed (signal N)`, `... could not be started`, `... timed out` (all `error`).
 7. **No version bump.** The scorecard's `harness_version` is a hash of the harness source, so it changes anyway; base images need rebuilding after this merges, as after any harness change.
 
@@ -69,10 +69,10 @@ Tests first: `test_a_marker_a_checker_prints_reaches_no_prompt`: a real harness 
 
 ### Task 5: docs and the sandbox proof
 
-**Files:** `docs/interfaces.md` (the `checkers` key, the `check` match, its exit statuses, how it is sealed and limited, that it must treat its input as hostile and stay small and deterministic, and that nothing it prints is kept or crosses), `docs/clean-room.md` (a row naming the Task 3 and Task 4 marker tests and the seal tests), `docs/architecture.md` (the new module), `engine/tests/test_sandbox_attacks.py` (marked `sandbox`).
+**Files:** `docs/interfaces.md` (the `checkers` key, the `check` match, its exit statuses, how it is sealed and limited, that it must treat its input as hostile and stay small and deterministic, and that nothing it prints is kept or crosses), `docs/clean-room.md` (a row naming the Task 3 and Task 4 marker tests and the seal tests), `docs/architecture.md` (the new module), `images/tests/test_sandbox_seal.py` (marked `sandbox`; moved there while building, beside the program's own seal proof, as it needs one validate run, not the whole loop).
 
 Tests first: `test_a_sealed_checker_in_the_test_sandbox_cannot_read_the_programs_working_folder_or_write_the_scorecard`. Written, not run, until Andy says go.
 
 ### Task 6: check the whole branch
 
-`uv run pytest`; `uv run pytest -q harness images tools`; `uv run python tools/check_generic.py`; `uv run python tools/check_docs.py`; gitleaks from a clone. Then the fresh review. Then, only with Andy's go-ahead, the one sandbox test from Task 5, its sandbox deleted, within the $20 a day meter limit.
+`uv run pytest`; `uv run pytest -q harness images tools`; `uv run python tools/check_generic.py`; `uv run python tools/check_docs.py`; gitleaks from a clone. Then the fresh review. Then, only with Andy's go-ahead, the one sandbox test from Task 5, its sandbox deleted, within the $20 a day meter limit. It runs in the base image, so that image must first be rebuilt from this branch's harness (`airlock-sandbox build-image`, which uses Docker): that rebuild is Andy's call too.
