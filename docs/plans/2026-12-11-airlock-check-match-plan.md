@@ -2,7 +2,7 @@
 
 **Spec:** `docs/specs/2026-12-10-airlock-check-match-design.md` (in this repository), merged by Andy in airlock-lab PR #1, 11 December 2026.
 
-**Plan:** awaiting Andy's OK.
+**Plan approved** by Andy in the project chat, 11 December 2026 ("yes to both"). The sandbox test in Task 6 waits for his confirmed go.
 
 **Goal:** a scenario can judge a step's output with a hidden checker named in the manifest. The checker gets the bytes on standard input and answers with its exit status. It runs sealed, nothing it prints is kept, and nothing about it crosses to a worker beyond the counts every match already moves.
 
