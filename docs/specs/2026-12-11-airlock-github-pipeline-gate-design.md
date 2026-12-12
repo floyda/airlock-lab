@@ -128,8 +128,8 @@ On 12 December 2026 Andy answered the first version's questions:
 3. The failed step's name crosses with the job's and workflow's names.
 4. Check runs from other apps are left out of this version.
 5. airlock-toy gets a test workflow and Actions on, when the build is ready.
+6. The settling time, two minutes after the push with no new run in the last minute, is all right.
 
 ## Questions for Andy
 
-1. Is a fixed settling time of two minutes after the push, with no new run in the last minute, all right?
-2. Refuse a commit whose message would skip CI, with the fixed sentence above? I suggest yes.
+1. Refuse a commit whose message would skip CI, with the fixed sentence above? I suggest yes.
