@@ -1,5 +1,6 @@
 # The second worked example: a parcel price calculator (docs/specs/2026-12-11-second-worked-example-design.md).
-# Phase 1 only so far: the agreement lane works out each case's expected result from the spec alone.
+# Phase 1 and 2: the agreement lane works out each case's expected result from the spec alone, and each agreed
+# chunk writes its own hidden tests into parcel-holdouts/holdouts (airlock's `scenarios` stage).
 # Ticket lanes (phase 3, on gitlab.com) are added here once the hidden tests are built.
 # Run from ../../airlock, with --lanes ../factory/parcel/lanes.yaml (see README.md beside this file).
 version: 1
@@ -12,5 +13,9 @@ lanes:
       answers: ../../parcel-holdouts/answers                # agreed answers and disagreement reports; host only
       format:  ../../parcel-holdouts/cases/answer.schema.json
       readers: [{model: claude-sonnet-5-5}, {model: claude-opus-5-5}]
+      scenarios:                                            # each agreed chunk writes its hidden tests
+        template: ../../parcel-holdouts/cases/scenarios.yaml
+        holdouts: ../../parcel-holdouts/holdouts
+      explain:   {model: claude-sonnet-5-5, usd: 0.50}       # a handed-back round is explained to the owner
     credential: {kind: subscription, file: ~/.config/airlock/claude-token}
     budgets:    {ticket_usd: 5.00, stage_minutes: 45, cap: meter, hard_usd: 7.50}   # per chunk, every reader in every round
