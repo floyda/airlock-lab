@@ -15,6 +15,8 @@ Why it fits:
 - **It is made up.** No model knows the answers already, as with the parcel rates.
 - **People can play it from a link.** No other worked example can be shown to someone who does not write software.
 
+**What sets it apart: people.** A search on 12 December found that the idea is in the air: there is at least one other browser game about wiring up a software factory of agents. Ours is about the people in the building, as Theme Hospital was about its staff and patients: who is hired and fired, who is tired, who cuts a corner, and the jokes that come from that. Nobody working on this game reads another game's design or code.
+
 It must be **our own game**: its own name, rules, art and jokes. It copies nothing from Theme Hospital or any other game.
 
 ## The shape: a rules engine and a screen
@@ -144,7 +146,7 @@ Where it runs: real runs start sandboxes, which today exist only on Andy's Mac. 
 
 ## Open questions for Andy
 
-1. **The name.** "Theme" belongs to the old series. A working title is needed before a repository is made.
+1. **The name.** Settled by Andy, 12 December: `lights-out` as the working title, for private repositories `lights-out-spec`, `lights-out-holdouts` and `lights-out`. A dark factory runs with the lights out. It is not a public name: a well-known puzzle game of 1995 has it, and "Theme" and "Sim" belong to the old series. The public name is chosen when the game is ready to show.
 2. **TypeScript and one page with no service:** agreed?
 3. **Where it lives.** Settled by Andy, 12 December: private repositories on GitHub for now. On the free plan a private repository cannot serve a page, so until it is made public Andy plays by opening the built page on his own machine; the link to send people waits for that.
 4. **Is the first version the right size**, or should anything move in or out?
