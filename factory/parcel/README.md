@@ -3,7 +3,7 @@
 The operator's side of the second worked example, a parcel price calculator
 (`docs/specs/2026-12-11-second-worked-example-design.md`). Nothing here is given to a worker or a reader.
 
-- `lanes.yaml`: the lanes. For now only `parcel-agree`, the agreement lane of phase 1.
+- `lanes.yaml`: the lanes. For now only `parcel-agree`, the agreement lane of phases 1 and 2.
 - `notify/to-log`: the notify receiver. It appends each event to `notifications.jsonl` here and shows a macOS
   notification with the event's kind and run. It sends nothing off the machine.
 - `.airlock/`: the ledger and each run's files, made by airlock, ignored by git.
@@ -24,11 +24,9 @@ Every step that starts a sandbox or spends is Andy's go-ahead. Run from `../airl
    mkdir -p ../parcel-holdouts/answers
    uv run airlock check --lanes ../factory/parcel/lanes.yaml
    ```
-2. Make sure the receiver works. It writes one line and shows one notification. `airlock notify --test` would do
-   this, but on 12 December it refused a lane file whose only lane is an agreement lane ("there is no lane
-   parcel-agree": `cli.py`, `_notify_test`, looks only at ticket and joint lanes), so for now feed it by hand:
+2. Make sure the receiver works. It writes one line and shows one notification, and nothing goes in the ledger:
    ```
-   echo '{"schema": 1, "kind": "run_started", "run_id": "test"}' | ../factory/parcel/notify/to-log
+   uv run airlock notify --test --lanes ../factory/parcel/lanes.yaml --lane parcel-agree --kind agreement_handed_back
    ```
    Then empty `../factory/parcel/notifications.jsonl`.
 3. Open the live dashboard, then run the first chunk:
@@ -36,8 +34,13 @@ Every step that starts a sandbox or spends is Andy's go-ahead. Run from `../airl
    uv run airlock run --lanes ../factory/parcel/lanes.yaml --lane parcel-agree
    ```
    Each run takes the next chunk with no passed run, `chunk-01` first. Two readers in turn (Sonnet 5.5, then Opus
-   5.5), then `compare`. Budget: $5 a chunk over every round, hard cap $7.50 at the meter.
-4. **Agreed**: the answers are in `../parcel-holdouts/answers/<chunk>/<run id>/agreed.json`. Run the next chunk.
+   5.5), then `compare`, then, once the chunk is agreed, `scenarios`: it writes one hidden test for each case to
+   `../parcel-holdouts/holdouts/scenarios/answers--<chunk>--<case>.yaml` from the template
+   `../parcel-holdouts/cases/scenarios.yaml`, with no model. Budget: $5 a chunk over every round, hard cap $7.50 at
+   the meter.
+4. **Agreed**: the answers are in `../parcel-holdouts/answers/<chunk>/<run id>/agreed.json`, and the chunk's hidden
+   tests are written. Run the next chunk. **Failed as `scenarios_invalid`**: the hidden tests are as they were; read
+   `scenarios-problems.txt` in the run's folder and fix the template, then agree the chunk again.
    **Handed back**: read `disagreements-<round>.json` there. For each case, decide whether one reader misread or
    the spec reads both ways. Fix the spec in `parcel-spec` and commit (or fix the case in `parcel-holdouts`), then
    start the next round:
@@ -47,6 +50,19 @@ Every step that starts a sandbox or spends is Andy's go-ahead. Run from `../airl
    The feedback stays in the ledger. It is never shown to a reader, and neither is which cases disagreed.
 5. After each round, write down the counts that `airlock status` shows (cases, disagreed, undecided). Phase 4's
    write-up quotes them as the measure of how unclear draft 1 was.
-6. A spec fix made during chunk 3 can change what chunk 1 agreed. Once all five chunks have passed, agree every
-   chunk again on the final spec (`airlock run ... --lane parcel-agree chunk-01`, and so on). The hidden tests are
-   built only from answers whose `spec_commit` is the final one.
+6. A spec fix made during chunk 3 can change what chunk 1 agreed. Each hidden test names the spec it came from, and
+   `airlock check` (and every ticket lane run) refuses tests from two specs. So once all five chunks have passed,
+   run `airlock check`; agree again each chunk it names (`airlock run ... --lane parcel-agree chunk-01`), which
+   rewrites that chunk's tests.
+
+## Phase 2, the rest
+
+The tests themselves are written in phase 1. What is left is the owner's:
+
+1. `uv run airlock-harness validate ../parcel-holdouts/holdouts`.
+2. `uv run airlock-harness stubs --holdouts ../parcel-holdouts/holdouts`. Every criterion should be in `proved`,
+   except AC-01: the spec says only that a usage error prints "a message", so its usage-error tests rightly pass
+   the `exit-2-stderr` stub. List each one under `may_pass` in `../parcel-holdouts/holdouts/airlock.yaml`, with
+   that stub. Any other scenario that passes a stub is a weak test: fix the template and agree the chunk again.
+3. The four hand-written AC-08 tests (`scenarios/ac08-*.yaml`) and the `reference` checker are not from answers:
+   a quote's reference is random. They stay as they are.
