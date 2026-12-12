@@ -14,8 +14,8 @@ Seven features were proposed on 11 December. Each is proven by its own unit test
 | Run notifications | #9 | airlock PR 17, in review |
 | A `check` match that runs a hidden checker | #8 | airlock PR 19, in review |
 | No trace of the tool in the product (`footprint`) | #14 | being built |
-| An agreement lane | #10 | design note, airlock-lab PR 6, not agreed |
-| The run viewer and live dashboard | — | design note, airlock-lab PR 2, not agreed |
+| An agreement lane | #10 | note merged (airlock-lab PR 6); built in airlock PR 21, in review |
+| The run viewer and live dashboard | — | note airlock-lab PR 2; stage A in airlock PR 22 |
 
 The licence demo cannot prove them well. Its hidden tests were agreed by hand over three days, so the agreement lane would only redo finished work. Its specification has been read so many times that it hardly ever leaves a case open. And airlock has been shaped around it. Piece 2's rule still holds: prove the machinery on something it was not tuned to.
 
@@ -124,7 +124,7 @@ Notifications need nothing from the viewer.
 | Phase | Waits for | When |
 |---|---|---|
 | 0 | this note | now |
-| 1 | #10 agreed and built | about a week after PR 6 is agreed |
+| 1 | airlock PR 21 merged | soon |
 | 2 | #8 merged (PR 19) | soon |
 | 3 | #9, #14 merged; the viewer's stage B, with the three additions above | two to three weeks |
 
