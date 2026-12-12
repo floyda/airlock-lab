@@ -8,7 +8,7 @@
 
 **Tech stack:** Python 3.14, `uv`, pytest; the standard library's HTTP server; the stage A page (plain HTML, CSS and JavaScript, no build step). No new dependency.
 
-**Spec:** `docs/specs/2026-12-11-airlock-run-viewer-design.md`, "Stage B: the live dashboard", with its amendments. Approved 11 December 2026 (PR 2 merged). Stage A: airlock PR 22. The look follows the prototype "airlock run viewer mock-up" (dashboard and live run view).
+**Spec:** `docs/specs/2026-12-11-airlock-run-viewer-design.md`, "Stage B: the live dashboard", with its amendments. Approved 11 December 2026 (PR 2 merged). Stage A: airlock PR 22, merged 12 December. The look follows the prototype "airlock run viewer mock-up" (dashboard and live run view).
 
 ## Global constraints
 
@@ -104,4 +104,4 @@ About 6 to 7 days, within the design's 5 to 7. The live run in task 6 needs Andy
 
 ## Not in this plan
 
-Starting, resuming or giving feedback from the browser; logins; serving beyond this machine; trends across runs. Agreement runs on the live page come with stage A's task 6, after airlock PR 21 merges.
+Starting, resuming or giving feedback from the browser; logins; serving beyond this machine; trends across runs. Agreement runs need nothing new: stage A's export and page already show them, counts only, and the live page uses the same.
