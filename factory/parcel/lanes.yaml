@@ -16,5 +16,6 @@ lanes:
       scenarios:                                            # each agreed chunk writes its hidden tests
         template: ../../parcel-holdouts/cases/scenarios.yaml
         holdouts: ../../parcel-holdouts/holdouts
+      explain:   {model: claude-sonnet-5-5, usd: 0.50}       # a handed-back round is explained to the owner
     credential: {kind: subscription, file: ~/.config/airlock/claude-token}
     budgets:    {ticket_usd: 5.00, stage_minutes: 45, cap: meter, hard_usd: 7.50}   # per chunk, every reader in every round

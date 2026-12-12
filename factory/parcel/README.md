@@ -41,7 +41,9 @@ Every step that starts a sandbox or spends is Andy's go-ahead. Run from `../airl
 4. **Agreed**: the answers are in `../parcel-holdouts/answers/<chunk>/<run id>/agreed.json`, and the chunk's hidden
    tests are written. Run the next chunk. **Failed as `scenarios_invalid`**: the hidden tests are as they were; read
    `scenarios-problems.txt` in the run's folder and fix the template, then agree the chunk again.
-   **Handed back**: read `disagreements-<round>.json` there. For each case, decide whether one reader misread or
+   **Handed back**: the explainer (Sonnet 5.5, at most $0.50) writes `explanation-<round>.md` beside the report;
+   `airlock report RUN` prints it, and the dashboard shows it under "Why they disagreed". Then read
+   `disagreements-<round>.json` there. The `fix-agreement-spec` skill (`airlock skills install`) walks through it. For each case, decide whether one reader misread or
    the spec reads both ways. Fix the spec in `parcel-spec` and commit (or fix the case in `parcel-holdouts`), then
    start the next round:
    ```
