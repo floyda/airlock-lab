@@ -39,12 +39,16 @@ About 12 to 15 criteria, in two tickets: the first with about 7 (single quote, w
 
 ## Where it lives
 
+Settled by Andy, 11 December: everything on gitlab.com this time, as private projects under his account.
+
 | What | Where | Who sees it |
 |---|---|---|
-| The specification and criteria | a new public spec repository, as `licence-spec` | every reader and worker, read-only |
-| The product | a new project on gitlab.com | the worker on a ticket; GitLab, because `pipelines: gate` is GitLab only |
-| Case inputs, agreed answers, the hidden tests | a new private repository, in three sibling folders: `cases/`, `answers/`, `holdouts/` | the host; readers get one chunk of `cases/`; the validator gets `holdouts/` |
+| The specification and criteria | `parcel-spec` | every reader and worker, read-only |
+| The product | `parcel-quote`; GitLab also because `pipelines: gate` is GitLab only | the worker on a ticket |
+| Case inputs, agreed answers, the hidden tests | `parcel-holdouts`, in three sibling folders: `cases/`, `answers/`, `holdouts/` | the host; readers get one chunk of `cases/`; the validator gets `holdouts/` |
 | Lane file, tickets, the write-up | this notebook | the host |
+
+On the host, `parcel-spec/` and `parcel-holdouts/` sit beside `licence-spec/` and `licence-holdouts/`, ignored by this notebook's `.gitignore`.
 
 The three folders are siblings because the agreement lane's `check` refuses a `cases` or `answers` folder inside a hidden-tests folder (PR 6, "Guardrails").
 
@@ -151,4 +155,4 @@ The licence demo's hidden tests took three days by hand. Phase 1 and 2 together 
 
 1. The product: the parcel price calculator, or one of the alternatives?
 2. ~~Phase 0 now, or everything after the dashboard?~~ Settled by Andy, 11 December: phase 0 now. Its drafts are in the project's shared files, `second-example/`, until the repositories are agreed.
-3. A new project on gitlab.com under your account, for the pipeline gate: agreed?
+3. ~~A new project on gitlab.com?~~ Settled: all three on gitlab.com.
