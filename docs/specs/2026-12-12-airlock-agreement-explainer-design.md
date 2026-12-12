@@ -10,7 +10,7 @@ The second worked example showed it. Chunk 4 was handed back with 3 cases undeci
 
 ## What it does
 
-When an agreement run is handed back, airlock runs one more model call, the **explainer**. It reads the specification, the cases that did not agree, and what each reader said about them. It writes a short report that groups the cases by cause and, for each group, says where the specification is silent, ambiguous or self-contradictory, and how the readers' readings differ.
+When an agreement run is handed back, airlock runs one more model call, the **explainer**. It reads the specification, the cases that did not agree, and what each reader said about them. It writes a short report that groups the cases by cause and, for each group, says where the specification is silent, ambiguous or self-contradictory, and sets out each reading it found side by side.
 
 It **does not pick an answer**. It does not say which reader was right, what the specification should say, or what the expected result is. The owner decides that, and the fix goes into the specification as any other fix does. An explainer that picked answers would steer the fix, and through the fix the hidden tests, towards one model's reading: the thing two independent readers are there to stop.
 
@@ -40,6 +40,10 @@ At most 50 cases, the disagreed ones first and then the undecided, each in id or
 `answers/<chunk>/<run id>/explanation-<round>.md`, beside `disagreements-<round>.json`. `airlock report RUN` prints it after the counts, with control characters shown as escapes so the text cannot move the terminal's cursor or change its title. `airlock status` gives its path.
 
 **In the live dashboard.** `airlock serve` listens on 127.0.0.1 only, on the host that already holds the report, so showing it there takes nothing off the host. A handed-back agreement run's page gains a "Why they disagreed" panel, folded away until opened, that shows the report as plain text: no Markdown is rendered and no link is followed, so the text cannot add a script, an image or a link to the page. It is fetched only when the panel is opened, by its own request, which `view.py` names as host-only and the export never calls. While the explainer runs, the panel says so; when it has none, it gives the fixed reason.
+
+## After the report
+
+The owner fixes the specification, commits it and runs `airlock feedback RUN FILE`, as now, and fresh readers read the chunk again. Working the fix out with Claude, with the explanation, the specification and the cases open, is expected and is the main use of the report. For that, each group in the report lists the readings it found, side by side and in neutral words ("one reading: ...; another: ..."), so the owner can choose among them. The owner decides what the specification means; Claude may then draft the wording and check it against the cases. `docs/your-project.md` gains a short section saying so. A command that drafts the wording is left for a later note.
 
 ## The lane
 
