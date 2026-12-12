@@ -2,7 +2,7 @@
 
 Proposed on 11 December 2026, after Andy asked whether the pipeline gate is GitLab only. It is: [floyda/airlock#13](https://github.com/floyda/airlock/issues/13) asked for GitLab, and [floyda/airlock#18](https://github.com/floyda/airlock/pull/18) built `pipelines: gate` on GitLab's API. This note carries the same gate to GitHub Actions. **Not yet approved.** Nothing is built until Andy agrees this note.
 
-It widens what crosses to a worker by a new source: text from a failed GitHub Actions job, under the rules Andy already chose for GitLab on 11 December 2026 (option 3 of [the GitLab note](2026-12-11-airlock-pipeline-gate-design.md): the log tail of every failed job, cleaned, capped, withheld whole if it holds the credential). It also adds one fixed sentence, for a commit message that would skip CI. Under the rule for widening what crosses, Andy's agreement to this note is that agreement for GitHub. Once agreed, the work is done on a branch, tests first, with one independent review before merging.
+It widens what crosses to a worker by a new source: text from a failed GitHub Actions job, under the rules Andy already chose for GitLab on 11 December 2026 (option 3 of [the GitLab note](2026-12-11-airlock-pipeline-gate-design.md): the log tail of every failed job, cleaned, capped, withheld whole if it holds the credential). Under the rule for widening what crosses, Andy's agreement to this note is that agreement for GitHub. Once agreed, the work is done on a branch, tests first, with one independent review before merging.
 
 ## Why
 
@@ -44,7 +44,7 @@ The commit `filter` judged was pushed at that iteration's `collect`, so GitHub h
 
 1. `pipeline` lists the workflow runs for that commit from a push to the ticket's branch: `GET /repos/{owner}/{repo}/actions/runs?head_sha=COMMIT&branch=BRANCH&event=push`. It records each run's id in the ledger as it first sees it (`pipeline_started`, with the commit).
 2. **Settling.** GitHub makes a push's runs a moment after the push, not all at once. The set of runs counts as complete once two minutes have passed since the push and no new run has appeared in the last minute. Only then can the gate be green. This is the cost of not naming workflows: the gate cannot tell a run GitHub has not made yet from one that will never come, so it waits a fixed time. The times are airlock's own, not lane settings.
-3. **No runs at all**: if no run has appeared once settled, the run stops as `misconfigured`: "no workflow runs for a push to the ticket's branch; gate needs one that does". This covers Actions being off, no `on: push` workflow, or one whose `branches` leave the ticket's branch out.
+3. **No runs at all**: if no run has appeared once settled, the run stops as `misconfigured`: "no workflow runs for a push to the ticket's branch; gate needs one that does (Actions may be off, no workflow may run on a push to the branch, or the commit message may skip CI)". This covers Actions being off, no `on: push` workflow, or one whose `branches` leave the ticket's branch out.
 4. It asks about every run every 30 seconds, for at most `pipeline_minutes` from the time `filter` passed, through `GET /repos/{owner}/{repo}/actions/runs/{id}`.
 5. When the set is settled and every run has ended:
    - **Green**: every run's conclusion is `success` (or `neutral`, which GitHub itself counts as passing). `deliver` writes one `Pipeline:` line per run, each address airlock's own, `https://github.com/OWNER/REPO/actions/runs/N`, built from the id.
@@ -52,7 +52,7 @@ The commit `filter` judged was pushed at that iteration's `collect`, so GitHub h
    - **Anything else** (`cancelled`, `skipped`, `action_required`, `startup_failure`, `stale`, or a run GitHub no longer has): `pipeline_unfinished`.
    A `401`, `403` or `429` is GitHub that could not be asked: `pipeline_unfinished`.
 
-**A worker cannot skip the gate.** `[skip ci]`, `[ci skip]`, `[no ci]`, `[skip actions]`, `[actions skip]` or `skip-checks: true` in a commit message would stop GitHub making the runs, and the gate would find none. On a `gate` lane, `collect` refuses a commit whose message holds any of these, as it refuses a change to the workflows, and the worker is told in fixed words: "Your last commit was not taken, because a commit message holds a marker that skips CI. Rewrite that commit so its message does not, and commit again." This is a new fixed sentence that crosses. A run that still finds no runs stops for a person; it never passes.
+**A commit that skips CI.** `[skip ci]`, `[ci skip]`, `[no ci]`, `[skip actions]`, `[actions skip]` or `skip-checks: true` in a commit message stops GitHub making runs for that push. The gate then finds none and stops the run for a person, as in step 3; it never passes. The stop's message names this as one possible cause. Andy chose this on 12 December 2026 over refusing such a commit at `collect`: if it turns out to happen often, refusing it with a fixed sentence to the worker can come later.
 
 **Re-runs.** If someone re-runs a failed job in GitHub, the run's id stays the same and its conclusion changes. `airlock resume` reads it afresh, so a person can retry a flaky job and resume, as on GitLab. airlock itself never re-runs anything.
 
@@ -88,7 +88,7 @@ What the gate asks of the `gh` login:
 
 ## Security
 
-Nothing new runs. The repository's push workflows already run the worker's scripts on GitHub's runners at every `collect`, with whatever the repository gives a push to an unprotected branch, its secrets included; `check` already says so for every GitHub lane with Actions on. `gate` only reads what those runs found. The guard on `.github/workflows/` and `.github/actions/` stays as it is, so a worker cannot change what runs, and the guard on skip markers above stops it skipping them.
+Nothing new runs. The repository's push workflows already run the worker's scripts on GitHub's runners at every `collect`, with whatever the repository gives a push to an unprotected branch, its secrets included; `check` already says so for every GitHub lane with Actions on. `gate` only reads what those runs found. The guard on `.github/workflows/` and `.github/actions/` stays as it is, so a worker cannot change what runs; a commit that skips CI stops the run, never passes it.
 
 ## Testing
 
@@ -99,7 +99,7 @@ Unit tests, written first, test names as sentences, against GitHub faked as the 
 - nothing from a job that passed or was skipped, or from another commit's runs, reaches the worker;
 - a run that appears after the first look, inside the settling time, is waited for, and the gate is not green before it ends;
 - a commit with no runs once settled stops the run as `misconfigured`;
-- a commit message with a skip marker is refused at `collect` on a `gate` lane, the worker is told in the fixed words, and a lane without `gate` takes it as today;
+- a commit whose message skips CI, so that no runs come, stops the run as `misconfigured` and is never delivered;
 - GitHub's line timestamps and `##[...]` markers are taken out of a log tail;
 - a log holding the lane's credential is withheld whole;
 - a log longer than 64 MB is said to be unreadable and is not kept;
@@ -129,7 +129,6 @@ On 12 December 2026 Andy answered the first version's questions:
 4. Check runs from other apps are left out of this version.
 5. airlock-toy gets a test workflow and Actions on, when the build is ready.
 6. The settling time, two minutes after the push with no new run in the last minute, is all right.
+7. A commit whose message skips CI is not refused: the run stops for a person. Refusing it can come later if it happens often.
 
-## Questions for Andy
-
-1. Refuse a commit whose message would skip CI, with the fixed sentence above? I suggest yes.
+No questions are left open.
