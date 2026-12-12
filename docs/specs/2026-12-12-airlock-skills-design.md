@@ -1,6 +1,6 @@
 # airlock: skills for the owner, shipped with airlock and installed by a command
 
-Proposed on 12 December 2026, beside the explainer note (`2026-12-12-airlock-agreement-explainer-design.md`). **Not yet approved.** Nothing is built until Andy agrees this note.
+Proposed on 12 December 2026, beside the explainer note (`2026-12-12-airlock-agreement-explainer-design.md`). **Questions answered by Andy on 12 December 2026; approved when merged.**
 
 ## Why
 
@@ -43,7 +43,9 @@ Unit tests, written first, with test names as sentences:
 - every shipped skill passes `check_generic`;
 - `airlock check` notes an installed skill older than the one shipped.
 
-## Questions for Andy
+## Decided
 
-1. **Default place:** your user folder (`~/.claude/skills`), so it works in every session? *Suggested: yes.*
-2. **Build order:** build this with the explainer, in one PR? *Suggested: yes; the skill reads the explainer's report.*
+Andy answered on 12 December 2026:
+
+1. **Default place:** the user folder, `~/.claude/skills`. The one other place is `--project DIR`, for example the folder that holds the lane file, where the skills appear only when Claude Code is opened there.
+2. **Build order:** built with the explainer, in one PR.
