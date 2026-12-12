@@ -1,6 +1,6 @@
 # airlock: hidden tests written when a chunk is agreed
 
-Proposed on 12 December 2026, from the second worked example. **Not yet approved.** Nothing is built until Andy agrees this note. Once agreed, the work is done on a branch, tests first, with one independent review before merging.
+Proposed on 12 December 2026, from the second worked example. **Not yet approved.** Nothing is built until Andy agrees this note (its questions are settled; approval is merging it). Once agreed, the work is done on a branch, tests first, with one independent review before merging.
 
 ## Why
 
@@ -136,4 +136,4 @@ Once this is merged, the second worked example starts again from phase 1, watche
 ## Open questions for Andy
 
 1. ~~Start again from draft 1 or draft 2?~~ Settled by Andy, 12 December: from draft 1, as if the first try had never happened. The first try's ledger, answers, feedback and notifications are moved aside on the host to `parcel-trial-2026-12-12/`, ignored by git; `parcel-spec` is back at draft 1, with draft 2 kept on the local branch `trial-draft-2`, never pushed.
-2. Is the rule change above, "only an agreement lane's `scenarios` stage writes into the hidden tests", agreed?
+2. ~~Is the rule change agreed?~~ Agreed by Andy, 12 December: "the rule change is ok, this is a step to having an end to end factory".
