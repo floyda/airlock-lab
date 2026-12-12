@@ -1,0 +1,125 @@
+# A third worked example: a game about running a software factory
+
+Proposed on 12 December 2026. **Not yet approved.** This is a plan for the notebook, not a change to airlock. No repository is made, nothing is drafted, run or spent until Andy agrees it.
+
+## Why
+
+Andy wants a project that runs for a long time and that he can point at: "this is what I built with airlock". The two worked examples so far cannot be that. The licence demo is two command-line programs, each written in one run from one ticket. The parcel calculator is small on purpose.
+
+A first shortlist (a spreadsheet formula engine, a small SQL database, a plain-text accounts tool, a tax calculator for a made-up country) was set aside on 12 December for Andy's own idea: **a management game, of the kind he loved in Theme Hospital, about building and running a software factory**. Loosely based on airlock, so that playing it explains what airlock is.
+
+Why it fits:
+
+- **A game never runs out of tickets.** Every room, kind of staff, event and level is a ticket with its own criteria.
+- **Its rules are precise and meet at edges.** Who is paid when, what happens to work in hand when a worker is fired, which queue goes first. A first draft will leave edges open, which is what the agreement lane is for.
+- **It is made up.** No model knows the answers already, as with the parcel rates.
+- **People can play it from a link.** No other worked example can be shown to someone who does not write software.
+
+It must be **our own game**: its own name, rules, art and jokes. It copies nothing from Theme Hospital or any other game.
+
+## The shape: a rules engine and a screen
+
+The game is two parts, and airlock treats them differently.
+
+**The rules engine.** No screen. It takes the state of a game and the player's moves, as JSON, and gives back the new state, as JSON. One command, `step`: state and one day's moves on standard input, the new state on standard output, or a refusal with a code. It is played in **turns, one turn a day**, and every random choice comes from a **seed held in the state**. So the same state and moves always give the same answer. That is what lets two readers agree an answer, and lets a saved game be replayed as a test.
+
+**The screen.** One HTML page that holds the engine and draws the state. The player clicks, the page builds the day's moves, calls the engine and draws the result.
+
+## The platform
+
+Andy suggested an HTML page, perhaps started from a background service, and does not mind the language.
+
+**Recommended: one HTML page, no service, the engine in TypeScript.**
+
+- The same engine runs in two places: under Node as the `step` command, where the hidden tests judge it, and inside the page, where the player uses it. There is one set of rules, not two.
+- Nothing to install. A saved game lives in the browser. The page can be put on a web address (GitHub Pages) and sent as a link.
+- A long-lived service is the one kind of program airlock's harness cannot test yet (`docs/trying-it-at-work.md`, "What is not proven"). The first version should not wait on that.
+- A service comes later, when the game has a reason for one: shared saves or a table of high scores. It would then be the worked example for the harness learning to test a service, which is already owed to the licence demo.
+
+No dependencies at run time. The dev image needs Node and the TypeScript compiler, put there before the first run (the rule of 8 December: a tool a ticket needs is in the dev image by hand).
+
+## The first version (MVP)
+
+One factory floor, one kind of company, played in days.
+
+- **Tickets** arrive in a queue. Each has a size and a payment.
+- **Workers** are hired and fired. Two kinds: cheap and careless, or dear and careful. Each costs money every day.
+- **Three rooms.** The workbench, where work is done and picks up faults the player cannot see. The test room, which catches some faults. The review desk, which catches more, but is slow, so work queues at it.
+- **Shipping** a ticket pays. A fault that gets out becomes an **incident**, which costs money.
+- **Winning and losing.** Reach a target sum in 30 days to win. Run out of money and lose.
+- **The screen** is plain boxes, numbers and buttons. No art.
+
+Left for later, each as its own tickets:
+
+| Later | What it is | Where the idea comes from |
+|---|---|---|
+| The type of company, picked at setup | A start-up, an agency and a bank differ in tickets, money and rules | Andy |
+| More than one factory, then teams | One developer's attention covers only so many factories; past that the factory must be one a team can run | Andy |
+| Connectors | Links to a company's own systems (tracker, chat, monitoring). Each helps the workers, costs upkeep and can leak | Andy; the PostHog piece below |
+| A light switch on every line | Lit: a person reads the work. Dark: nobody does. Dark is fast, and fills a hidden "nobody understands this" meter | Osmani |
+| The sealed test room | Workers who can see the tests cheat | airlock itself; Willison |
+| The twin workshop | Fake copies of outside systems, so tests are fast and free | Willison, on StrongDM |
+| The token bill and the meter room | Spend as the health bar; a runaway worker in the night | Willison; airlock's meter |
+| Production bites back | Shipped products send incidents and complaints into the queue | the PostHog piece |
+| Research | Small batches, a platform team, written rules: more workers in a messy factory make more mess | DORA |
+| Events | A model upgrade day, a provider outage, a price rise, a rival who copies a feature, an inspector | several |
+| Art, sound, a campaign of levels | | |
+
+Reading behind the table: Addy Osmani, [Software Factories, Light and Dark](https://addyosmani.com/blog/software-factories/); Simon Willison on [StrongDM's software factory](https://simonwillison.net/2026/Feb/7/software-factory); PostHog, [Can software factories actually work?](https://posthog.com/newsletter/software-factories); InfoQ on [the DORA report](https://infoq.com/news/2026/03/ai-dora-report/); The New Stack, [the verification gap](https://thenewstack.io/ai-code-verification-gap/). The last and the PostHog piece are written by companies with something to sell: their figures are colour for the game, not facts to quote.
+
+## The first tickets
+
+A sketch, to be settled when the specification is drafted. Each ticket has its own criteria and its own cases.
+
+| # | Ticket | Part |
+|---|---|---|
+| 1 | A new game from a seed; `step` with no moves advances one day | engine |
+| 2 | Tickets arrive in the queue, by the seed | engine |
+| 3 | Hire and fire; wages each day | engine |
+| 4 | The workbench: assigning work, progress by kind of worker, hidden faults | engine |
+| 5 | The test room | engine |
+| 6 | The review desk and its queue; shipping and payment | engine |
+| 7 | Incidents; winning and losing | engine |
+| 8 | The page: draw a state | screen |
+| 9 | The page: moves by clicking, end the day | screen |
+| 10 | The page: save and load in the browser | screen |
+
+## How each part is judged
+
+**The engine**, by what airlock has now. A case writer writes case inputs (a state and a day's moves). The agreement lane's two readers each work out the new state from the specification. The scenarios stage turns agreed answers into hidden tests. Cases stay short, one day and a small state, so a reader can work them out.
+
+**Long games**, which readers cannot work out by hand, by properties: a hidden checker plays a recorded game of many days and checks what must always hold (money is never created from nothing, no worker is paid after being fired, a finished game accepts no move).
+
+**The screen** has three layers, and only the first exists today.
+
+1. *What is on the page.* The page gets a second command, `render`: a state in, the page's text and controls out as JSON. Hidden tests can judge that as they judge anything else.
+2. *The page in a real browser.* Hidden tests that drive a browser inside the test sandbox. New to airlock.
+3. *Whether it is fun.* Andy plays it and says what he thinks. As he put it, this is just a feedback loop, and airlock has one. His notes become feedback on a run, or new tickets.
+
+## What airlock would have to gain
+
+This is the point of a third example: each of these is a finding waiting to happen.
+
+- **Many tickets in a row on one product.** Every product so far was one ticket. A ticket names its own `gate` criteria, so the form allows it; it has not been done.
+- **Earlier criteria held while later tickets run.** Whether a ticket's gate should also hold every criterion already met, so that ticket 6 cannot break ticket 3. To check in airlock before the first run; this note has not verified how it behaves today.
+- **A specification that grows.** Each new ticket adds clauses. Only the cases a change touches should be agreed again.
+- **A browser in the test sandbox**, for the second layer of the screen.
+- **Feedback about feel**, not about a failed test, and in bulk: perhaps read from an issue tracker, which the roadmap's next slice already names.
+- **Trends across runs** on the dashboard: the cost of each merged ticket, over months.
+- **Later: a long-lived service under test.**
+
+## Risks
+
+- **The screen is the weak point.** Hidden tests cannot say whether a page looks right. The plan keeps the screen plain until airlock has a way to judge it.
+- **Readers slip on long sums.** A day with many workers and queues is a lot to work out by hand. Keep case states small; watch the hand-back rate in the first chunk.
+- **A game that is correct and dull.** Passing every hidden test does not make it fun. Only play does, and that depends on Andy's time.
+- **The specification becomes very large.** The game's rules are the whole product. It needs a shape (a file for each room or system) that lets a worker be given only what its ticket needs. That may be a widening or narrowing of what crosses, and so needs its own note.
+- **Balance numbers churn.** Wages, payments and fault rates will change often as Andy plays. They belong in one data file, so that a change to a number is not a change to a rule.
+
+## Open questions for Andy
+
+1. **The name.** "Theme" belongs to the old series. A working title is needed before a repository is made.
+2. **TypeScript and one page with no service:** agreed?
+3. **Where it lives:** GitHub or gitlab.com, and public or private. A game people play from a link suggests a public product repository, with the hidden tests private as before.
+4. **Is the first version the right size**, or should anything move in or out?
+5. **When it starts.** After the parcel demo is finished, or beside it.
