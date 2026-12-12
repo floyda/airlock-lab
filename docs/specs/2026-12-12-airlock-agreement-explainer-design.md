@@ -1,6 +1,6 @@
 # airlock: an explainer for a handed-back agreement run
 
-Proposed on 12 December 2026, from Andy's idea while watching the second worked example. **Not yet approved.** Nothing is built until Andy agrees this note. It widens what crosses to a model: the readers' answers, which today reach no model, go to the explainer. Under the rule for widening what crosses, it needs Andy's agreement on that point by name. Once agreed, the work is done on a branch, tests first, with one independent review before merging.
+Proposed on 12 December 2026, from Andy's idea while watching the second worked example. **Questions answered by Andy on 12 December 2026; approved when merged.** It widens what crosses to a model: the readers' answers, which today reach no model, go to the explainer. Under the rule for widening what crosses, it needed Andy's agreement on that point by name, which he gave (below). Once merged, the work is done on a branch, tests first, with one independent review before merging.
 
 ## Why
 
@@ -96,10 +96,12 @@ Unit tests, written first, with test names as sentences:
 
 Then the default suite, `check_generic` and `check_docs`. Then, with Andy's go-ahead, one real run on the second worked example's chunk 4 as it was handed back, to see whether the report finds the insured value's wording without being told.
 
-## Questions for Andy
+## Decided
 
-1. **Model.** Sonnet by default, the cheaper of the two readers' models? *Suggested: yes; the lane can name another.*
-2. **Cost cap.** $0.50 for one explanation? Chunk 1 cost $0.30 for both readers together. *Suggested: $0.50.*
-3. **When.** Automatically on every hand-back when the lane has `explain`, plus `airlock explain RUN` by hand? *Suggested: yes, both.*
-4. **Report format.** A short Markdown file, grouped by cause, printed by `airlock report`? *Suggested: yes; no JSON form until something needs to read it.*
-5. **What crosses.** The readers' answers go to the explainer's sandbox, and never to a reader or build worker. *Needs your yes by name.*
+Andy answered on 12 December 2026:
+
+1. **Model:** Sonnet by default; the lane can name another.
+2. **Cost cap:** $0.50 for one explanation (Andy had no preference).
+3. **When:** both, automatically on every hand-back when the lane has `explain`, and `airlock explain RUN` by hand.
+4. **Report format:** a short Markdown file, grouped by cause, printed by `airlock report` and shown in the live dashboard.
+5. **What crosses:** Andy agreed by name that the readers' answers go to the explainer's sandbox, and never to a reader or a build worker.
