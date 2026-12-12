@@ -1,0 +1,10 @@
+#!/bin/sh
+# airlock's notify receiver for the parcel lanes: keeps each event as one line of JSON in ../notifications.jsonl,
+# and shows a macOS notification naming its kind and run. It sends nothing off this machine.
+here=$(cd "$(dirname "$0")" && pwd)
+line=$(cat)
+printf '%s\n' "$line" >> "$here/../notifications.jsonl"
+kind=$(printf '%s' "$line" | sed -n 's/.*"kind": *"\([a-z_]*\)".*/\1/p')
+run=$(printf '%s' "$line" | sed -n 's/.*"run_id": *"\([A-Za-z0-9._-]*\)".*/\1/p')
+osascript -e "display notification \"$kind $run\" with title \"parcel lanes\"" >/dev/null 2>&1 || true
+exit 0
