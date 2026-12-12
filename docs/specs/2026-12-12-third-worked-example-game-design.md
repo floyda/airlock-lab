@@ -19,6 +19,19 @@ Why it fits:
 
 It must be **our own game**: its own name, rules, art and jokes. It copies nothing from Theme Hospital or any other game.
 
+## The aim of the game
+
+Agreed by Andy, 12 December.
+
+**The aim is money and reputation. Fewer people is the temptation, not the goal.** If the goal were as few people as possible, the best play would be to fire everyone, and the people and the jokes would be the first thing a good player removed.
+
+- People are the biggest cost. Every month the cheapest move is to fire someone and switch another line to dark.
+- People are also the only ones who understand the code, spot the odd fault and calm an angry customer. A factory that goes too dark runs well for a while, then breaks in a way nobody left can mend.
+- Each level has a target in money and reputation.
+- The end-of-level screen shows **income per person** as the number to brag about, with awards such as a whole month with the lights out. The lean challenge is there for a player who wants it, and never forced.
+
+**The game should teach.** Andy's hope is to learn from it what a software factory takes. So each room, meter and event stands for something real (a quality gate, monitoring, a safer release, incident response), behaves as the real thing does, and where the reading gives a source, the note for that ticket names it. Such things are common ideas from real software work: the game takes them from there and writes its own rules for them.
+
 ## The shape: a rules engine and a screen
 
 The game is two parts, and airlock treats them differently.
