@@ -64,5 +64,5 @@ The tests themselves are written in phase 1. What is left is the owner's:
    except AC-01: the spec says only that a usage error prints "a message", so its usage-error tests rightly pass
    the `exit-2-stderr` stub. List each one under `may_pass` in `../parcel-holdouts/holdouts/airlock.yaml`, with
    that stub. Any other scenario that passes a stub is a weak test: fix the template and agree the chunk again.
-3. The four hand-written AC-08 tests (`scenarios/ac08-*.yaml`) and the `reference` checker are not from answers:
+3. The three hand-written AC-08 tests (`scenarios/ac08-*.yaml`) and the `reference` checker are not from answers:
    a quote's reference is random. They stay as they are.
