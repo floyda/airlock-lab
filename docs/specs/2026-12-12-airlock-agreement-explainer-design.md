@@ -33,11 +33,13 @@ At most 50 cases, the disagreed ones first and then the undecided, each in id or
 
 - **The run's result.** The run is handed back before the explainer starts. An explainer that fails, times out, runs out of budget or writes nothing leaves the run handed back, with the reason in fixed words in the report's place. `airlock status` shows `explained: no (<reason>)`.
 - **The next round.** The explanation is never given to a reader, in any round, as the owner's feedback is not. Fresh readers read the specification as the owner has fixed it, and nothing else.
-- **What leaves the host.** The ledger records the stage, its cost and the report's path and size. Notifications and `airlock serve` show counts only, as now. The replay export does not carry the report.
+- **What leaves the host.** Nothing. The ledger records the stage, its cost and the report's path and size. Notifications and the replay export carry counts only, as now: a notification goes to another service, and an export is a file made to be passed around, and the report quotes the specification and case inputs.
 
 ## Where the owner sees it
 
 `answers/<chunk>/<run id>/explanation-<round>.md`, beside `disagreements-<round>.json`. `airlock report RUN` prints it after the counts, with control characters shown as escapes so the text cannot move the terminal's cursor or change its title. `airlock status` gives its path.
+
+**In the live dashboard.** `airlock serve` listens on 127.0.0.1 only, on the host that already holds the report, so showing it there takes nothing off the host. A handed-back agreement run's page gains a "Why they disagreed" panel, folded away until opened, that shows the report as plain text: no Markdown is rendered and no link is followed, so the text cannot add a script, an image or a link to the page. It is fetched only when the panel is opened, by its own request, which `view.py` names as host-only and the export never calls. While the explainer runs, the panel says so; when it has none, it gives the fixed reason.
 
 ## The lane
 
@@ -66,7 +68,7 @@ To the explainer, and to no reader or build worker: the specification, the answe
 
 - The explainer suggesting a fix to the specification, or an answer.
 - Giving the explanation to a reader or a build worker.
-- Showing the explanation in the dashboard, the replay or a notification.
+- Showing the explanation in the replay export or a notification.
 - Explaining a ticket lane's failure. That is a different question, with hidden tests in it.
 - More than one explainer, or explainers that vote.
 
@@ -86,7 +88,9 @@ Unit tests, written first, with test names as sentences:
 - the explainer's cost counts towards the run's cost limit and the meter;
 - no reader in a later round is given the explanation (the planted-marker test extended to the explainer);
 - with more than 50 cases not agreed, the explainer is given 50, and the report's first line says how many were left out;
-- notifications, `airlock serve` and the replay export carry no word of the explanation;
+- notifications and the replay export carry no word of the explanation;
+- the dashboard shows the explanation as plain text, only when its panel is opened, and only at 127.0.0.1;
+- text in the explanation that looks like HTML or a link is shown as text and never rendered;
 - `airlock report` prints the explanation with control characters escaped;
 - `airlock explain RUN` writes a new file and leaves the earlier one as it was.
 
