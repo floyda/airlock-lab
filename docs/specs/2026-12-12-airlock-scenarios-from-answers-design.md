@@ -127,7 +127,7 @@ About two days: a day and a half for the stage, the spec refusal and their tests
 
 ## The demo, from the start
 
-Once this is merged, the second worked example starts again from phase 1, watched on the dashboard. Today's runs are kept, moved aside with their ledger, not deleted. The order:
+Once this is merged, the second worked example starts again from phase 1, watched on the dashboard. The first try is moved aside, not deleted (see question 1). The order:
 
 1. Phase 1: the agreement lane, chunk by chunk, with any hand-back fixed and fed back.
 2. Phase 2 happens inside phase 1: each agreed chunk writes its own scenarios. Then `airlock-harness stubs`. The reference's checker and its few scenarios are still written once, by hand, since a random reference has no agreed answer.
@@ -135,5 +135,5 @@ Once this is merged, the second worked example starts again from phase 1, watche
 
 ## Open questions for Andy
 
-1. Start again from spec draft 1, so chunk 4's hand-back happens again on the dashboard, or from draft 2?
+1. ~~Start again from draft 1 or draft 2?~~ Settled by Andy, 12 December: from draft 1, as if the first try had never happened. The first try's ledger, answers, feedback and notifications are moved aside on the host to `parcel-trial-2026-12-12/`, ignored by git; `parcel-spec` is back at draft 1, with draft 2 kept on the local branch `trial-draft-2`, never pushed.
 2. Is the rule change above, "only an agreement lane's `scenarios` stage writes into the hidden tests", agreed?
