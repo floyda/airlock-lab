@@ -164,4 +164,4 @@ Where it runs: real runs start sandboxes, which today exist only on Andy's Mac. 
 3. **Where it lives.** Settled by Andy, 12 December: private repositories on GitHub for now. On the free plan a private repository cannot serve a page, so until it is made public Andy plays by opening the built page on his own machine; the link to send people waits for that.
 4. **Is the first version the right size**, or should anything move in or out?
 5. **When it starts.** After the parcel demo is finished, or beside it.
-6. **The operator's free hand.** May it settle what the specification means and merge product pull requests that pass, with a log for Andy to read? Or should it ask first?
+6. **The operator's free hand.** Settled by Andy, 12 December: a free hand on the game, with a log for him. The operator settles what the specification means and merges product pull requests that pass, and logs each choice. Changes to airlock itself still come to Andy.
