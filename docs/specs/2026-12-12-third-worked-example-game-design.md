@@ -116,6 +116,32 @@ This is the point of a third example: each of these is a finding waiting to happ
 - **The specification becomes very large.** The game's rules are the whole product. It needs a shape (a file for each room or system) that lets a worker be given only what its ticket needs. That may be a widening or narrowing of what crosses, and so needs its own note.
 - **Balance numbers churn.** Wages, payments and fault rates will change often as Andy plays. They belong in one data file, so that a change to a number is not a change to a rule.
 
+## Who runs it
+
+Andy's wish, 12 December: this is a shake-out for airlock, and he would like to hand the running of it to an agent session. His part is the ideas and the feedback from playing.
+
+So the factory gets an **operator**: one agent session that takes the game through its tickets.
+
+| Who | Does |
+|---|---|
+| Andy | Gives ideas. Plays each new version and says what he thinks. Reads the operator's report. Agrees any change to airlock. |
+| The operator | Turns an idea into clauses of the specification and a ticket. Has the cases written. Runs the agreement lane. Settles a hand-back. Runs the ticket. Merges a product pull request that passed. Puts the new page where Andy can play it. Writes down every airlock finding. |
+| Case writer, readers, workers | As now, each a separate model in its own sandbox. The operator is never one of them. |
+
+What this changes from the first two examples:
+
+- **The operator settles what the specification means.** Until now that was Andy's alone. For a game the rule is: the operator picks the reading that suits the game, writes the clause, and logs the choice with both readings. Andy can overturn any of them later; that is then an idea like any other.
+- **Nobody reads the product's code.** A product pull request that passes its gate and the project's pipeline is merged by the operator. In the game's own words this is a dark factory, and seeing where it hurts is part of the shake-out.
+- **airlock stays lit.** The operator never changes airlock itself. A finding becomes an issue or a design note for Andy, as now. If a finding blocks the game, the operator stops and says so.
+
+Limits on the operator:
+
+- **Money.** The meter's daily limit of $20 stands. The operator also has a limit for each ticket and each week, set in the lane file by Andy, and stops when one is reached.
+- **It stops and asks** when a run is handed back twice on the same ticket, when a limit is reached, when airlock itself must change, and before anything is made public for the first time.
+- **A report** after every ticket, and a summary each week: what shipped, what it cost, each choice made on Andy's behalf, each finding, and a link to play.
+
+Where it runs: real runs start sandboxes, which today exist only on Andy's Mac. So the operator is a session on the Mac, or one that drives the Mac, and works only while the Mac is awake. How that session is started and kept going (and whether airlock should gain a command that runs a queue of tickets unattended) is a design question of its own, for a later note.
+
 ## Open questions for Andy
 
 1. **The name.** "Theme" belongs to the old series. A working title is needed before a repository is made.
@@ -123,3 +149,4 @@ This is the point of a third example: each of these is a finding waiting to happ
 3. **Where it lives:** GitHub or gitlab.com, and public or private. A game people play from a link suggests a public product repository, with the hidden tests private as before.
 4. **Is the first version the right size**, or should anything move in or out?
 5. **When it starts.** After the parcel demo is finished, or beside it.
+6. **The operator's free hand.** May it settle what the specification means and merge product pull requests that pass, with a log for Andy to read? Or should it ask first?
