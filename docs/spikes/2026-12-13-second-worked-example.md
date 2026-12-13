@@ -99,9 +99,8 @@ passed every other criterion.
    wording put "AC-01 to AC-08" in MR 1. The tickets were reworded (PR 25). Whether airlock should clean the ticket
    too is for Andy.
 6. **`airlock serve` reads the lane file only at start.** A lane added later needs a restart of the dashboard.
-7. **Open: the reader prompt does not name the specification's files.** In chunk-01-3 one reader answered 10 cases
-   without opening `SPEC.md`. Naming the files in the fixed prompt is a change to what crosses, so it is for Andy.
-   Found by the game thread on the same pattern.
+7. **The reader prompt did not say to read every file of the specification.** In chunk-01-3 one reader answered 10
+   cases without opening `SPEC.md`. Fixed in airlock PR 34, after these runs (the fixed reader prompt only).
 
 ## Lessons for the operator
 
