@@ -98,3 +98,20 @@ step that starts a run or pushes is Andy's go-ahead.
    it breaks, and `airlock export` of each run, to keep as replays.
 
 Budget: $5 a ticket over every iteration, hard cap $7.50 at the meter; the pipeline gets 15 minutes a try.
+
+## To change before the next worked example: hand-written tests go past the readers too
+
+P-001-1 was handed back at 7 of 8 by a wrong hidden test, not by the worker. The three AC-08 reference tests were
+written by hand, because a reference is random and readers cannot agree its value, so no reader ever checked their
+inputs. One of them, `ac08-reference-world-heavy`, sends a 100 × 50 × 40 cm parcel: 40 kg by volume, more than any
+WORLD service carries, so the spec's answer is `NO_SERVICE`, not a quote. `validate` checks only a test's form, and
+`stubs` only that a test fails on dummy programs, which a wrong test does too.
+
+The change, in the template rather than in airlock:
+
+1. Put each hand-written test's input in a chunk as an ordinary case, with its own `topic` (for example
+   `reference`), so two readers must agree its answer like any other case.
+2. Give `cases/scenarios.yaml` a rule for that topic: `when: {exit: 0}` expects exit 0, `stdout: {check: reference}`
+   and `stderr: {exact: ""}`, with `criteria: [AC-08]`; the topic map sends `reference` to `[AC-08]`.
+3. Delete the hand-written files: the `scenarios` stage then writes the reference tests from agreed answers, and a
+   reader who finds a case cannot be quoted stops the chunk before a ticket ever meets it.
