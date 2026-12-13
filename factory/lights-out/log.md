@@ -165,3 +165,35 @@ airlock finding.
   `1e538bf`). Its seven questions are in `notes/`.
 - Ticket T-003 written: the moves `assign`, `stop` and `ship`, judged on AC-11 to AC-18, and told to read the day's
   code against the spec, since the parts of the day written under T-002 have not met a hidden test yet.
+- Andy (11:30): "Yes go ahead": the game's agreement runs and ticket runs go without asking him, within $50 a day.
+  The machine's own permission check had refused to spend on runs that only the operator asked for, and 40 minutes
+  went by before his answer.
+- Agreement runs on draft 2 (11:31 to 11:38), all agreed at round 1 with 0 disagreed and 0 undecided: `chunk-04-1`
+  48 cases $0.64, `chunk-05-1` 20 cases $0.44, `chunk-06-1` 50 cases $0.56. `validate`: 246 scenarios. `stubs`: ok,
+  proves AC-02 to AC-18. Merged as `lights-out-holdouts` pull request 5. Spend on the game today: $4.09.
+- THIRD TICKET: `T-003-1` passed at the first attempt (12:05 to 12:09): 8 of 8 criteria (160 hidden checks),
+  3 min 56 s, $0.28, 11 turns. Read before merging (`lights-out` pull request 8): four files under `src/`, 185 lines
+  added, no check loosened. Merged by the operator (`main` `f7a1938`). Spend today: $4.37.
+- Note on T-003: the worker changed nothing in the day's code written under T-002, and all of AC-12 to AC-17 passed.
+  So the T-002 worker had the whole day right with no hidden test on it. The parcel demo saw the same: a worker
+  builds the whole spec unless a ticket forbids it.
+- Findings for airlock from the gate, seen on all three tickets: the gate waits its two settling minutes even when
+  the one workflow run a push started has already ended green (22 s on T-003), which is over half of each ticket's
+  time; and the dashboard shows "Pipeline #? waiting on the forge" during that wait although the ledger already
+  holds the run's number. Andy asked what the forge was doing (12:08).
+- Spec draft 3 merged (`lights-out-spec` pull request 2, `main` `5fd9f62`). Each line gives the two readings and the
+  one chosen:
+  - A job at `shipped` with no faults: an incident takes it below 0, or charges and removes it (what two workers
+    chose), or the game is not well formed? Chosen: not well formed (rule 6), since a shipped job with no faults
+    has left `jobs`.
+  - Someone already on a `review` job they built: they read it, or the game is not well formed? Chosen: not well
+    formed (rule 7), to match `OWN_WORK`.
+  - `built_by` at or above `next_staff`, so a new hire shares a builder's id: counted in rule 5 or not? Chosen: not
+    counted; `built_by` is checked for form only.
+  - A second `ship` of one job in a step: `WRONG_STAGE` if it stayed in `jobs`, `UNKNOWN_JOB` if it left.
+  - A job that reaches the bench with `left` 0 is built that day, with its draw.
+  - Work is done one member of staff at a time, each on the game the one before left.
+- Case inputs for chunk-07 (40 mixed days) written by the case writer and merged (`lights-out-holdouts` pull
+  request 6, `main` `0cfb361`). No case in chunks 1 to 7 breaks rule 6 or 7.
+- Ticket T-004 written: bring the program to draft 3, judged on AC-01 to AC-18 with all seven chunks, as the last
+  ticket of the rules engine. Before it: every chunk agreed again on draft 3.
