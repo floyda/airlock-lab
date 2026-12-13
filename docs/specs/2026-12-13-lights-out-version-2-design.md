@@ -20,9 +20,24 @@ On the second draft:
 - "Essentially I want the game engine to run with minimal effort, so it should be slightly random."
 - "I like almost all of what you suggested though".
 
+On the aim, later the same evening:
+
+- "i think the goal is to go almost dark with as few people as possible but gaining as much money as possible".
+
+## The aim
+
+**Go almost dark: as much money as possible, with as few people as possible.** Andy set this on 13 December. It replaces the aim of the first plan, where fewer people was "the temptation, not the goal".
+
+The first plan feared that such a goal makes the best play "fire everyone", and the people and jokes go first. The rules answer that fear instead of the goal:
+
+- **You need people to build the factory that replaces them.** Every piece is built with somebody's hours. Fire too early and it is never built.
+- **"Almost" is the game.** A company with nobody left cannot mend what breaks, answer what the machines cannot, or notice what nothing measures. Fully dark runs well for a while and then ends badly. The skill is finding who the last few are.
+- **The people know it.** Staff see the factory being built around them. Morale, traits and leaving notes react to it. That is where the humour lives, and it is darker than version 1's.
+- **The score says it plainly:** money made, people on the payroll, **money per person**, and the longest run of days shipped with the lights out. The game ends when the money runs out; until then the score is what a player brags about.
+
 ## The game in one paragraph
 
-You are the founder of a small software company. At first you do every job yourself, and there are not enough hours in your day. You hire people, and **they get on with it without being told**. The clock runs by itself. What the game asks of you is **choices**: what matters most this week, which way to solve a problem, whether to spend people's time on the product or on the factory that builds the product. Leave a choice alone and the company picks for you, not always well. Each piece of factory you have built takes one more job off somebody's hands, until the company ships on a day you never touched it. People, luck and customers decide whether your choices were good ones.
+You are the founder of a small software company. At first you do every job yourself, and there are not enough hours in your day. You hire people, and **they get on with it without being told**. The clock runs by itself. What the game asks of you is **choices**: what matters most this week, which way to solve a problem, whether to spend people's time on the product or on the factory that builds the product. Leave a choice alone and the company picks for you, not always well. Each piece of factory you have built takes one more job off somebody's hands, until the company ships on a day nobody touched it, and you start to wonder how many people you still need. People, luck and customers decide whether your choices were good ones.
 
 ## What is wrong with version 1
 
@@ -156,4 +171,4 @@ This is also a test of airlock: a spec that changes shape under a product that a
 2. Is slice 1 the right first thing to play?
 3. Should an unanswered choice run out and be decided by the team? The note assumes yes.
 4. Is an hour the right size of turn?
-5. Should the game end only when the money runs out, with a score and no win? Version 1 had a target and 30 days.
+5. The aim is now yours: almost dark, few people, most money. Is "money per person, and the longest run of lights-out days" the right way to score it, with the game ending only when the money runs out?
