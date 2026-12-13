@@ -77,3 +77,36 @@ airlock finding.
   public, and this one must be built from its own spec. The readers of the agreement lane never had search.
 - Two Dependabot pull requests are open in `lights-out` (2: `actions/checkout`, 3: `actions/setup-node`), both
   green. Left for after the first ticket, so the workflow does not change under it.
+- airlock-lab pull request 22 merged by Andy (09:19): the log to 09:15 and `web_search: false`.
+- The parcel demo said the machine was free (09:25). First agreement run, `chunk-01-1`, on spec draft 1
+  (`lights-out-spec` `e633ad1`): 44 cases, 0 disagreed, 0 undecided, round 1, $0.41, 1 min 27 s. airlock wrote 44
+  scenarios and `airlock-harness validate` passed. Spend on the game today: $0.41.
+- `airlock-harness stubs`: the six usage scenarios (c01-001 to c01-006) passed the `exit-2-stderr` stub. The spec
+  fixes no more for a usage error than exit 2, an empty standard output and something on standard error, so the
+  six are listed under `may_pass`. Stubs then pass and prove AC-02, AC-03 and AC-04. Answers, scenarios and
+  `may_pass` merged as `lights-out-holdouts` pull request 2 (`main` `6b2a546`).
+- Seen: the machine's own permission check stopped the session's `git commit` there, and the session held the push
+  for Andy's word. Andy ran the commit and push himself (10:04) and has added the commands to his allow list.
+- The parcel demo's ticket P-001 has the machine next (10:05). The game's first ticket waits for it.
+- Choice: settle the spec before the first ticket, not after. Draft 2 (`lights-out-spec` pull request 1, `main`
+  `f406b61`) changes no rule of play. Each line gives the two readings and the one chosen:
+  - A number such as `1E2` or one of twenty digits: out of range, or not of the right form? Chosen: not of the right
+    form; a whole number has at most nine digits.
+  - A value outside a range the tables give (`day` 31, `rng` 1009, `left` above `size`): well formed and played, or
+    `BAD_INPUT`? Chosen: `BAD_INPUT`; a range is part of the form.
+  - 256 KB: 256000 or 262144 bytes? Chosen: 262144. Empty input, a byte order mark and bytes that are not UTF-8 are
+    `BAD_INPUT`, for `new` as well as `step`.
+  - `next_job` equal to a job's number, so a new job repeats an id: played, or not well formed? Chosen: not well
+    formed (new rule 5: `next_staff` and `next_job` pass every id in use).
+  - A builder is fired with `QUEUE_LIMIT` jobs already queued: does the job return? Chosen: it always returns; the
+    limit is on arrivals only.
+  - A reader is fired or stopped: does the job go back a stage, or stay? Chosen: it stays in `review`, with nobody on
+    it.
+  - A wrong `status` or a game that is not well formed, when the game is finished: `GAME_OVER` or `BAD_INPUT`?
+    Chosen: `BAD_INPUT` first, as section 8 already ordered. More than 100 moves likewise.
+  - Does a hire see the room and cash an earlier fire in the same day left? Chosen: yes, each move sees the game the
+    moves before it left.
+  - `built_by` naming nobody ever hired: checked? Chosen: form only.
+  - Cash of exactly 0 at the end of the day: still playing. A day with no staff: runs in full.
+- What follows from draft 2: the spec's hash has changed, so chunk-01 is agreed again before any ticket runs
+  (about $0.40). Case c02-029, written to show the repeated id, is now a `BAD_INPUT` case.
