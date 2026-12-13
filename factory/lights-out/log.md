@@ -48,3 +48,6 @@ airlock finding.
 - Finding to raise: `check.sh`, `build.sh` and the tools' settings are in the product's repository, so a worker can
   loosen them. airlock guards `.github/` only. The ticket forbids it and the operator reads those files in each
   pull request; a lane setting that names paths a worker may not change would make it a rule.
+- Andy (08:38): the gap is accepted for now. A worker can change `check.sh` and the tools' settings; it cannot
+  change the workflow file itself, since the lane does not set `allow_workflows`. The operator reads any change to
+  `check.sh`, `build.sh`, `biome.json`, `tsconfig*.json` and `_typos.toml` in each pull request before merging.
