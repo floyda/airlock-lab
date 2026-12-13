@@ -37,3 +37,7 @@ airlock finding.
 - So the ticket lane now uses the pipeline gate (`pipelines: gate`, graph `gate`): an attempt that meets its
   criteria must also pass the project's own workflow. Ticket T-001 tells the worker to run `check.sh` and not to
   loosen a check.
+- `lights-out` pull request 1 merged by the operator (`main` is now `b9df036`), after its own workflow passed on
+  GitHub with Node 26.15.0. Seen there: a push to a branch with an open pull request starts the workflow twice (once
+  for the push, once for the pull request), and adding `dependabot.yml` started two Dependabot runs. To watch on
+  the first ticket: which of these the pipeline gate counts.
