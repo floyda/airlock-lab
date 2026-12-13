@@ -11,6 +11,13 @@ Andy played the page on 13 December. In his words:
 - "the principles are there". What needs adding: "different rooms, different desk setups, servers, staff happiness, and generally building a software factory per person or per team".
 - "plenty of direction still to travel".
 
+Later the same evening, on reading this note's first draft:
+
+- "the time for example should just run through the day". He might "see a kanban board of tickets (if open that portion)".
+- "each desk if opened could have a technology tree type setup where i choose what tools they have available. Currently there is no nod to AI tools at all?"
+- Ideas he wants room for: the parts of a software factory, and the things around it such as support tickets. "so many ideas but how to progressively add them".
+- "I am wondering if perhaps this thread of tickets focuses on the game engine, I might then do the front end drawing elsewhere or outside of the airlock setup".
+
 ## What is wrong with version 1
 
 The player has one kind of decision, and makes it many times a day: put this person on that job. That is the work of a factory, done by hand. It is the same every day, and the right answer is usually plain.
@@ -20,6 +27,34 @@ In the games this one looks up to, the player never tells a doctor which patient
 It is also the point of a software factory. Nobody in a real one hands each ticket to a person. Somebody designs the line, and the line moves the work.
 
 **So version 2 changes who places the work. The player builds the factory. The factory places the work.**
+
+## This thread builds the engine. The drawing is Andy's
+
+Andy's proposal, and the operator agrees with it.
+
+- **Here, with airlock:** the rules engine. It stays a program with no screen: a game and the player's moves in, the game and a **view** out, all JSON. Hidden tests judge every rule.
+- **Elsewhere, outside airlock:** the front end that draws the floor. Andy builds it how he likes.
+- **What joins them:** the view, and one file. The view already says everything a screen may show and every move that can be made now, so a front end holds no rules. The build also leaves the engine as **one JavaScript file** a page can load, with `newGame`, `step` and `render`. The view becomes the engine's promise to the front end, and a change to it is written down in the spec.
+- The plain page of version 1 stays in the product as a **test bench**: ugly, complete, and enough to play a slice the day it is built.
+
+What this buys: hidden tests fit rules well and drawings badly. Each side is judged by the thing that can judge it.
+
+## Time runs by itself
+
+Version 1 waits for a button at the end of each day. In version 2 **time runs through the day** and the player watches, pauses, and changes things.
+
+- The engine's turn becomes an **hour** of the working day, not a day. A day is eight turns; wages, arrivals and the day's sums still fall at fixed hours.
+- The engine has no clock of its own. The front end calls `step` on a timer, at the speed the player picks, and stops calling it on pause. The same game and moves still give the same answer, which is what lets readers agree and a saved game replay.
+- A `step` with no moves is the usual one. Moves are things the player changed in that hour.
+
+## Windows the player opens
+
+The view is split so a front end can draw it as things the player opens:
+
+- **The floor:** rooms, desks, who sits where, a mood for each person.
+- **The board:** a kanban board of every job, in columns by stage, with who has it and how long it has waited. Looked at when wanted, never needed to keep work moving.
+- **A desk:** the person, and the tools on that desk (below).
+- **The books:** money in and out, the token bill, income per person.
 
 ## What changes
 
@@ -39,28 +74,66 @@ This is the slice that removes the dull part. It comes first, and Andy plays it 
 - Low morale means slower work and more faults. Very low means the person leaves, with a note.
 - This is where the people and the jokes live, which is what sets the game apart.
 
-### 3. Servers
+### 3. Tools on a desk, and the first AI
+
+Version 1 has one nod to AI: shipping work nobody read. That is too thin for a game about a software factory.
+
+Each desk has a **tool tree**. The player opens a desk and chooses what it has. A tool costs money to buy, some cost **tokens** every hour they run, and each needs the one before it.
+
+- **By hand:** a second screen, a quiet corner. Small and cheap.
+- **An assistant:** the person builds faster. A little more goes wrong unless the work is tested.
+- **An agent:** the desk builds with nobody sitting at it, fast, at a token price, with more faults hidden in the work. It is only as good as the test room and the reading behind it.
+- **A reading bot** in the review room: reads everything, cheaply, and misses the odd fault a person would catch.
+- **A test writer** in the test room: catches more, costs tokens.
+
+The lesson the numbers must carry: AI makes a good line faster and a bad line worse. A workshop full of agents with no test room ships quickly and then drowns in incidents.
+
+The **token bill** is a line in the books, and it can be the biggest one.
+
+### 4. Servers
 
 - Shipped work runs on **servers**. Servers cost money and have a size. Too much on too few means more incidents.
 - A **monitoring desk** finds an incident sooner, so it costs less.
-
-### 4. Desk setups
-
-- Kinds of desk and kit with a price and an effect: a second screen, a quiet corner, a standing desk nobody uses. Small rules, many jokes. Cheap tickets once the rooms exist.
 
 ### 5. A factory for one person, then for a team
 
 - A **line** is a set of rooms with its rules. One person can watch only so many lines before faults slip through. Past that the company needs a line a team runs, with a lead.
 - This is Andy's first idea from 12 December. It needs slices 1 to 3 under it, so it comes last.
 
+### Later rungs, not planned in detail
+
+Each is a room, a meter or an event that stands for something real, and each is one slice when its turn comes:
+
+- **Support desk.** Incidents and unhappy customers arrive as support tickets. Unanswered ones cost reputation.
+- **Reputation**, beside money, as the first plan said. Customers of different tempers.
+- **The spec room.** A vague job costs rework later. Someone who writes it down first saves it.
+- **The sealed test room.** Tests the builders never see, which is airlock's own idea.
+- **Debt.** Rushed work slows everything built on it.
+- **On call.** Who is woken by an incident, and what that does to morale.
+- **Knowledge.** Who understands which part. Fire the only one who does, and the next fault there costs double.
+- **Juniors grow.** Time beside a senior turns one into the other.
+- **Connectors** to the company's other systems, each making one room better.
+- **Events.** A model goes down for a day. Token prices rise. An auditor visits.
+
+**On the other game.** A similar public game exists. Nobody working on this one has read its design or code, and that stays so, so that this game is its own. The ideas above come from real software work and from the reading named in the first plan.
+
+## How ideas are added
+
+One rung at a time, and the same four steps each time:
+
+1. A slice adds **one** thing the player can decide and **one** thing that can go wrong because of it.
+2. It is built, and the test bench page shows it the same day.
+3. Andy plays it and says whether it earned its place.
+4. Only then is the next rung chosen. The list above is a menu, not a promise.
+
 ## The order, and what each slice costs
 
 | Slice | What Andy gets to play | Guess at cost |
 |---|---|---|
-| 1 | Rooms, desks, work that moves by itself, the review switch | $8 to $12, half a day |
+| 1 | Hours that run by themselves, rooms, desks, work that moves by itself, the review switch, the board | $10 to $15, a day |
 | 2 | Morale, the break room, people leaving | $5 to $8 |
-| 3 | Servers and monitoring | $5 to $8 |
-| 4 | Desk setups | $3 to $5 |
+| 3 | Tools on a desk, the first AI, the token bill | $8 to $12 |
+| 4 | Servers and monitoring | $5 to $8 |
 | 5 | Lines and teams | $8 to $12 |
 
 Version 1 cost about $16.50 in all, for six tickets that each passed at the first attempt. The guesses assume the same: a spec section, new cases agreed by two readers, one or two tickets.
@@ -69,20 +142,17 @@ After each slice the built page goes to Andy, and the operator stops until he ha
 
 ## What stays the same
 
-- One page, no service, the rules in TypeScript, turns of a day, a seed in the game.
+- No service, the rules in TypeScript, a seed in the game, the same answer for the same game and moves.
 - Every rule is judged by hidden tests made from cases two readers agreed. No hidden test is written by hand.
 - The operator's free hand, the log, and the limits of $50 a day and $300 a week.
 
-## The page
+## The test bench page
 
-Version 1's page is plain on purpose, and has no colour because the spelling check refused the CSS word. For version 2:
-
-- The spelling check is told about CSS words (an operator's change).
-- The page draws the floor as rooms with desks in them, in plain HTML and CSS. No art yet.
+Version 1's page stays, plain, as the engine's test bench. The spelling check is told about CSS words so it can have colour. It gains a clock with pause and speed, and a panel for each window of the view. It is not the game's real face: that is Andy's front end.
 
 ## What this does to version 1's tests
 
-Slice 1 removes `assign` and changes what a day does. Most of the 336 hidden tests then describe a game that no longer exists. They are replaced, not patched: new cases, agreed afresh. The parts that do not change (numbers, the form of input, refusals, `new`, the random draw) keep their cases, agreed again on the new spec.
+Slice 1 removes `assign` and makes a turn an hour. Most of the 336 hidden tests then describe a game that no longer exists. They are replaced, not patched: new cases, agreed afresh. The parts that do not change (numbers, the form of input, refusals, `new`, the random draw) keep their cases, agreed again on the new spec.
 
 This is also a test of airlock: a spec that changes shape under a product that already passes.
 
@@ -94,6 +164,8 @@ This is also a test of airlock: a spec that changes shape under a product that a
 
 ## Questions for Andy
 
-1. **Is the main idea right: the player builds and seats, and no longer hands out each job?**
-2. Is the order right, with rooms first and teams last?
-3. Should the rule that nobody reads their own work stay? The note assumes yes.
+1. **Is the main idea right: the player builds, seats and equips, and no longer hands out each job?**
+2. Is the split right: the engine and its view here, the drawing with you, joined by one JavaScript file?
+3. Is an hour the right size of turn?
+4. Is the order right, with rooms and the clock first, people second, AI tools third?
+5. Should the rule that nobody reads their own work stay? The note assumes yes.
