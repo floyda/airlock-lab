@@ -278,3 +278,39 @@ airlock finding.
   dull; the principles are there; add rooms, desk setups, servers, staff happiness, a factory for a person or a
   team. Version 1 is done: six tickets, each passed at its first attempt, about $16.41 in the day. A design note
   for version 2 is proposed for his approval (`docs/specs/2026-12-13-lights-out-version-2-design.md`).
+- VERSION 2 (20:00 on, 13 Dec). Andy's direction, in his words: time "should just run through the day"; hired
+  staff "act autonomously, and me the founder will be presented with choices"; the engine "should be slightly
+  random"; the goal is "to go almost dark with as few people as possible but gaining as much money as possible";
+  the tickets here are for the engine, and he may draw the front end outside airlock. The design note was merged by
+  Andy at 22:28 (`airlock-lab` pull request 36): seven slices, the first being the clock, the founder, people who
+  pick their own work, and choice cards. Andy let the operator read the similar public game's README and rules
+  page for ideas; no text, name, number or code of it is used.
+- Spec draft 5 merged (`lights-out-spec` pull request 4, `main` `7321cc9`): a turn is an hour, eight to a day;
+  moves are `answer`, `fire` and `founder`; `step` prints the game and the news. Choices, with both readings:
+  - A card nobody answers: it could wait for ever, or run out with a set result. Chosen: it runs out after eight
+    hours (an applicant leaves; a review is shipped under `speed` and waits under `care`; the week keeps its focus),
+    so the game runs with no player at all.
+  - A person with no work of their own role: idle, or help in the other role. Chosen: help on a draw under 50.
+  - Is there a win? Chosen: none; the score is cash for each person and the longest run of dark days.
+  - AC-11 (placing a job by hand) is retired; AC-26 to AC-33 are new.
+- 409 case inputs for draft 5 in chunks 11 to 17, written by three case writers who saw inputs only
+  (`lights-out-holdouts` pull request 10); the version 1 cases, answers and scenarios were removed.
+- `airlock run` refused all seven chunks: tickets T-003 to T-006 name AC-11 in their gates, and the hidden tests no
+  longer listed it. Mended by keeping AC-11 listed as retired (`lights-out-holdouts` pull request 11).
+- Agreement runs on draft 5 (22:45 to 23:02), all agreed at round 1 with 0 disagreed and 0 undecided: `chunk-11-1`
+  74 $1.09, `chunk-12-1` 69 $1.06, `chunk-13-1` 60 $0.89, `chunk-14-1` 61 $0.90, `chunk-15-1` 52 $0.97,
+  `chunk-16-1` 53 $0.85, `chunk-17-1` 40 $0.99; $6.75 in all. `validate`: 409 scenarios, 33 criteria. `stubs`: ok,
+  proves AC-02 to AC-10, AC-12 to AC-18, AC-21 to AC-23, AC-26 to AC-33 (`lights-out-holdouts` pull request 12).
+- Tickets T-007 (the rules and the view rewritten to draft 5; the version 1 page removed) and T-008 (a test bench
+  page with a clock) merged (`airlock-lab` pull request 41); the review size is raised to 4000 added lines, since
+  T-007 rewrites the engine. The spelling settings now let CSS words through in HTML (`lights-out` pull request
+  13), so the page can have colour.
+- Andy's leave for the night (22:28): agreement and ticket runs, commits, pushes and merges in the three game
+  repositories, within $50 a day.
+- What this showed about airlock, for Andy (continuing the list above):
+  13. A criterion that any old ticket names must stay listed in the hidden tests, or every run is refused, and
+      the complaint from `check` reads as harmless. A retired criterion has no home.
+  14. `check` wants an `answers` folder to exist before the first agreement run of a new set of chunks.
+  15. A new session on the machine does not know Andy's standing answers (as noted at T-006); the operator kept one
+      session alive through the night for that reason.
+- Put off: the bot that plays the game by itself, promised in the design note for slice 1.
