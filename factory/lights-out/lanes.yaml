@@ -24,7 +24,7 @@ lanes:
     commit:     {name: airlock worker, email: 2824846+floyda@users.noreply.github.com}
     spec:       ../../lights-out-spec
     holdouts:   ../../lights-out-holdouts/holdouts
-    build:      {command: "sh build.sh", built_dir: out, max_mb: 50}
+    build:      {command: "sh check.sh", built_dir: out, max_mb: 50}   # every check, then the build: check.sh ends with build.sh
     tickets:    tickets
     images:     {dev: images/dev.Dockerfile, run: images/run.Dockerfile}
     packages:   []                                            # no dependencies: the build downloads nothing

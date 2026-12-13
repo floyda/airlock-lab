@@ -41,3 +41,10 @@ airlock finding.
   GitHub with Node 26.15.0. Seen there: a push to a branch with an open pull request starts the workflow twice (once
   for the push, once for the pull request), and adding `dependabot.yml` started two Dependabot runs. To watch on
   the first ticket: which of these the pipeline gate counts.
+- Andy asked (08:31) whether the checks run in the build sandbox. They did not: the build command was `sh build.sh`.
+  Changed: the lane's build command is now `sh check.sh`, so every attempt is checked in the sealed build sandbox
+  before the hidden tests, and a failure goes back to the worker as a failed build with the end of its output.
+  The workflow on GitHub stays as the second run.
+- Finding to raise: `check.sh`, `build.sh` and the tools' settings are in the product's repository, so a worker can
+  loosen them. airlock guards `.github/` only. The ticket forbids it and the operator reads those files in each
+  pull request; a lane setting that names paths a worker may not change would make it a rule.
