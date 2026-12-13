@@ -115,3 +115,20 @@ The change, in the template rather than in airlock:
    and `stderr: {exact: ""}`, with `criteria: [AC-08]`; the topic map sends `reference` to `[AC-08]`.
 3. Delete the hand-written files: the `scenarios` stage then writes the reference tests from agreed answers, and a
    reader who finds a case cannot be quoted stops the chunk before a ticket ever meets it.
+
+## To change before the next worked example: a ticket must forbid later work, not allow skipping it
+
+P-001's ticket said the surcharges, the cap and `--all` "may be left out for now". The worker, handed the whole
+`SPEC.md`, built all of it anyway (651 lines), so P-002 found nothing left to write: it passed on its first attempt
+by adding 30 lines of tests, and its merge request showed no real second piece of work. A ticket that covers only
+part of the spec should say what is out of its scope in so many words ("Do not write the surcharges, the cap or
+`--all` pricing: the next ticket adds them"), and its gate should hold only its own criteria.
+
+## Points the spec leaves open, found by the P-002 worker (13 December)
+
+- Section 6, the cap: whether it holds the surcharges' sum or each surcharge (the worker read the sum).
+- `--all` with a named `service`: which refusal is reported first (the worker took section 4's order, `BAD_INPUT`).
+- Section 7: whether a whole `chargeable_kg` is printed as `1` or `1.0`.
+
+The hidden tests did not tell these apart, so the agreed answers either avoided them or both readers read them the
+same way. A draft 3 of the spec should settle each one.
