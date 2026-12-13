@@ -125,3 +125,22 @@ airlock finding.
   are plain, or two readers of the same family read alike. The first ticket will show which: a worker that reads the
   spec another way will fail hidden tests the readers agreed on.
 - The parcel demo has the machine for a feedback round on its ticket; T-001 starts when it ends.
+- FIRST TICKET: `T-001-1` passed at the first attempt (10:33 to 10:39): 4 of 4 criteria, 5 min 26 s, $0.36, one
+  worker attempt of 8 turns, 837 lines added in 11 files. The meter and the ledger agree. All three sandboxes were
+  gone afterwards. Spend on the game today: $2.13.
+- The pipeline gate waited 123 s for one workflow run, the `push` run of `check` on the worker's commit, and judged
+  it green. The `pull_request` run started only at delivery and was not counted, as `airlock check` says. No
+  Dependabot run on the ticket's branch. So the two questions from 08:31 are answered: the gate counts the push run
+  only.
+- Read before merging (`lights-out` pull request 6): the diff touches only `src/`. No change to `check.sh`,
+  `build.sh`, `biome.json`, `tsconfig*.json`, `_typos.toml`, `package.json`, `images/` or `.github/`, and no comment
+  that switches a rule off. Both workflow runs green. Merged by the operator (`main` `b11e0fa`). The operator did
+  not build or run the worker's code on its own machine: airlock's rule is that the host never runs what a worker
+  wrote.
+- The worker's notes on the spec, none needing a change: a lone surrogate escape is accepted as RFC 8259 allows;
+  input nested too deep is `BAD_INPUT`.
+- Choice: the second ticket takes pieces 2 and 3 together and asks for all six parts of the day, not only wages,
+  the new job and the end of the day. Reason: the agreed cases for those pieces are whole days, and nine of them
+  hold a builder or a job in review, so a worker that left the work, the test room and incidents empty would fail
+  them. Its gate is AC-05 to AC-10 and AC-18. The third ticket then takes the moves `assign`, `stop` and `ship`,
+  judged on AC-11 to AC-17 once chunks 4 to 6 are agreed, which also judge the parts of the day written now.
