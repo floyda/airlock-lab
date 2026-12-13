@@ -197,3 +197,32 @@ airlock finding.
   request 6, `main` `0cfb361`). No case in chunks 1 to 7 breaks rule 6 or 7.
 - Ticket T-004 written: bring the program to draft 3, judged on AC-01 to AC-18 with all seven chunks, as the last
   ticket of the rules engine. Before it: every chunk agreed again on draft 3.
+- Agreement runs on draft 3 (12:13 to 12:28), all seven chunks agreed at round 1 with 0 disagreed and 0 undecided:
+  `chunk-01-3` 44 $0.42, `chunk-02-2` 42 $0.49, `chunk-03-2` 42 $0.54, `chunk-04-2` 48 $0.59, `chunk-05-2` 20
+  $0.46, `chunk-06-2` 50 $0.63, `chunk-07-1` 40 $0.50. 286 cases, $3.63. `validate`: 286 scenarios. `stubs`: ok,
+  proves AC-02 to AC-18. Merged as `lights-out-holdouts` pull request 7 (`main` `47dca1b`).
+- FOURTH TICKET: `T-004-1` passed at the first attempt (12:28 to 12:33): 18 of 18 criteria (663 hidden checks),
+  4 min 52 s, $0.45, 17 turns. Read before merging (`lights-out` pull request 9): five files under `src/`, 251
+  lines added, no check loosened. Merged by the operator (`main` `bd2ea1e`).
+- THE RULES ENGINE IS DONE against spec draft 3: four tickets, each passed at its first attempt, $1.41 for the
+  workers in 19 minutes of run time. The readers cost $7.04 over 17 agreement runs (two full passes were forced by
+  spec edits). Spend on the game today: $8.45 of $50.
+- What the day showed about airlock, for Andy. None stopped the game:
+  1. Any edit to the spec folder makes every chunk stale. Agreeing only the chunks a change touches would have
+     saved about $5 of the $7 the readers cost.
+  2. The pipeline gate waits two settling minutes even when the push's one workflow run has already ended. That was
+     8 of the 19 minutes of ticket time.
+  3. The dashboard shows "Pipeline #? waiting on the forge" through that wait, though the ledger holds the run's
+     number.
+  4. Readers named their answer files `<id>.json.json` when case ids end in `.json`. It still agrees.
+  5. A project image that brings its own Node must remove the base image's npm and add `libatomic1`. The project
+     contract does not say so. Every project image build warns `InvalidDefaultArgInFrom`.
+  6. A worker can change `check.sh` and the tools' settings; airlock guards `.github/` only (accepted for now).
+  7. No budget for one project by day or week; the operator adds it up by hand.
+  8. Zero disagreements in 532 pairs of answers. Two readers of one model family may read alike; the four tickets
+     passing first time say the spec was plain enough, but a third reader of another family would test it.
+  9. Tickets do not hold a worker to a piece: the T-002 worker wrote the whole day, right, with no test on most of
+     it. The split into pieces was for the hidden tests, not for the worker.
+- What the day showed about running it: the machine's own permission checks stopped the operator three times (a
+  commit, a push, a spend) until Andy answered, about 75 minutes of waiting in all; two operators share one
+  checkout and one machine, and took turns by message.
