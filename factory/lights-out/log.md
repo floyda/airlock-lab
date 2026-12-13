@@ -29,3 +29,11 @@ airlock finding.
   Andy can change that, in the repository's settings.
 - The first run on the machine is held: the parcel demo found that the spec folder's `.git` is in the spec hash and
   is copied to readers and workers. Waiting for Andy's choice on fixing that first.
+- Andy asked (08:21) for the scaffolding a real project has: static analysis, pre-commit hooks, dynamic analysis,
+  formatting and spelling, as his work project has. Added to the skeleton as `lights-out` pull request 1: one script,
+  `check.sh` (Biome, typos in British spelling, shellcheck, strict `tsc`, `node --test` with coverage thresholds, the
+  build), run by a pre-commit hook and by a workflow on every push. Dynamic analysis here means coverage and
+  invariant tests from fixed seeds; a memory or thread checker has nothing to find in this language.
+- So the ticket lane now uses the pipeline gate (`pipelines: gate`, graph `gate`): an attempt that meets its
+  criteria must also pass the project's own workflow. Ticket T-001 tells the worker to run `check.sh` and not to
+  loosen a check.
