@@ -226,3 +226,36 @@ airlock finding.
 - What the day showed about running it: the machine's own permission checks stopped the operator three times (a
   commit, a push, a spend) until Andy answered, about 75 minutes of waiting in all; two operators share one
   checkout and one machine, and took turns by message.
+- THE SCREEN (12:40 on). No new design note was needed: the merged plan already sets how the screen is judged (a
+  `render` command checked by hidden tests, then the page, then Andy playing). Spec draft 4 merged
+  (`lights-out-spec` pull request 3, `main` `47031de`): `SCREEN.md` part A `render`, part B the page; AC-21 to
+  AC-23 for hidden tests, AC-24 and AC-25 judged by a person playing. Choices, with both readings:
+  - Does the view show a job's `faults`? Shown, the player could never be surprised; hidden, shipping unread is a
+    real gamble. Chosen: hidden, with `rng` and `next_*`.
+  - What does "can be done now" mean for a button? A looser hint, or exactly what a one-move `step` would accept.
+    Chosen: exactly what `step` would accept, so hidden tests can check it.
+- 50 `render` case inputs (chunk-08) written by the case writer and merged with the answer form and the template
+  (`lights-out-holdouts` pull request 8, `main` `a9a0aa7`). Tickets T-005 (`render`) and T-006 (the page) written.
+  T-005's header was refused as "not YAML" because its title held a colon; the title is now quoted.
+- The product's workflow now keeps the built page as an artifact named `page` (`lights-out` pull request 10,
+  `main` `ea5f624`), so the page can reach Andy without the host building what a worker wrote.
+- Agreement runs on draft 4 (12:50 to 13:15), round 1. Agreed with 0 disagreed and 0 undecided: `chunk-03-3` 42
+  $0.62, `chunk-04-3` 48 $0.64, `chunk-05-3` 20 $0.47, `chunk-06-3` 50 $0.62, `chunk-07-2` 40 $0.68, `chunk-08-1`
+  50 $0.61 (branch commit `9660e9c`). `validate`: 336 scenarios. `stubs`: ok, proves AC-02 to AC-18 and AC-21 to
+  AC-23.
+- FIRST HAND-BACKS. `chunk-01-4` ($0.83): the second reader never opened `SPEC.md` and called 20 cases undecided.
+  `chunk-02-3` ($0.65): one case, `c02-029`, `next_job` 3 beside job `j12`; the first reader played the day,
+  though rule 5 of section 3 makes the game not well formed. Both readings: a spec gap to mend with words, or a
+  reader's slip. Chosen: a slip in both, no spec change; a sentence after rule 5 is held for draft 5.
+- The operator asked Andy for feedback and a second round (he agreed, 14:29). `chunk-01-4` round 2 was handed back
+  again ($0.79): the second reader listed the folder through `head -50`, the 44 case names filled the lines, it
+  never saw `SPEC.md`, and it called 35 cases undecided. Handed back twice, so the operator STOPPED for Andy.
+  `chunk-02-3` round 2 and T-005 have not run. Spend on the game today: $14.36 of $50.
+- What this showed about airlock, for Andy (continuing the list above):
+  10. The reader prompt does not name the spec files or say to read every one. One reader of two missed the main
+      file twice in a day.
+  11. Feedback on an agreement run is kept on file and never handed to a reader; a later round gives readers one
+      fixed sentence. So a reader's slip cannot be corrected, only run again. The operator had read "feedback" as
+      reaching the readers, and so had the second worked example.
+  12. On the machine, `airlock feedback` asked by the operator alone was refused by the permission check; a fourth
+      wait for Andy.
