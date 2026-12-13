@@ -314,3 +314,23 @@ airlock finding.
   15. A new session on the machine does not know Andy's standing answers (as noted at T-006); the operator kept one
       session alive through the night for that reason.
 - Put off: the bot that plays the game by itself, promised in the design note for slice 1.
+- SEVENTH TICKET: `T-007-1` (version 2 of the rules and the view) passed at the first round: 28 of 28 criteria on
+  409 hidden tests, 10 min 57 s, $1.52; 2161 lines added, 2454 removed. Read before merging (`lights-out` pull
+  request 14, `main` `192609b`): outside `src/`, only the page lines of `build.sh` and `check.sh` went, as the
+  ticket asked.
+- EIGHTH TICKET: `T-008-1` (the test bench page with a clock) passed at the first round: 28 of 28, 9 min 22 s,
+  $0.65. Read before merging (`lights-out` pull request 15, `main` `9f49b24`): `build.sh` builds the page again;
+  `check.sh` leaves `src/browser.ts` out of the coverage count and checks the built page; thresholds unchanged. The
+  worker had no browser and says so. Slice 1 is built; Andy playing it is the judge of AC-24 and AC-25.
+- SLICE 2 (what people are like). Spec draft 6 merged (`lights-out-spec` pull request 5, `main` `71f0de0`): a
+  trait and morale for each member of staff, the day's mood, people who leave, a `bonus` card; AC-34 to AC-37.
+  Choices, with both readings:
+  - Does the shifted draw change `rng`? Chosen: no; the draw is made as ever and only the table is read elsewhere,
+    so a trait never changes what happens to anyone else.
+  - Is the shifted draw held to 0 to 99 after each shift or once? Chosen: once, after every shift (a case writer
+    asked).
+  - Does a person at morale 0 leave at once? Chosen: no, only at the end of a day, so the founder has a day to act.
+- Inputs for draft 6 (`lights-out-holdouts` pull request 13, `main` `a659074`): the 409 cases gained a trait and
+  morale by script (inputs only; every answer is worked again by the readers); `chunk-18`, 61 new cases from a
+  case writer. The writer's purpose lines gave away results in 41 cases, against its brief; the operator rewrote
+  them before any reader saw them. Ticket T-009 written (rules, view and page for draft 6).
