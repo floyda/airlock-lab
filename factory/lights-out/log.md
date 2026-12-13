@@ -24,5 +24,8 @@ airlock finding.
   machine and Andy's OK.
 - The ticket lane `lights-out` and ticket T-001 (piece 1: AC-01 to AC-04) written. No pipeline gate yet: the product
   has no workflow of its own. To add once the first ticket has passed without one.
-- Blocked: none of the three repositories has a `main` branch. This session may push only to its own branch, and
-  may not change a repository's settings. Asked Andy.
+- `main` pushed in each of the three repositories, with Andy's OK (08:21): `lights-out` `b6e44cd`, `lights-out-spec`
+  `e633ad1`, `lights-out-holdouts` `d428102`. Each repository's default branch is still the working branch: only
+  Andy can change that, in the repository's settings.
+- The first run on the machine is held: the parcel demo found that the spec folder's `.git` is in the spec hash and
+  is copied to readers and workers. Waiting for Andy's choice on fixing that first.
