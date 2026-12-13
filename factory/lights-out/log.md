@@ -110,3 +110,18 @@ airlock finding.
   - Cash of exactly 0 at the end of the day: still playing. A day with no staff: runs in full.
 - What follows from draft 2: the spec's hash has changed, so chunk-01 is agreed again before any ticket runs
   (about $0.40). Case c02-029, written to show the repeated id, is now a `BAD_INPUT` case.
+- Andy (10:10): the operator may commit, push and merge in the three game repositories without asking, "to keep
+  things moving". The operator reads that to cover pull requests here that touch only `factory/lights-out/`, and
+  told him so. Andy (10:11): stop for him on airlock issues and on manual verification points.
+- A lesson from the parcel demo's first ticket, passed on by its operator (10:28): a hand-written hidden test held a
+  wrong expected answer, and neither `validate` nor `stubs` can see that. Rule taken here: no hand-written hidden
+  test. Every input goes past the two readers as an ordinary case. The game has none hand-written so far.
+- Agreement runs on spec draft 2 (10:23 to 10:30), all agreed at round 1 with 0 disagreed and 0 undecided:
+  `chunk-01-2` 44 cases $0.34, `chunk-02-1` 42 cases $0.48, `chunk-03-1` 42 cases $0.54. To agree a chunk again the
+  chunk is named after the lane: `airlock run ... --lane lights-out-agree chunk-01`.
+- `validate`: 128 scenarios. `stubs`: ok, proves AC-02 to AC-10 and AC-18. Merged as `lights-out-holdouts` pull
+  request 3 (`main` `68aa445`). Spend on the game today: $1.77.
+- Worth noting for Andy: 172 reader-pairs of answers so far and not one disagreement. Either draft 2 and the cases
+  are plain, or two readers of the same family read alike. The first ticket will show which: a worker that reads the
+  spec another way will fail hidden tests the readers agreed on.
+- The parcel demo has the machine for a feedback round on its ticket; T-001 starts when it ends.
