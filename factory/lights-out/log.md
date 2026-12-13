@@ -18,3 +18,11 @@ airlock finding.
   is for round 1, so that the run shows which of them the readers trip on.
 - No run yet. The machine's airlock and base image are being brought up to date by the parcel demo's thread first.
 - Spend so far: $0.
+- The product's skeleton: `lights-out` `b6e44cd`: a build script, image definitions for Node 26.15.0 and TypeScript
+  7.0.2, and a placeholder program. No dependency at run time or to build, so the lane lists no package host. The
+  build script was tried in the cloud with that compiler. The images have not been built: that needs Docker on the
+  machine and Andy's OK.
+- The ticket lane `lights-out` and ticket T-001 (piece 1: AC-01 to AC-04) written. No pipeline gate yet: the product
+  has no workflow of its own. To add once the first ticket has passed without one.
+- Blocked: none of the three repositories has a `main` branch. This session may push only to its own branch, and
+  may not change a repository's settings. Asked Andy.

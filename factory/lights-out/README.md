@@ -3,7 +3,8 @@
 The operator's side of the third worked example, a management game with the working title lights-out
 (`docs/specs/2026-12-12-third-worked-example-game-design.md`). Nothing here is given to a worker or a reader.
 
-- `lanes.yaml`: the lanes. For now only `lights-out-agree`, the agreement lane.
+- `lanes.yaml`: the lanes. `lights-out-agree` is the agreement lane; `lights-out` builds the game from the tickets.
+- `tickets/`: one ticket for each piece of work in the specification's `ACS.md`, written just before it is run.
 - `notify/to-log`: the notify receiver. It appends each event to `notifications.jsonl` here and shows a macOS
   notification with the event's kind and run. It sends nothing off the machine.
 - `log.md`: the operator's log. Every choice made on Andy's behalf, every cost and every airlock finding.
