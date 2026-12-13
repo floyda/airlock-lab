@@ -259,3 +259,22 @@ airlock finding.
       reaching the readers, and so had the second worked example.
   12. On the machine, `airlock feedback` asked by the operator alone was refused by the permission check; a fourth
       wait for Andy.
+- Andy chose to mend airlock's reader prompt (14:56). `floyda/airlock` pull request 34, merged by Andy (`d6268e0`): a
+  reader is told that the specification is every file in its folder, to list that folder on its own, and to read
+  every file in full. With it, `chunk-01-5` (44, $0.49) and `chunk-02-4` (42, $0.58) agreed at round 1, and both
+  readers opened all four files. All eight chunks agreed on draft 4: 336 scenarios (`lights-out-holdouts` pull
+  request 9, `main` `f81f2b2`). The two hand-backs are kept there as a record.
+- FIFTH TICKET: `T-005-1` (`render`) passed at the first attempt: 21 of 21 criteria, about 4 minutes, $0.28. Read
+  before merging (`lights-out` pull request 11, `main` `e1d4417`): `src/` only; the view asks the rules of `step`
+  what can be done and repeats none.
+- SIXTH TICKET: `T-006-1` (the page) passed at the first attempt: 21 of 21 criteria, 7 min 8 s, $0.70. Read before
+  merging (`lights-out` pull request 12, `main` `8230df1`). Changes outside `src/`, all accepted: `build.sh` makes
+  `out/web/index.html` with a new `scripts/bundle.mjs`; `check.sh` leaves `src/browser.ts` out of the coverage count
+  (thresholds unchanged) and tests the built page after the build. The worker left colour out of the page because
+  the spelling check refuses the CSS word; the operator owes a change to the spelling settings.
+- A new session on the machine does not know Andy's standing answers and asks him again: a fifth and sixth wait
+  (T-006's start, and the download of the page, which Andy did himself with one line).
+- ANDY PLAYED THE PAGE (19:55). It opens and plays. His verdict: not much fun; placing each job on each person is
+  dull; the principles are there; add rooms, desk setups, servers, staff happiness, a factory for a person or a
+  team. Version 1 is done: six tickets, each passed at its first attempt, about $16.41 in the day. A design note
+  for version 2 is proposed for his approval (`docs/specs/2026-12-13-lights-out-version-2-design.md`).
