@@ -115,7 +115,24 @@ Each is a room, a meter or an event that stands for something real, and each is 
 - **Connectors** to the company's other systems, each making one room better.
 - **Events.** A model goes down for a day. Token prices rise. An auditor visits.
 
-**On the other game.** A similar public game exists. Nobody working on this one has read its design or code, and that stays so, so that this game is its own. The ideas above come from real software work and from the reading named in the first plan.
+## Ideas from the other game
+
+A similar public game exists (Dark Factory, by James Carr). On 13 December Andy asked the operator to read it: "i dont want to copy it but i want to use it for inspiration on the game engine rules. I want it to look completely different and also play with humour involved, not have some wired up boxes".
+
+The operator read its front page only (the README), not its rules document and not its code. The repository shows no licence, so nothing of it may be reused: no text, name, number, picture or code. What follows are ideas about how software work behaves, put in this game's own terms. Its game is about parts and wires. Ours is about people and rooms.
+
+Ideas worth having, and where each would live here:
+
+- **You start by doing everything yourself.** The player is the founder, with only so many hours in a day. Every hire, room and tool takes one job off the founder's hands. Running out of your own hours is the first pressure, before money. This gives slice 1 its opening: on day one you are the builder, the tester and the reader.
+- **A market, not a queue of paid jobs.** Customers want features. Money comes from customers who stay while the product has what they want and while it works. Requests wait in a backlog with a rough sign of how much they are wanted. Building the wrong thing is a way to lose.
+- **Three ends for shipped work:** it works, it hides a fault that shows later, or it breaks the release there and then. Bigger products and bigger releases break more often. So small releases are a choice with a price.
+- **You only know what you pay to measure.** A number shows on the screen only while someone or something is measuring it, and it arrives late and roughly. Without a monitoring desk the first you hear of a fault is an angry customer.
+- **Incidents interrupt.** Some are your own escaped faults, some come from outside. Each stops something until a person, or a tool, answers it.
+- **Things arrive with scale.** A support desk makes sense only once there are enough customers. Some rooms unlock by size, not by money.
+- **The four delivery numbers as the score:** how long a change takes, how often you release, how many releases fail, how long a failure lasts. With them, the longest run of days the factory shipped with the lights out.
+- **A bot that plays.** A command that plays a named plan for a number of days from a seed, with no screen, and prints the sums. It lets the operator tune the numbers without Andy playing every change, and it is one more thing hidden tests can judge.
+
+What is not taken: parts on a shelf, wires and ports, its screen, its names, its numbers, its words.
 
 ## How ideas are added
 
@@ -163,6 +180,8 @@ This is also a test of airlock: a spec that changes shape under a product that a
 - **Balance.** The numbers are guesses until played. They sit in one section of the spec so that changing them is cheap.
 
 ## Questions for Andy
+
+0. Which of the ideas from the other game do you want, and should the founder's own hours open slice 1?
 
 1. **Is the main idea right: the player builds, seats and equips, and no longer hands out each job?**
 2. Is the split right: the engine and its view here, the drawing with you, joined by one JavaScript file?
