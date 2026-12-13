@@ -41,9 +41,9 @@ from the ledger, and the meter agrees.
 | chunk-03-1 | draft 1 | 44 agreed | | $0.30 |
 | chunk-04-1 | draft 1 → 2 | 3 undecided: the `insured_value_pence` gap | round 2 on draft 2: 42 agreed | $0.76 |
 | chunk-05-1 | draft 2 | 42 agreed | | $0.33 |
-| chunk-01-2 | draft 2 | 1 disagreed: a reader added peak season after 24 December | round 2, no change: 46 agreed | $0.63 |
+| chunk-01-2 | draft 2 | 1 disagreed: a reader added peak season after 24 December | round 2 re-run, no change: 46 agreed | $0.63 |
 | chunk-02-3, chunk-03-2 | draft 2 | 46 and 44 agreed | | $0.60 |
-| chunk-01-3 | draft 2, no `.git` | 10 undecided: a reader never opened `SPEC.md` | round 2, no change: 46 agreed | $0.75 |
+| chunk-01-3 | draft 2, no `.git` | 10 undecided: a reader never opened `SPEC.md` | round 2 re-run, no change: 46 agreed | $0.75 |
 | chunk-02-4 … chunk-05-2 | draft 2, no `.git` | 46, 44, 42, 42 agreed | | $1.17 |
 
 The last five runs are the ones the hidden tests come from. Draft 1's one real gap took three of 220 cases. The
@@ -99,6 +99,9 @@ passed every other criterion.
    wording put "AC-01 to AC-08" in MR 1. The tickets were reworded (PR 25). Whether airlock should clean the ticket
    too is for Andy.
 6. **`airlock serve` reads the lane file only at start.** A lane added later needs a restart of the dashboard.
+7. **Open: the reader prompt does not name the specification's files.** In chunk-01-3 one reader answered 10 cases
+   without opening `SPEC.md`. Naming the files in the fixed prompt is a change to what crosses, so it is for Andy.
+   Found by the game thread on the same pattern.
 
 ## Lessons for the operator
 
@@ -109,7 +112,10 @@ passed every other criterion.
 - **A ticket must forbid later work, not allow skipping it.** Ticket 1 said the surcharges and `--all` "may be left
   out". The worker built them anyway, so ticket 2 had only tests left to add.
 - **A reader can slip.** Twice a hand-back came from one reader, not from the spec: a date rule misapplied, and
-  `SPEC.md` never opened. Reading again with no change settled both. The explainer told the two kinds apart.
+  `SPEC.md` never opened. The explainer told the two kinds apart. A second round with no change settled both, but
+  it was a plain re-run: on an agreement lane the owner's feedback is kept and checked, and never reaches a reader
+  (`crossing.py`; round 2 readers get one fixed sentence). The feedback written for those rounds explained nothing
+  to anyone. The only lever on a reader is the specification itself.
 - **Approval on the owner's machine.** The session on Andy's Mac would not open a merge request on a tap passed on
   by another session. It needed Andy's own words in the thread. This added a round trip per ticket.
 
