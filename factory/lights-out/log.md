@@ -144,3 +144,24 @@ airlock finding.
   hold a builder or a job in review, so a worker that left the work, the test room and incidents empty would fail
   them. Its gate is AC-05 to AC-10 and AC-18. The third ticket then takes the moves `assign`, `stop` and `ship`,
   judged on AC-11 to AC-17 once chunks 4 to 6 are agreed, which also judge the parts of the day written now.
+- SECOND TICKET: `T-002-1` passed at the first attempt (10:47 to 10:52): 7 of 7 criteria (114 hidden checks),
+  4 min 09 s, $0.32, 12 turns. The gate waited 2 min 03 s for the push run of `check`, green. No sandbox left. Read
+  before merging (`lights-out` pull request 7): only `src/`, 465 lines added, no check loosened, no rule switched
+  off. Merged by the operator (`main` `3352c32`). Spend on the game today: $2.45.
+- Seen on the machine: `git pull` in this notebook's checkout was refused, because the parcel demo had an edit to
+  its own README there that was not committed. The game's folder was taken alone
+  (`git checkout origin/main -- factory/lights-out`) and the parcel demo's operator told, who then put the file back.
+  Two operators share one checkout: worth a thought for airlock's runbooks, not a fault in airlock.
+- A gap in the spec, found twice in one hour, by the case writer and by the T-002 worker: a job in `shipped` with
+  `faults` 0 is well formed, and the incident rule would take its faults below 0. The worker chose by itself to
+  charge the incident and remove the job. Not settled yet: see the next entry.
+- Choice: the spec is not changed now. Any edit to the spec folder changes its hash, and every chunk must then be
+  agreed again (about $0.45 a chunk). So the gaps are gathered and settled in one draft 3, after chunks 4 to 6 have
+  run on draft 2 and shown what else the readers trip on. Held for draft 3: the shipped job with no faults; someone
+  already on a `review` job that they built. Finding for airlock, already on its list: agreeing again only the
+  chunks a spec change touches.
+- Case inputs for chunk-04 (48: the bench), chunk-05 (20: the test room) and chunk-06 (50: reading, shipping,
+  incidents) written by the case writer from draft 2 and merged (`lights-out-holdouts` pull request 4, `main`
+  `1e538bf`). Its seven questions are in `notes/`.
+- Ticket T-003 written: the moves `assign`, `stop` and `ship`, judged on AC-11 to AC-18, and told to read the day's
+  code against the spec, since the parts of the day written under T-002 have not met a hidden test yet.
