@@ -1,6 +1,6 @@
 # A third worked example: a game about running a software factory
 
-Proposed on 12 December 2026. **Not yet approved.** This is a plan for the notebook, not a change to airlock. No repository is made, nothing is drafted, run or spent until Andy agrees it.
+Proposed on 12 December 2026. **Questions answered by Andy on 12 and 13 December; approved when merged.** This is a plan for the notebook, not a change to airlock. No repository is made, nothing is drafted, run or spent until Andy agrees it.
 
 ## Why
 
@@ -157,11 +157,11 @@ Limits on the operator:
 
 Where it runs: real runs start sandboxes, which today exist only on Andy's Mac. So the operator is a session on the Mac, or one that drives the Mac, and works only while the Mac is awake. How that session is started and kept going (and whether airlock should gain a command that runs a queue of tickets unattended) is a design question of its own, for a later note.
 
-## Open questions for Andy
+## Questions for Andy, and his answers
 
 1. **The name.** Settled by Andy, 12 December: `lights-out` as the working title, for private repositories `lights-out-spec`, `lights-out-holdouts` and `lights-out`. A dark factory runs with the lights out. It is not a public name: a well-known puzzle game of 1995 has it, and "Theme" and "Sim" belong to the old series. The public name is chosen when the game is ready to show.
-2. **TypeScript and one page with no service:** agreed?
+2. **TypeScript and one page with no service.** Agreed by Andy, 13 December.
 3. **Where it lives.** Settled by Andy, 12 December: private repositories on GitHub for now. On the free plan a private repository cannot serve a page, so until it is made public Andy plays by opening the built page on his own machine; the link to send people waits for that.
-4. **Is the first version the right size**, or should anything move in or out?
-5. **When it starts.** After the parcel demo is finished, or beside it.
+4. **The size of the first version.** Agreed by Andy, 13 December.
+5. **When it starts.** Andy, 13 December: once the round of airlock fixes now in hand is merged, and not before. The operator is a Claude session in the Airlock demo project, which Andy leaves to manage the run.
 6. **The operator's free hand.** Settled by Andy, 12 December: a free hand on the game, with a log for him. The operator settles what the specification means and merges product pull requests that pass, and logs each choice. Changes to airlock itself still come to Andy.
