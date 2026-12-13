@@ -1,10 +1,11 @@
 # The second worked example: a parcel price calculator (docs/specs/2026-12-11-second-worked-example-design.md).
 # Phase 1 and 2: the agreement lane works out each case's expected result from the spec alone, and each agreed
 # chunk writes its own hidden tests into parcel-holdouts/holdouts (airlock's `scenarios` stage).
-# Ticket lanes (phase 3, on gitlab.com) are added here once the hidden tests are built.
+# Phase 3: the ticket lane `parcel` builds the calculator in gitlab.com's parcel-quote, judged by those hidden tests,
+# with the project's own pipeline in the repair loop and no trace of the tool in what reaches GitLab.
 # Run from ../../airlock, with --lanes ../factory/parcel/lanes.yaml (see README.md beside this file).
 version: 1
-notify: {command: [notify/to-log], events: [run_started, run_ended, run_refused, agreement_handed_back]}
+notify: {command: [notify/to-log]}                          # every kind of event, `attempt` included
 lanes:
   parcel-agree:
     agree:
@@ -19,3 +20,35 @@ lanes:
       explain:   {model: claude-sonnet-5-5, usd: 0.50}       # a handed-back round is explained to the owner
     credential: {kind: subscription, file: ~/.config/airlock/claude-token}
     budgets:    {ticket_usd: 5.00, stage_minutes: 45, cap: meter, hard_usd: 7.50}   # per chunk, every reader in every round
+  parcel:
+    repo:       {forge: gitlab, name: andyfloyd86/parcel-quote, base: main, pipelines: gate}   # ruff and mypy run in GitLab CI
+    commit:     {name: parcel-dev, email: 2824846+floyda@users.noreply.github.com}
+    spec:       ../../parcel-spec
+    holdouts:   ../../parcel-holdouts/holdouts
+    build:      {command: "sh build.sh", built_dir: out, max_mb: 20}
+    tickets:    tickets
+    images:     {dev: images/dev.Dockerfile, run: images/run.Dockerfile}   # on the host, beside this file
+    packages:   []                                          # standard library only: the build downloads nothing
+    footprint:  {images: host, base_arg: BASE_IMAGE, branch: "feature/{ticket}-{counter}", body: plain,
+                 words: [airlock, worker], criteria: true}
+    review:     {max_added_lines: 400}                      # near ticket 1's likely size, so the size line shows
+    credential: {kind: subscription, file: ~/.config/airlock/claude-token}
+    budgets:    {iterations: 6, ticket_usd: 5.00, stage_minutes: 45, cap: meter, hard_usd: 7.50, pipeline_minutes: 15}
+    graph:      gate
+graphs:
+  gate:   # an attempt that meets every criterion is then tried on the project's own pipeline
+    - {stage: intake, stop_on: [refused]}
+    - {stage: prepare}
+    - loop: build
+      max: iterations
+      body:
+        - {stage: implement, model: claude-sonnet-5-5, max_turns: 200, session: continue, fresh_after: 2}
+        - {stage: collect,  repeat_on: [no_commit]}
+        - {stage: validate, repeat_on: [build_failed]}
+        - {stage: filter,   repeat_on: [not_passed], stop_on: [untestable]}
+        - {stage: pipeline}
+      until: {pipeline: passed}
+    - choice: build
+      converged: [{stage: deliver}]
+      exhausted: [{stage: hand_back}, {fail: attempts_exhausted}]
+      stuck:     [{stage: hand_back}, {fail: worker_stuck}]

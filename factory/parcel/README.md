@@ -3,7 +3,14 @@
 The operator's side of the second worked example, a parcel price calculator
 (`docs/specs/2026-12-11-second-worked-example-design.md`). Nothing here is given to a worker or a reader.
 
-- `lanes.yaml`: the lanes. For now only `parcel-agree`, the agreement lane of phases 1 and 2.
+- `lanes.yaml`: the lanes. `parcel-agree`, the agreement lane of phases 1 and 2, and `parcel`, the ticket lane of
+  phase 3 on gitlab.com's `andyfloyd86/parcel-quote`.
+- `tickets/`: phase 3's two tickets, cut from `ACS.md`: `P-001` (AC-01 to AC-08) and `P-002` (all 13).
+- `images/`: the ticket lane's dev and run image definitions. They stay on the host (`footprint: {images: host}`),
+  so the product's repository holds nothing of the tool.
+- `quote-start/`: what parcel-quote's first commit holds: the project's pipeline (`.gitlab-ci.yml`, ruff and mypy)
+  and a one-line `README.md`.
+- `feedback/`: the owner's words for each later round of an agreement run.
 - `notify/to-log`: the notify receiver. It appends each event to `notifications.jsonl` here and shows a macOS
   notification with the event's kind and run. It sends nothing off the machine.
 - `.airlock/`: the ledger and each run's files, made by airlock, ignored by git.
@@ -68,3 +75,26 @@ The tests themselves are written in phase 1. What is left is the owner's:
    that stub. Any other scenario that passes a stub is a weak test: fix the template and agree the chunk again.
 3. The three hand-written AC-08 tests (`scenarios/ac08-*.yaml`) and the `reference` checker are not from answers:
    a quote's reference is random. They stay as they are.
+
+## Phase 3, the ticket lane
+
+One run at a time on the Mac: the lights-out game's runs share it, so say before starting a run there. Every
+step that starts a run or pushes is Andy's go-ahead.
+
+1. Give parcel-quote its first commit, from `quote-start/`, on `main`. Push it with `-o ci.skip`: with no code yet
+   the pipeline's `mypy` job would fail.
+2. Make sure gitlab.com runs pipelines for the project (shared runners may ask for the account to be verified once):
+   start one by hand on `main` from the project's Build page; `lint` passes and `types` fails, as there is no code.
+3. From `../airlock`: `uv run airlock check --lanes ../factory/parcel/lanes.yaml`, then
+   `uv run airlock images --lanes ../factory/parcel/lanes.yaml --lane parcel`, then `check` again. It should say
+   nothing is wrong, and its notes should say pipelines are on for the project.
+4. Open the dashboard, then `uv run airlock run --lanes ../factory/parcel/lanes.yaml --lane parcel` runs `P-001`.
+   Expected: at least one repair round, from a hidden criterion or the pipeline. A pass opens a merge request on a
+   `feature/P-001-1` branch, titled `P-001: Price one parcel`, with a plain body and the size line (the review
+   size is 400 added lines). Check that nothing in the branch, its commits or the merge request names the tool.
+5. Merge the merge request on GitLab (Andy), then run again for `P-002` on the merged base: a second, smaller merge
+   request.
+6. Then `airlock-harness mutants` with the good build and two or three broken builds, each named for the criterion
+   it breaks, and `airlock export` of each run, to keep as replays.
+
+Budget: $5 a ticket over every iteration, hard cap $7.50 at the meter; the pipeline gets 15 minutes a try.

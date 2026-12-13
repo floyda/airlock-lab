@@ -1,0 +1,14 @@
+# The project's own checks, run on every branch. The dev image does not have these tools.
+default:
+  image: python:3.14-slim
+
+lint:
+  script:
+    - pip install --quiet ruff==0.17.7
+    - ruff check .
+    - ruff format --check .
+
+types:
+  script:
+    - pip install --quiet mypy==2.4.1
+    - mypy --strict .
