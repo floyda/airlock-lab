@@ -51,3 +51,29 @@ airlock finding.
 - Andy (08:38): the gap is accepted for now. A worker can change `check.sh` and the tools' settings; it cannot
   change the workflow file itself, since the lane does not set `allow_workflows`. The operator reads any change to
   `check.sh`, `build.sh`, `biome.json`, `tsconfig*.json` and `_typos.toml` in each pull request before merging.
+- Order on the machine agreed with the parcel demo (08:50): the fix that keeps the spec's `.git` out of runs merges
+  (airlock pull request 31, merged 08:59), the parcel demo agrees its five chunks again, then the machine is the
+  game's. One run at a time.
+- Case inputs for chunk-02 (42 cases: wages, draws, new job, end of day) and chunk-03 (42: hire, fire, refusals)
+  written by the case writer and merged (`lights-out-holdouts` pull request 1, `main` `63e4f28`). Its questions on
+  draft 1 are in `notes/`. Plan: chunk-01 runs on draft 1 as it is. Before chunk-02 and chunk-03 run, the spec
+  settles the real gaps the case writer found: an id used twice when `next_staff` or `next_job` meets an id already
+  there, firing someone who is reading a job, and the queue limit when a job comes back from the bench.
+- Andy (09:00): yes to building the game's two images on the machine. The three repositories are cloned beside the
+  others there.
+- First build failed: Node 26 needs `libatomic.so.1`, and airlock's base image does not hold it. Both Dockerfiles now
+  install `libatomic1` (`lights-out` pull request 4, merged by the operator).
+- Second build failed at `npm install`: "Class extends value undefined is not a constructor or null". The base image
+  holds Node 22.11.0 and its npm in `/usr/local` for Claude Code. Node 26 unpacked over it mixed two npm versions in
+  one folder. Shown outside Docker with the two Node archives. Both Dockerfiles now remove the old `npm` and
+  `corepack` first (`lights-out` pull request 5, merged by the operator, `main` `e4129f6`).
+- Third build passed (09:15): dev `airlock-layer:cf79c127daafa051118f`, run `airlock-layer:afeb47b18e5f7c963426`.
+  Claude Code in the dev image still starts on Node 26 (`claude --version` prints 2.1.314). `airlock check` on the
+  machine: "nothing wrong", with its usual notes. Nothing spent.
+- Findings to raise, none stopping the game: a project image that wants a newer Node has to know the base holds one
+  and needs `libatomic1`, and the project contract does not say so; every project image build warns
+  `InvalidDefaultArgInFrom` for `ARG AIRLOCK_BASE`.
+- Choice: `web_search: false` on the ticket lane. `airlock check` noted that search was on. A very similar game is
+  public, and this one must be built from its own spec. The readers of the agreement lane never had search.
+- Two Dependabot pull requests are open in `lights-out` (2: `actions/checkout`, 3: `actions/setup-node`), both
+  green. Left for after the first ticket, so the workflow does not change under it.
