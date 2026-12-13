@@ -1,0 +1,54 @@
+# factory/lights-out
+
+The operator's side of the third worked example, a management game with the working title lights-out
+(`docs/specs/2026-12-12-third-worked-example-game-design.md`). Nothing here is given to a worker or a reader.
+
+- `lanes.yaml`: the lanes. For now only `lights-out-agree`, the agreement lane.
+- `notify/to-log`: the notify receiver. It appends each event to `notifications.jsonl` here and shows a macOS
+  notification with the event's kind and run. It sends nothing off the machine.
+- `log.md`: the operator's log. Every choice made on Andy's behalf, every cost and every airlock finding.
+- `.airlock/`: the ledger and each run's files, made by airlock, ignored by git.
+
+The spec is the `lights-out-spec` checkout and the cases are in the `lights-out-holdouts` checkout, both beside
+`licence-spec` in the folder above this notebook's `factory/` (ignored by this notebook's `.gitignore`). Both are
+private repositories on GitHub. The product will be `lights-out`.
+
+## Who runs it
+
+An operator, a Claude session, runs every step here. Andy gives ideas and says what he thinks after playing. The
+operator's limits, set by Andy on 13 December:
+
+- $50 a day and $300 a week for this game, inside the meter's $100 a day; $5 a chunk or ticket.
+- The subscription token. One run at a time on the machine, and the parcel demo's runs go first.
+- The operator settles what the specification means and merges product pull requests that pass, and logs each
+  choice in `log.md`. It never changes airlock: a finding goes to Andy.
+- It stops and asks when a ticket is handed back twice, when a limit is reached, and when airlock must change.
+
+The operator adds up each day's and week's spend from `airlock report`, since airlock has no limit for one project.
+
+## Before the first run
+
+1. `lights-out-spec` and `lights-out-holdouts` are cloned beside `licence-spec`, each on the commit named in `log.md`.
+2. airlock is at `main`, `uv sync` has been run, and `uv run airlock check --lanes ../factory/lights-out/lanes.yaml`
+   says the base image is current. A stale image is rebuilt only with Andy's OK, and never while another run is
+   in flight.
+3. `mkdir -p ../lights-out-holdouts/answers`.
+
+## An agreement run, step by step
+
+Run from `../airlock`.
+
+1. `uv run airlock run --lanes ../factory/lights-out/lanes.yaml --lane lights-out-agree` takes the next chunk with
+   no passed run. Two readers in turn, then `compare`, then, once the chunk is agreed, `scenarios`.
+2. **Agreed**: the answers are in `../lights-out-holdouts/answers/<chunk>/<run id>/agreed.json` and the chunk's
+   hidden tests are written. Commit both in `lights-out-holdouts`.
+3. **Handed back**: read `explanation-<round>.md` and `disagreements-<round>.json`. For each case decide whether a
+   reader slipped or the specification reads both ways. If it reads both ways, pick the reading that suits the
+   game, change `SPEC.md`, commit, and write both readings and the choice in `log.md`. Then
+   `uv run airlock feedback <run id> <a file saying what changed>`.
+4. After each round, write the counts from `airlock status` (cases, disagreed, undecided) and the cost in `log.md`.
+5. A spec fix can change what an earlier chunk agreed. Once the chunks for a piece have passed, run `airlock check`
+   and agree again each chunk it names.
+6. Then `uv run airlock-harness validate ../lights-out-holdouts/holdouts` and
+   `uv run airlock-harness stubs --holdouts ../lights-out-holdouts/holdouts`. A scenario that passes a stub is a
+   weak test: fix the template and agree the chunk again, or list it under `may_pass` with a reason.

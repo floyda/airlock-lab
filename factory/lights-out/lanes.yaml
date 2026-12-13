@@ -1,0 +1,21 @@
+# The third worked example: lights-out, a management game (docs/specs/2026-12-12-third-worked-example-game-design.md).
+# For now only the agreement lane: two readers work out each case's expected result from the spec alone, and each
+# agreed chunk writes its own hidden tests into lights-out-holdouts/holdouts (airlock's `scenarios` stage).
+# Ticket lanes are added here once piece 1's hidden tests are built and the project's images are defined.
+# Run from ../../airlock, with --lanes ../factory/lights-out/lanes.yaml (see README.md beside this file).
+version: 1
+notify: {command: [notify/to-log], events: [run_started, run_ended, run_refused, agreement_handed_back]}
+lanes:
+  lights-out-agree:
+    agree:
+      spec:    ../../lights-out-spec                          # the same folder the build worker will be given
+      cases:   ../../lights-out-holdouts/cases                # one chunk for each piece of work; host only
+      answers: ../../lights-out-holdouts/answers              # agreed answers and disagreement reports; host only
+      format:  ../../lights-out-holdouts/cases/answer.schema.json
+      readers: [{model: claude-sonnet-5-5}, {model: claude-opus-5-5}]
+      scenarios:                                              # each agreed chunk writes its hidden tests
+        template: ../../lights-out-holdouts/cases/scenarios.yaml
+        holdouts: ../../lights-out-holdouts/holdouts
+      explain:   {model: claude-sonnet-5-5, usd: 0.50}         # a handed-back round is explained to the operator
+    credential: {kind: subscription, file: ~/.config/airlock/claude-token}
+    budgets:    {ticket_usd: 5.00, stage_minutes: 45, cap: meter, hard_usd: 7.50}   # per chunk, every reader in every round
