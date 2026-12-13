@@ -29,7 +29,7 @@ lanes:
     images:     {dev: images/dev.Dockerfile, run: images/run.Dockerfile}
     packages:   []                                            # no dependencies: the build downloads nothing
     web_search: false                                         # a similar game is on the web: the worker builds from the spec alone
-    review:     {max_added_lines: 1500}
+    review:     {max_added_lines: 4000}                      # version 2 rewrites the engine and its tests in one ticket
     credential: {kind: subscription, file: ~/.config/airlock/claude-token}
     budgets:    {iterations: 6, ticket_usd: 5.00, stage_minutes: 45, cap: meter, hard_usd: 7.50, pipeline_minutes: 15}
     graph:      gate
