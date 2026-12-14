@@ -68,7 +68,7 @@ Each piece gets its own design doc in `specs/`, written just before it is built.
 
 **In the open (done 2026-12-08).** airlock has a README, a page for each kind of reader, five diagrams, CI and a tagged release, `v0.1.0`; this repository was renamed `airlock-lab` and given a README; every repository to be public was audited (`reviews/2026-12-08-public-audit.md`). Nothing has been made public: the order and what to check are in `notes/going-public.md`, and an outline for a project page is in `notes/project-page-outline.md`. Design and plan: `specs/2026-12-08-airlock-in-the-open-design.md`, `plans/2026-12-08-airlock-in-the-open-plan.md`.
 
-**Since 0.3.0 (10 to 13 December).** airlock 0.3.0 was tagged on 10 December (a credential from a command, a base image named in the lane file, building on networks that intercept TLS). Built and merged after it, each from a design note in `specs/`:
+**Since 0.3.0 (10 to 14 December).** airlock 0.3.0 was tagged on 10 December (a credential from a command, a base image named in the lane file, building on networks that intercept TLS). Built and merged after it, each from a design note in `specs/`:
 
 | What | airlock PR |
 |---|---|
@@ -87,12 +87,13 @@ Each piece gets its own design doc in `specs/`, written just before it is built.
 | Fixes from the second worked example: answer file names, the explainer's sandbox name, the spec's `.git`, the reader prompt | 29, 31, 34 |
 | Tests that pass or skip with a true reason in the cloud | 30 |
 | The cache hit rate in `airlock report`; CI in the forge's own words on the dashboard | 32, 33 |
+| The backlog after the demos (14 December): agreement feedback commits the spec edit with a note in `CLARIFICATIONS.md`; no `Co-Authored-By` trailer under `footprint`; protected paths; `airlock spend`; the GitHub gate's faster settling; `check` notes on ticket text and hand-written hidden tests; the dashboard reads the lane file again | 36 |
 
 **Second worked example (done 2026-12-13).** A parcel price calculator on gitlab.com, from a draft specification to merged code with every feature above: 220 cases agreed by readers and written into hidden tests by the `scenarios` stage, one real gap in the draft found, two tickets built behind the pipeline gate and the full `footprint`, a real repair round, about $6.40 of model work. Write-up: `spikes/2026-12-13-second-worked-example.md` (PR 33). Design: `specs/2026-12-11-second-worked-example-design.md`; runbook: `factory/parcel/README.md`.
 
 **Third worked example (under way).** `lights-out`, a software-factory management game, one page in TypeScript, driven ticket by ticket by an operator session. Design: `specs/2026-12-12-third-worked-example-game-design.md`; log: `factory/lights-out/log.md`.
 
-**Next (decided 13 December, not built).** From the open items after the two demos: feedback on an agreement run is written into the specification as `CLARIFICATIONS.md` and re-runs the readers (design PR 38); re-agree only the chunks a specification change touches; Claude Code's `Co-Authored-By` trailer off under `footprint`; `airlock check` warns of criterion ids in a ticket; hand-written hidden tests warned of and marked; protected paths a worker may not change; spend reported by lane file, by day and week; the gate's settling time polled; the dashboard reloads the lane file. Then tag 0.4.0 and run the demo again. Proposed: a browser in the worker's dev image (design PR 37).
+**Next (decided 13 December, not built).** Re-agree only the chunks a specification change touches (a design note first); a ticket's scope as a runbook rule plus an "also met" line in the report. Then tag 0.4.0 and run the demo again. Proposed: a browser in the worker's dev image (design PR 37).
 
 **Next slice (from 8 December).** The service `licence-signd` (a harness that can start and reach a long-lived program); the judge stage and its model family; a worker that can stop and say the specification does not decide something; repository guidelines supplied by the project, with an optional lint stage; feedback read from an issue tracker.
 
