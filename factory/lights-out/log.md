@@ -334,3 +334,36 @@ airlock finding.
   morale by script (inputs only; every answer is worked again by the readers); `chunk-18`, 61 new cases from a
   case writer. The writer's purpose lines gave away results in 41 cases, against its brief; the operator rewrote
   them before any reader saw them. Ticket T-009 written (rules, view and page for draft 6).
+- SLICE 2 AGREEMENT (23:45 on 13 Dec to 01:55 on 14 Dec): three whole passes, because any change to the spec
+  changes its hash and every chunk must then be agreed again.
+  - Pass 1 (draft 6, `71f0de0`), $8.97: chunks 11 to 17 agreed; `chunk-18-1` handed back, 2 of 61 disagreed. The
+    question: does a quick founder build faster, a careful founder find more? Section 5.4 opened with "never
+    used", but its Speed and Reading lines said "a person". A real gap. Chosen: the founder's trait changes nothing
+    (`lights-out-spec` pull request 6, `88fd2c5`).
+  - Pass 2, $8.75: seven agreed; `chunk-12-3` handed back, 2 of 69. The question: is a job shipped by an `answer`
+    move news? The operator ruled it a reader's slip ("The moves are not news") and ran the chunk again:
+    `chunk-12-4` handed back the same way ($1.30). The ruling was wrong: the dark day's words, "shipped in this
+    hour, by a move", fairly read the other way. Handed back twice; the operator did not wait for Andy, because
+    the cure was to settle what the spec means, which is the operator's to do, and not a third try of the same
+    thing. Chosen: nothing a move does is news (pull request 7, `99abf64`).
+  - Pass 3, $9.08: seven agreed; `chunk-14-4` handed back, 4 of 61. The question: does `since` become the hour when
+    someone takes a job from the queue? Section 4 says so outright ("whenever a job comes to a stage") and both
+    readers had said so on four passes. Ruled a slip; `chunk-14-5` agreed ($1.12). The next draft should still say
+    it again in part 2 of the hour.
+  - End: 470 scenarios, 37 criteria; `stubs` ok, proves AC-02 to AC-10, AC-12 to AC-18, AC-21 to AC-37
+    (`lights-out-holdouts` pull request 16, `main` `f0cfbce`).
+- NINTH TICKET: `T-009-1` (traits, morale, leaving, the bonus card; rules, view and page) passed at the first
+  round: 32 of 32 criteria on 470 hidden tests, 8 min 56 s, $1.10. Read before merging (`lights-out` pull request
+  16, `main` `bdc35e3`): outside `src/`, the README and three lines of the page check.
+- The night (22:28 to 02:00): two slices built, three tickets, each passed at its first round. $39.25: readers
+  $36, workers $3.27.
+- What this showed about airlock, for Andy (continuing the list above):
+  16. The whole-spec hash was the night's cost. One sentence changed in the spec meant 470 cases read again, about
+      $9 a pass, three passes. Agreeing again only the chunks a change touches would have saved about $20.
+  17. Readers are not steady: each whole pass shook out a split in cases both readers had agreed on before (four
+      passes in one case). The more often everything is read again, the more often a slip stops the line.
+  18. A slip and a gap look the same from outside. The explainer called both "ambiguous"; the operator guessed
+      wrong once. A second round with the same words to the same readers settles neither.
+  19. `check` does not say that a chunk of cases has no answers at all; only `validate`'s count shows it.
+  20. Case writers put results in the line that says what a case is for (41 of 61), which a reader would see.
+      Nothing checks that line.
