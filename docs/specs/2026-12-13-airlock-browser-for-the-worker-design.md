@@ -95,7 +95,7 @@ What is left is the project's: merging the browser into lights-out's dev image o
 
 ## Open questions for Andy
 
-Answered by Andy on 14 December 2026: yes to all three ("Yes to all although check in game progress").
+Answered by Andy on 14 December 2026: yes to all three ("Yes to al although check in game progress").
 
 
 1. Do you agree to the sentence in the worker prompts: "Your sandbox holds the same image as the build: run `@BUILD@` yourself before you finish."?
