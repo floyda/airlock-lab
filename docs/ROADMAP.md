@@ -88,12 +88,13 @@ Each piece gets its own design doc in `specs/`, written just before it is built.
 | Tests that pass or skip with a true reason in the cloud | 30 |
 | The cache hit rate in `airlock report`; CI in the forge's own words on the dashboard | 32, 33 |
 | The backlog after the demos (14 December): agreement feedback commits the spec edit with a note in `CLARIFICATIONS.md`; no `Co-Authored-By` trailer under `footprint`; protected paths; `airlock spend`; the GitHub gate's faster settling; `check` notes on ticket text and hand-written hidden tests; the dashboard reads the lane file again | 36 |
+| After a spec edit, agree again only the cases the change could alter (`recheck`); "also meets" criteria outside the gate in the run report; agreement run ids numbered past existing answer folders | 37 |
 
 **Second worked example (done 2026-12-13).** A parcel price calculator on gitlab.com, from a draft specification to merged code with every feature above: 220 cases agreed by readers and written into hidden tests by the `scenarios` stage, one real gap in the draft found, two tickets built behind the pipeline gate and the full `footprint`, a real repair round, about $6.40 of model work. Write-up: `spikes/2026-12-13-second-worked-example.md` (PR 33). Design: `specs/2026-12-11-second-worked-example-design.md`; runbook: `factory/parcel/README.md`.
 
 **Third worked example (under way).** `lights-out`, a software-factory management game, one page in TypeScript, driven ticket by ticket by an operator session. Design: `specs/2026-12-12-third-worked-example-game-design.md`; log: `factory/lights-out/log.md`.
 
-**Next (decided 13 December, not built).** Re-agree only the chunks a specification change touches (a design note first); a ticket's scope as a runbook rule plus an "also met" line in the report. Then tag 0.4.0 and run the demo again. Proposed: a browser in the worker's dev image (design PR 37).
+**Next.** A trial of `recheck` on the game's history (under way, 14 December). Then tag 0.4.0 and run the demo again. Proposed: a browser in the worker's dev image (design PR 37).
 
 **Next slice (from 8 December).** The service `licence-signd` (a harness that can start and reach a long-lived program); the judge stage and its model family; a worker that can stop and say the specification does not decide something; repository guidelines supplied by the project, with an optional lint stage; feedback read from an issue tracker.
 
