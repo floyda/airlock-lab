@@ -367,3 +367,19 @@ airlock finding.
   19. `check` does not say that a chunk of cases has no answers at all; only `validate`'s count shows it.
   20. Case writers put results in the line that says what a case is for (41 of 61), which a reader would see.
       Nothing checks that line.
+- ANDY PLAYED SLICES 1 AND 2 (07:36 on 14 Dec): "its a bit better now. why are there builders and readers? a dev
+  should do both". He reached dark days but could not see why a day was dark.
+- SLICE 3. Andy approved four pieces of factory on a decision card (07:44): tests, a build server, a reading bot, a
+  way back. Spec draft 7 merged (`lights-out-spec` pull request 8, `main` `610a2cb`), with all three changes in
+  one draft so that the cases are read again once. Choices, with both readings:
+  - With no roles, what does an idle person look for first? Always reading, always building, or by the week's
+    focus. Chosen: by the focus (`care` reads first, `speed` builds first), which gives the week card a point.
+  - Is a piece of factory bought or built? Chosen: built, as a job with no pay that people spend hours on, as the
+    design note says.
+  - Which piece does a card offer? In table order, or by a draw. Chosen: a draw among those on offer, and no draw
+    when none is.
+  - Does the `tests` shift reach the founder? Chosen: yes; traits do not touch the founder, but the factory does.
+  - Does the bot read before or after people? Chosen: after people pick and work, before the test room, and only
+    jobs that have waited two hours, so people who find more faults get the first chance.
+- Inputs (`lights-out-holdouts` pull request 17, `main` `286353a`): 435 cases changed by script (roles out, factory
+  members in; `helping` cases become `picking`); `chunk-19`, 92 new cases. Ticket T-010 written.
