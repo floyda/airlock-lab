@@ -1,0 +1,10 @@
+# hand-written: a quote's reference is random, so the reference checker judges it; the input is agreed as chunk-06 case c06-004
+id: ac08-reference-world-heavy
+criteria: [AC-08]
+steps:
+  - run: quote
+    stdin: '{"length_cm": 40, "width_cm": 30, "height_cm": 20, "weight_kg": 18, "destination": "WORLD", "date": "2026-11-11"}'
+    expect:
+      exit: 0
+      stdout: {check: reference}
+      stderr: {exact: ""}

@@ -1,0 +1,1 @@
+{"args": [], "stdin": "{\"length_cm\": 40, \"width_cm\": 30, \"height_cm\": 20, \"weight_kg\": 3, \"destination\": \"EU\", \"date\": \"2026-11-11\", \"service\": \"express\"}", "clause": "SPEC.md 8", "topic": "reference", "why": "the form of a quote for a named service to the EU"}
