@@ -22,7 +22,7 @@ The three building blocks start as three packages in one repo, `airlock`. Split 
 
 ## Repos
 
-All start as **private** GitHub repos.
+All started as **private** GitHub repos. All but the hidden tests (`licence-holdouts`) and the later examples are public now.
 
 | Local folder | GitHub repo | Kind | Who sees it |
 |---|---|---|---|
@@ -32,6 +32,9 @@ All start as **private** GitHub repos.
 | `licence-issuer-rs/` | `licence-issuer-rs` | Demo | The worker on a Rust ticket |
 | `licence-verifier-py/` | `licence-verifier-py` | Demo | The worker on a Python ticket |
 | `licence-holdouts/` | `licence-holdouts` | Demo | The validator only |
+| `airlock/examples/toy` | `airlock-toy` | airlock's own example | The toy's worker; Actions on for the `toy-gate` lane |
+| (beside `licence-spec/`) | gitlab.com: `parcel-spec`, `parcel-holdouts`, `parcel-quote`, all private | Second worked example | As the licence repos: spec to readers and workers, holdouts to the validator only |
+| (beside `licence-spec/`) | `lights-out-spec`, `lights-out-holdouts`, `lights-out`, all private | Third worked example, a game | The same |
 
 Rules carried over from the brief:
 
@@ -51,7 +54,7 @@ Each piece gets its own design doc in `specs/`, written just before it is built.
 | 4 | **Harden the zones**: spend and tracking (a watchdog, an optional meter at the gateway, a sweeper), sealed scoring, nothing worker-written on the host, a pinned and recorded image | Toy | Every scripted attack in the suite fails with the whole loop running through real sandboxes; a worker stage's spend is on record however it ends; a build cannot read the hidden tests or write its own score. No real model is asked to attack anything | Done 2026-12-07 (`spikes/2026-12-07-piece4-hardening-proof.md`) |
 | 5 | **Licence demo**: in `licence-holdouts`, the signer and device twins, reference script and hand-checked vectors, scenarios, broken builds; then tickets through the finished factory | Demo | A file the Rust side issued has been checked by the Python side; the cost of each run is known; every airlock change the demo forced is recorded as a finding | Slice A (the two command-line programs) done 2026-12-08 (`spikes/2026-12-08-piece5-licence-demo.md`); the service and the judge stage are the next slice. See the notes below |
 | later | Widen: agent team inside the worker, parallel tickets, fresh-tier rotation, dashboards and trends across runs | | Cost per verified merge can be quoted | |
-| later | Take it to work: Jira and GitLab adapters, a lane where a person approves every merge | | One engine runs both projects from one `lanes.yaml` | |
+| later | Take it to work: Jira and GitLab adapters, a lane where a person approves every merge | | One engine runs both projects from one `lanes.yaml` | GitLab done (0.2.0); Jira and the approval lane not started |
 
 **Piece 5a, hidden tests (in `licence-holdouts`, local so far).** Done: 280 cases, every expected outcome agreed by two independent readers (280 agreed, 0 corrected, 0 open; 4 optional values unconfirmed and not asserted); 175 verifier scenarios and 89 issuer scenarios generated and valid; both folders shown failing on six stub builds, on the host and in a validator sandbox; judge rubrics for the two criteria judged by reading source; a coverage page. What airlock would need is in `docs/reviews/2026-12-06-piece5a-airlock-findings.md`. Owed:
 
@@ -65,7 +68,33 @@ Each piece gets its own design doc in `specs/`, written just before it is built.
 
 **In the open (done 2026-12-08).** airlock has a README, a page for each kind of reader, five diagrams, CI and a tagged release, `v0.1.0`; this repository was renamed `airlock-lab` and given a README; every repository to be public was audited (`reviews/2026-12-08-public-audit.md`). Nothing has been made public: the order and what to check are in `notes/going-public.md`, and an outline for a project page is in `notes/project-page-outline.md`. Design and plan: `specs/2026-12-08-airlock-in-the-open-design.md`, `plans/2026-12-08-airlock-in-the-open-plan.md`.
 
-**Next slice.** The service `licence-signd` (a harness that can start and reach a long-lived program); the judge stage and its model family; a worker that can stop and say the specification does not decide something; repository guidelines supplied by the project, with an optional lint stage; feedback read from an issue tracker.
+**Since 0.3.0 (10 to 13 December).** airlock 0.3.0 was tagged on 10 December (a credential from a command, a base image named in the lane file, building on networks that intercept TLS). Built and merged after it, each from a design note in `specs/`:
+
+| What | airlock PR |
+|---|---|
+| The size of a change in the pull request body, with an optional review size | 15 |
+| `airlock-harness stubs`: every scenario must fail on five trivial programs | 16 |
+| Run notifications to a receiver the owner names, fixed fields only (`view.py`) | 17, 24 |
+| Pipeline gate on GitLab: a red pipeline sends the worker round again | 18 |
+| Hidden checkers: a check match judged by the owner's sealed program | 19 |
+| `footprint`: leave no trace of the tool in the product | 20 |
+| Agreement lane: readers work out expected results, the host compares | 21 |
+| Replay: `airlock export` and the replay page | 22 |
+| Pipeline gate on GitHub: the push's own workflow runs judged | 23 |
+| Live dashboard: `airlock serve`, then agreement runs on it | 25, 26 |
+| The agreement lane's `scenarios` stage: agreed answers become hidden tests | 27 |
+| The disagreement explainer, and `airlock skills` | 28 |
+| Fixes from the second worked example: answer file names, the explainer's sandbox name, the spec's `.git`, the reader prompt | 29, 31, 34 |
+| Tests that pass or skip with a true reason in the cloud | 30 |
+| The cache hit rate in `airlock report`; CI in the forge's own words on the dashboard | 32, 33 |
+
+**Second worked example (done 2026-12-13).** A parcel price calculator on gitlab.com, from a draft specification to merged code with every feature above: 220 cases agreed by readers and written into hidden tests by the `scenarios` stage, one real gap in the draft found, two tickets built behind the pipeline gate and the full `footprint`, a real repair round, about $6.40 of model work. Write-up: `spikes/2026-12-13-second-worked-example.md` (PR 33). Design: `specs/2026-12-11-second-worked-example-design.md`; runbook: `factory/parcel/README.md`.
+
+**Third worked example (under way).** `lights-out`, a software-factory management game, one page in TypeScript, driven ticket by ticket by an operator session. Design: `specs/2026-12-12-third-worked-example-game-design.md`; log: `factory/lights-out/log.md`.
+
+**Next (decided 13 December, not built).** From the open items after the two demos: feedback on an agreement run is written into the specification as `CLARIFICATIONS.md` and re-runs the readers (design PR 38); re-agree only the chunks a specification change touches; Claude Code's `Co-Authored-By` trailer off under `footprint`; `airlock check` warns of criterion ids in a ticket; hand-written hidden tests warned of and marked; protected paths a worker may not change; spend reported by lane file, by day and week; the gate's settling time polled; the dashboard reloads the lane file. Then tag 0.4.0 and run the demo again. Proposed: a browser in the worker's dev image (design PR 37).
+
+**Next slice (from 8 December).** The service `licence-signd` (a harness that can start and reach a long-lived program); the judge stage and its model family; a worker that can stop and say the specification does not decide something; repository guidelines supplied by the project, with an optional lint stage; feedback read from an issue tracker.
 
 The machinery (pieces 2 to 4) is finished on a **toy project** before the demo resumes, so airlock is never tuned to the demo. The toy lives in `airlock/examples/toy/`; piece 3 gives it its own small repo and tickets.
 
@@ -119,6 +148,22 @@ The machinery (pieces 2 to 4) is finished on a **toy project** before the demo r
 | 2026-12-08 | airlock's pages claim only that **no scenario file is public**: the plan for the hidden tests, with the kinds of case for each criterion, is in this notebook. Whether it stays is Andy's decision before publication. |
 | 2026-12-09 | Andy's decision: the brief to the writer of the cases (Tasks 10 and 11 of the plan for the hidden tests) and this machine's paths were removed from this notebook's history before publication. Every commit hash here changed; hashes quoted in earlier notes are from before. The repository was pushed fresh, so the old history is not on the public one. |
 | 2026-12-09 | **airlock 0.2.0: GitLab.** A third forge through `glab` on the host; the CI-configuration rule there; `pipelines: on_pass`, amended after measurement (opening a merge request starts the project's own pipeline, a handed-back draft's too; on a pass airlock makes sure one has run for the final commit). Tried for real on gitlab.com: a pass, a hand-back, feedback. Not tried: a self-hosted instance, an older GitLab, a pipeline whose jobs execute. Design, plan and measurements: `docs/specs/2026-12-08-airlock-gitlab-forge-design.md`, `docs/plans/2026-12-08-airlock-gitlab-forge-plan.md`, `docs/spikes/2026-12-08-gitlab-pipelines.md`. The Jira adapter and the first run at work are still to come. |
+| 2026-12-10 | **airlock 0.3.0**: a credential from a command, a base image named in the lane file, builds on networks that intercept TLS. Every release bumps the package versions. |
+| 2026-12-11 | **Run notifications go to a program the owner names**, with fixed fields only, built in one module (`view.py`); airlock does no sending of its own. |
+| 2026-12-11 | **A run viewer in two stages**: a replay from one exported file, then a live dashboard on this machine only. Both only read. |
+| 2026-12-11 | **`pipelines: gate` on GitLab**: a red pipeline sends the worker round again with every failed job's log tail. Andy chose what crosses. |
+| 2026-12-11 | **An agreement lane** works out expected results: readers in turn, each in its own sandbox, compared on the host as JSON. Case inputs cross to readers, never expected results; Andy agreed by name. |
+| 2026-12-11 | **`footprint`**, the **size line** in the pull request, **`stubs`** and **hidden checkers** are built as designed. |
+| 2026-12-11 | The **second worked example** is a parcel price calculator, on gitlab.com only, and its real runs wait for the dashboard so they can be watched. |
+| 2026-12-12 | **The pipeline gate on GitHub** (Andy, seven answers): the repository's push workflows decide what runs, airlock starts nothing; no workflow list in the lane; the failed step's name crosses; other apps' check runs left out; two minutes' settling; a skip-CI commit stops the run. |
+| 2026-12-12 | **Agreed answers become hidden tests in the lane**: a `scenarios` stage after `compare`, by a template, no model. It may write into hidden tests, only its own files. Andy: "a step to having an end to end factory". |
+| 2026-12-12 | **A handed-back agreement run is explained by one more model** that never picks an answer; the readers' answers go to it (Andy agreed by name); the report stays on the host and shows on the local dashboard. The owner's skills ship in airlock and install with `airlock skills install`. |
+| 2026-12-12 | The second worked example **restarts from spec draft 1**, as if the first try had never happened, once the scenarios stage is built. |
+| 2026-12-12 | The **third worked example is a game**, `lights-out`, one page in TypeScript, driven by an operator session. |
+| 2026-12-13 | The meter's **daily limit is $100**, shared by the demos. |
+| 2026-12-13 | In the cloud, the **engine's git tests skip with their reason** on an old git; no setup script installs a newer one (Andy declined it). |
+| 2026-12-13 | A new product's repository gets **full scaffolding** (static analysis, hooks, formatting, spelling) before its first ticket. |
+| 2026-12-13 | Andy's choices on the open items after the two demos, listed under "Next" above; a ticket's scope is a runbook rule plus a report line, not a lane setting. |
 
 ## Open decisions
 
@@ -126,7 +171,7 @@ The machinery (pieces 2 to 4) is finished on a **toy project** before the demo r
 |---|---|
 | Judge model family (used only for error-message quality and API shape) | Piece 5, next slice |
 | How the compiler cache is shared between sandboxes | Carried forward on 8 December 2026 with numbers: a cold Rust build of the issuer takes 12 to 14 seconds with nothing shared. Decide when a product's cold build passes a few minutes |
-| Whether a ticket may be judged on part of a criterion (a ticket `scope`) | When a product is again split into tickets that share hidden scenarios |
+| Whether a third reader, or an ambiguity planted on purpose, should check the readers | Parked by Andy on 13 December |
 | Whether the scratch repo `licence-verifier-thin`, its lanes and the ambiguous specification are kept as a regression example | Andy |
 
 ## Not yet verified
