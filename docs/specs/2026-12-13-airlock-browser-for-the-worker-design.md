@@ -79,7 +79,24 @@ The airlock part is small: a contract section, one sentence in two prompts, thei
 
 Andy has wondered, in the game thread, whether airlock tickets should build the game's engine only, with the drawing done outside airlock. If so, lights-out needs the browser less. The airlock changes above still stand for any project with a page. The project half can wait for that choice.
 
+## What the trial showed (14 December 2026)
+
+Run on the Mac (arm64) with no model and no token. The branch was lights-out `claude/project-thread-bb2mme`, and the image was `airlock-layer:d0e0812ca925d40e4e75`, built on `airlock-base:dev`. airlock PR 38 (the contract section and the prompt sentence) was merged the same morning.
+
+- **The image.** Playwright 1.66.0 now fetches Chrome for Testing's headless shell (160.0.8195.19, for linux-arm64), and the binary is named `chrome-headless-shell`, not `headless_shell`. The first build failed on that name. With both names matched, the image builds, and its screenshot step passes as root.
+- **First run in a worker sandbox: Chromium crashed.** Even with `--no-sandbox`, the zygote that forks the GPU and renderer processes failed (`credentials.cc:365 ... Operation not permitted`), followed by `GPU process isn't usable` and a trap. The worker runs as uid 1000 and the sandbox refuses the namespace call. In the Docker build, as root, it worked.
+- **With `--no-zygote --single-process` added to the launcher, it works.** The build passed, and the command-line screenshot and the Playwright script both ran (`{"ok":true,"problems":[]}`). The script started a game and played one day, and three screenshots came out (static 99 KB, started 123 KB, one day 147 KB). stderr held only dbus and udev notices. `--in-process-gpu` was not needed.
+- **So the sandbox policy does not change.** Point 3 under "In airlock" is not needed, and nothing in `images/policies/` is touched.
+- **A small finding.** `airlock-sandbox worker` refuses a `--token-file` that does not exist, and with no `--token-file` it reads the default credential file. A run with no model needs an empty file. A `--no-token` flag would be plainer, for a later change.
+
+The launcher in the project's dev image is now `--no-sandbox --no-zygote --single-process --disable-dev-shm-usage --disable-gpu --user-data-dir=/tmp/chromium-profile`. A project that runs the browser in its own checks gets the same launcher in the build sandbox, since both start from the dev image. That case was not tried.
+
+What is left is the project's: merging the browser into lights-out's dev image on main and rebuilding the lane's images (Andy's OK, since it is a Docker build), then asking for screenshots in a ticket.
+
 ## Open questions for Andy
+
+Answered by Andy on 14 December 2026: yes to all three ("Yes to all although check in game progress").
+
 
 1. Do you agree to the sentence in the worker prompts: "Your sandbox holds the same image as the build: run `@BUILD@` yourself before you finish."?
 2. If the trial needs a policy change for the worker sandbox, may it go ahead (re-run attack tests, listed in the clean-room page), or do you want to see it first?
