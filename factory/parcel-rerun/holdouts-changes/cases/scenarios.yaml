@@ -16,7 +16,7 @@ criteria:
     base-price: [AC-06]
     extras-request: [AC-09, AC-10]
     extras-price: [AC-09, AC-10, AC-11, AC-12]
-    mixed-refusals: [AC-04, AC-10]
+    mixed-refusals: [AC-10]                 # 14 Dec: these cases carry extras, which ticket 1 may not price
     every-service: [AC-13]
     reference: [AC-08]
 rules:
