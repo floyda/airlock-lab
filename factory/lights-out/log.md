@@ -334,7 +334,7 @@ airlock finding.
   morale by script (inputs only; every answer is worked again by the readers); `chunk-18`, 61 new cases from a
   case writer. The writer's purpose lines gave away results in 41 cases, against its brief; the operator rewrote
   them before any reader saw them. Ticket T-009 written (rules, view and page for draft 6).
-- SLICE 2 AGREEMENT (23:45 on 13 Dec to 01:55 on 14 Dec): three whole passes, because any change to the spec
+- SLICE 2 AGREEMENT (23:31 on 13 Dec to 01:00 on 14 Dec): three whole passes, because any change to the spec
   changes its hash and every chunk must then be agreed again.
   - Pass 1 (draft 6, `71f0de0`), $8.97: chunks 11 to 17 agreed; `chunk-18-1` handed back, 2 of 61 disagreed. The
     question: does a quick founder build faster, a careful founder find more? Section 5.4 opened with "never
@@ -355,7 +355,7 @@ airlock finding.
 - NINTH TICKET: `T-009-1` (traits, morale, leaving, the bonus card; rules, view and page) passed at the first
   round: 32 of 32 criteria on 470 hidden tests, 8 min 56 s, $1.10. Read before merging (`lights-out` pull request
   16, `main` `bdc35e3`): outside `src/`, the README and three lines of the page check.
-- The night (22:28 to 02:00): two slices built, three tickets, each passed at its first round. $39.25: readers
+- The night (22:28 to 01:15): two slices built, three tickets, each passed at its first round. $39.25: readers
   $36, workers $3.27.
 - What this showed about airlock, for Andy (continuing the list above):
   16. The whole-spec hash was the night's cost. One sentence changed in the spec meant 470 cases read again, about
