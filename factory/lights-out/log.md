@@ -383,3 +383,11 @@ airlock finding.
     jobs that have waited two hours, so people who find more faults get the first chance.
 - Inputs (`lights-out-holdouts` pull request 17, `main` `286353a`): 435 cases changed by script (roles out, factory
   members in; `helping` cases become `picking`); `chunk-19`, 92 new cases. Ticket T-010 written.
+- SLICE 3 RUN (07:47 to 08:36 on 14 Dec). All nine chunks agreed on draft 7 at round 1, 562 cases, 0 disagreed and 0
+  undecided, $12.00: `chunk-19-1` 92 $1.91, `chunk-13-5` 60 $1.23, `chunk-12-6` 69 $1.32, `chunk-11-5` 74 $1.27,
+  `chunk-14-6` 61 $1.29, `chunk-15-5` 52 $1.15, `chunk-16-5` 53 $0.88, `chunk-17-5` 40 $1.22, `chunk-18-4` 61
+  $1.73. `validate`: 562 scenarios, 39 criteria. `stubs`: ok, 32 criteria proved (`lights-out-holdouts` pull
+  request 18, `main` `4919ed9`). The draft carried every clarification the night had taught, and no pass was lost.
+- TENTH TICKET: `T-010-1` (no roles, lit days, the factory; rules, view and page) passed at the first round: 33 of
+  33 criteria, 11 min 01 s, $1.68. Read before merging (`lights-out` pull request 17, `main` `e9233ad`): outside
+  `src/`, the README and the page check. The day so far: $34.77 on the meter, all of it the game.
