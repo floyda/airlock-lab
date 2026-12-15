@@ -391,3 +391,23 @@ airlock finding.
 - TENTH TICKET: `T-010-1` (no roles, lit days, the factory; rules, view and page) passed at the first round: 33 of
   33 criteria, 11 min 01 s, $1.68. Read before merging (`lights-out` pull request 17, `main` `e9233ad`): outside
   `src/`, the README and the page check. The day so far: $34.77 on the meter, all of it the game.
+- ANDY PLAYED SLICE 3 (23:07 on 15 Dec): "it kinda works ok, whats possible to build is a bit simple and I don't see
+  much affect from people moods or choosing speed and careful. Also dark factory to me is where the developers
+  haven't had to touch anything". Offered the AI slice next (which would change what dark means) or the planned
+  slice 4; he chose slice 4, "running it", and approved its plan and a rebuild of the game's images with the
+  headless browser (two decision cards, 23:08).
+- SLICE 4. Spec draft 8 merged (`lights-out-spec` pull request 9, `main` `396da05`). Choices, with both readings:
+  - A shipped fault: a fixed bill at the day's end, as before, or something that happens. Chosen: each hour a
+    shipped job has a small chance that a fault goes off and opens an incident, which costs every hour until a
+    person mends it.
+  - Who mends it? Whoever is idle, or whoever is first. Chosen: the first member of staff not on an incident, who
+    drops their job: at first that is the founder. The rota makes it the last.
+  - What does monitoring buy? Chosen: an incident is seen as it opens; without it nobody knows for six hours, and
+    the view holds no sign of it.
+  - What do the focus and the mood change? Chosen: `speed` adds 1 to everyone's speed, `care` adds 1 to what a
+    reading finds, and someone with low morale does no work in odd hours; the view says each person's numbers.
+  - "Dark" keeps its meaning until the AI slice, where it becomes "no developer touched the work", as Andy said.
+- Inputs (`lights-out-holdouts` pull request 19, `main` `772220f`): 527 cases changed by script; `chunk-20`, 96 new
+  cases. The case writer's eight questions were answered in the draft before any reader saw it.
+- The dev image gains a headless browser from the browser trial (`lights-out` pull request 18, `main` `5563bb9`).
+  Ticket T-011 written; it asks the worker to look at the page it builds.
