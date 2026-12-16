@@ -25,7 +25,7 @@ The hash is worked out on the host by reading the hidden tests' files, as the ha
 
 ## Questions for Andy
 
-1. **A problem, or a note?** Recommended a problem: a ticket judged on tests no stub has been tried against is the gap. The cost is one `airlock stubs` after any hand edit to the hidden tests.
+1. **A problem, or a note?** Settled 16 December, Andy: a problem (blocked). a ticket judged on tests no stub has been tried against is the gap. The cost is one `airlock stubs` after any hand edit to the hidden tests.
 2. **Fail the agreement run on a weak test?** Recommended yes, with the folder put back, so a weak test never sits in the hidden tests. The alternative is to keep the scenarios and report the weak ones.
 
 ## Tests

@@ -34,10 +34,10 @@ Nothing measures the checker. The ledger records what it carried, but never whet
 
 For the game's chunks (40 to 74 cases), a typical edit touches a few cases. 10% adds about 5 cases to each reader's read. The cost is a little more reading in a session the readers are already running, not a new session. When the sample finds a miss, the rest of the chunk is read, which is what the owner would have paid without `recheck`.
 
-## Questions for Andy
+## Settled
 
-1. **10%, at least 2?** Recommended as the default. It is cheap, and on a 60-case chunk where the checker missed one case in ten carried, it finds a miss often enough to show up in the totals within a few edits. It cannot promise to catch any single miss, so "agree every chunk whole before a release" stays in the docs.
-2. **Read the rest of the chunk in the same run when the sample differs?** Recommended yes. The alternative is to hand back and let the owner choose, which costs a person's time for a decision that is almost always "read it all".
+1. **10%, at least 2?** Settled 16 December, Andy: yes. It is cheap, and on a 60-case chunk where the checker missed one case in ten carried, it finds a miss often enough to show up in the totals within a few edits. It cannot promise to catch any single miss, so "agree every chunk whole before a release" stays in the docs.
+2. **Read the rest of the chunk in the same run when the sample differs?** Settled 16 December, Andy: yes. The alternative is to hand back and let the owner choose, which costs a person's time for a decision that is almost always "read it all".
 
 ## Tests
 

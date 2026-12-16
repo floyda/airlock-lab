@@ -15,28 +15,28 @@ Both worked examples set `pipelines: gate` (parcel: ruff and mypy in GitLab CI; 
 ## What it does
 
 1. **`airlock init` writes `pipelines: gate` and `graph: gate`** for a GitHub or GitLab lane. Andy's rule for new product repositories (13 December: lint, formatting, spelling, static and dynamic analysis before the first ticket) means a new repository has CI from the start, so `gate` has something to judge.
-2. **`airlock check` gives a note** on every GitHub or GitLab ticket lane without `pipelines: gate`: "the project's own CI does not decide whether a run passes: a run whose CI is red is delivered as a ready pull request". A note, not a problem: a repository with no CI is allowed.
-3. **The owner can say so on purpose.** A lane that sets `pipelines` explicitly to something other than `gate` (GitLab's `on_pass`, `skip` or `run`, and a new GitHub value `ignore`, which changes nothing but the note) gets no note. A lane that leaves `pipelines` out keeps today's behaviour and gets the note.
+2. **`airlock check` gives a note** on every GitHub or GitLab ticket lane whose `pipelines` is set to something other than `gate`: "the project's own CI does not decide whether a run passes: a run whose CI is red is delivered as a ready pull request".
+3. **`gate` is the default.** Andy chose this on 16 December. A GitHub or GitLab ticket lane that leaves `pipelines` out is a `gate` lane, and needs the `gate` graph (`airlock check` says so, as it does for a lane that sets `gate` today). A repository with no CI must say so: GitHub gains the value `ignore` (today's behaviour), and GitLab keeps `on_pass`, `skip` and `run`, any of which must now be written out.
 4. **The report says it.** `airlock report` and the dashboard, on a passed run of a lane without `gate`, say "Delivered without waiting for the project's own CI." The pull request body does not change.
 
 Local repositories have no CI and are unchanged.
 
 ## What it does not do
 
-- It does not change what a lane that leaves `pipelines` out does. Turning `gate` on for every existing lane would stop any lane whose repository has no CI (under `gate`, no pipeline or no workflow run stops the run as `misconfigured`). Question 1 asks whether Andy wants that anyway.
+- An existing lane that leaves `pipelines` out and whose repository has no CI will stop as `misconfigured` at its first attempt that meets every criterion, until it says `ignore` (or a GitLab value). `airlock check` warns of this before a run for a GitHub lane when Actions is off, as it does today. The release notes say so. Both worked examples already set `gate`.
 - It does not read CI that the gate does not read today (other apps' check runs, jobs kept for merge requests only); those limits are in `docs/interfaces.md` and stay.
 
-## Question for Andy
+## Settled
 
-1. **Change the default too?** Recommended no: `init` and the note make `gate` the path of least resistance without breaking a lane whose repository has no CI. The alternative is that a lane with no `pipelines` means `gate`, and a repository with no CI must say `ignore`.
+- 16 December, Andy: yes, `gate` is the default for a lane that leaves `pipelines` out.
 
 ## Tests
 
 - Init writes a GitHub lane with pipelines gate and the gate graph.
 - Init writes a GitLab lane with pipelines gate and the gate graph.
-- Check notes a GitHub lane that leaves pipelines out.
-- Check notes a GitLab lane that leaves pipelines out.
-- Check gives no note for a lane that sets pipelines to ignore, on_pass, skip or run.
-- A GitHub lane with pipelines ignore behaves as one that leaves it out.
+- A GitHub or GitLab lane that leaves pipelines out is a gate lane.
+- Check refuses a lane that leaves pipelines out and whose graph is not a gate graph.
+- Check notes a lane that sets pipelines to ignore, on_pass, skip or run.
+- A GitHub lane with pipelines ignore reads no workflow runs, as a lane without pipelines does today.
 - A passed run's report on a lane without gate says it was delivered without waiting for the project's own CI.
 - A local lane gets no note.
