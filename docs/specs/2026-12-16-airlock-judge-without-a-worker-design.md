@@ -33,7 +33,7 @@ Each id is one the owner already has; nothing is sent to a forge. It never chang
 **When it runs.**
 
 - By hand, whenever the owner wants.
-- After a chunk's scenarios are written, when the agreement lane sets `judge: TICKET_LANE`. Then the owner learns at once what the spec change broke on the base branch, before the next ticket is written. The agreement run's result does not change: a run that agreed is still agreed.
+- After a chunk's scenarios are written, by default (Andy, 16 December). The agreement lane judges the base branch of every ticket lane in the lane file that uses the same hidden tests. Then the owner learns at once what the spec change broke on the base branch, before the next ticket is written. A ticket lane that has delivered nothing yet is skipped, with one line saying so, since there is nothing to judge (an agreement lane that comes before any code). `judge: false` on the agreement lane turns it off. The agreement run's result does not change: a run that agreed is still agreed.
 - `airlock list` shows, beside each passed run whose pull request is still open, when the base branch has moved past the run's `base_commit` (one `git ls-remote`, no clone): "main has moved since this was tested; `airlock judge --lane NAME RUN`".
 
 ## What it does not do
@@ -48,7 +48,7 @@ No model. A build and a test run in sandboxes: for the game, about what one `val
 
 ## Questions for Andy
 
-1. **Run it after scenarios are written by default?** Recommended: only when the agreement lane names `judge`, since some agreement lanes come before the product has a base branch with any code.
+1. **Run it after scenarios are written by default?** Settled 16 December, Andy: yes. The worry that some agreement lanes come before any code is met by skipping a lane that has delivered nothing. The cost is a build and a test for each agreed chunk (several in a row when a spec change touches several chunks), with no model.
 2. **Also judge every open passed pull request after the scenarios stage?** Recommended not yet: one run per open pull request could be many. `airlock list` says which ones need it.
 
 ## Tests
@@ -59,7 +59,9 @@ No model. A build and a test run in sandboxes: for the game, about what one `val
 - Judging reads only the criteria the lane has delivered, and for a run also its own gate.
 - A criterion no ticket has delivered is not judged.
 - The report names each delivered criterion that now fails, with its counts.
-- After the scenarios stage, an agreement lane that names a ticket lane under judge judges that lane's base branch.
+- After the scenarios stage, an agreement lane judges the base branch of every ticket lane that uses the same hidden tests.
+- A ticket lane that has delivered nothing is skipped, and the run says so.
+- With judge false the agreement lane judges nothing.
 - The agreement run's result does not depend on what judging finds.
 - List says when the base branch has moved past a passed run's tested base commit.
 - Judging starts no worker and calls no model.
