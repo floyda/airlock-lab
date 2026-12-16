@@ -1,0 +1,166 @@
+// The operator's balance bot for the game. It is not part of the product and no worker sees it.
+// It plays many seeds of the built engine with a few fixed styles of play and prints what happened, so that
+// the numbers in the spec are tuned from measurement and not from a guess.
+// Usage: node balance.mjs <the built engine's lib folder> [seeds, default 200] [days, default 30]
+// Run it only inside a container with no network: it loads code a worker wrote.
+import { pathToFileURL } from "node:url";
+import { resolve } from "node:path";
+
+const [lib, seedsArg, daysArg] = process.argv.slice(2);
+if (!lib) {
+  process.stderr.write("usage: node balance.mjs <lib folder> [seeds] [days]\n");
+  process.exit(2);
+}
+const SEEDS = Number(seedsArg ?? 200);
+const DAYS = Number(daysArg ?? 30);
+const HOURS = DAYS * 8;
+const HIRE_FEE = 300;
+const BONUS = 200;
+const STAFF_LIMIT = 8;
+const { newGame, playHour } = await import(pathToFileURL(resolve(lib, "engine.js")).href);
+
+// A style of play: what to answer to each card. null leaves the card to run out.
+function style({ hire, build, ship, focus, bonus, rent }) {
+  return (game, card, spent) => {
+    if (card.kind === "applicant") {
+      const room = game.staff.length + spent.hired < STAFF_LIMIT && game.cash - spent.cash >= HIRE_FEE;
+      if (hire === "leave") return null;
+      const want =
+        hire === "all" ||
+        (hire === "one-each" && !game.staff.some((s) => s.kind === card.staff_kind) && !spent.kinds.has(card.staff_kind)) ||
+        (hire === "seniors" && card.staff_kind === "senior");
+      if (want && room) {
+        spent.hired += 1;
+        spent.cash += HIRE_FEE;
+        spent.kinds.add(card.staff_kind);
+        return "hire";
+      }
+      return "pass";
+    }
+    if (card.kind === "review") return ship === "leave" ? null : ship;
+    if (card.kind === "week") return focus === "leave" ? null : focus;
+    if (card.kind === "bonus") {
+      if (bonus && game.cash - spent.cash >= BONUS) {
+        spent.cash += BONUS;
+        return "bonus";
+      }
+      return "ignore";
+    }
+    if (card.kind === "factory") return build === "leave" ? null : build ? "build" : "skip";
+    if (card.kind === "server") return rent === "leave" ? null : rent ? "rent" : "skip";
+    return null;
+  };
+}
+
+const STYLES = {
+  "hands off (no move ever)": style({ hire: "leave", build: "leave", ship: "leave", focus: "leave", bonus: false, rent: "leave" }),
+  "alone, careful": style({ hire: "none", build: true, ship: "wait", focus: "care", bonus: false, rent: true }),
+  "junior + senior, careful": style({ hire: "one-each", build: true, ship: "wait", focus: "care", bonus: true, rent: true }),
+  "junior + senior, speed": style({ hire: "one-each", build: true, ship: "wait", focus: "speed", bonus: true, rent: true }),
+  "junior + senior, ship unread": style({ hire: "one-each", build: true, ship: "ship", focus: "speed", bonus: true, rent: true }),
+  "junior + senior, no factory": style({ hire: "one-each", build: false, ship: "wait", focus: "care", bonus: true, rent: true }),
+  "junior + senior, never rent": style({ hire: "one-each", build: true, ship: "wait", focus: "care", bonus: true, rent: false }),
+  "junior + senior, no bonus": style({ hire: "one-each", build: true, ship: "wait", focus: "care", bonus: false, rent: true }),
+  "seniors only": style({ hire: "seniors", build: true, ship: "wait", focus: "care", bonus: true, rent: true }),
+  "hire everyone": style({ hire: "all", build: true, ship: "wait", focus: "care", bonus: true, rent: true }),
+};
+
+function playOne(seed, answer) {
+  const game = newGame(seed);
+  const m = {
+    hours: 0, over: 0, cash: 0, lowest: game.cash, shipped: 0, income: 0, arrived: 0, turned: 0, outages: 0,
+    opened: 0, complaints: 0, incidentHours: 0, mended: 0, queueSum: 0, queueMax: 0, reviewSum: 0, idle: 0,
+    staffHours: 0, left: 0, dark: 0, lit: 0, bestDark: 0, staff: 0, pieces: 0, servers: 0, lowMorale: 0,
+    wages: 0, upkeep: 0, serverBill: 0, faultsFound: 0, moves: 0,
+  };
+  while (game.status === "playing" && m.hours < HOURS) {
+    const spent = { hired: 0, cash: 0, kinds: new Set() };
+    const moves = [];
+    for (const card of game.cards) {
+      const option = answer(game, card, spent);
+      if (option === null || moves.length === 20) continue;
+      moves.push({ do: "answer", card: card.id, option });
+      // A job shipped by a move is not news, so its pay is counted here.
+      if (option === "ship") m.income += game.jobs.find((j) => j.id === card.job)?.pay ?? 0;
+    }
+    const played = playHour(game, moves);
+    if ("refusal" in played) {
+      throw new Error(`seed ${seed} hour ${game.hour}: ${JSON.stringify(played.refusal)} ${JSON.stringify(moves)}`);
+    }
+    m.hours += 1;
+    m.moves += moves.length;
+    for (const n of played.news) {
+      if (n.what === "shipped") m.income += n.pay;
+      else if (n.what === "arrived") m.arrived += 1;
+      else if (n.what === "turned_away") m.turned += 1;
+      else if (n.what === "outage") m.outages += 1;
+      else if (n.what === "opened") m.opened += 1;
+      else if (n.what === "complaint") m.complaints += 1;
+      else if (n.what === "mended") m.mended += 1;
+      else if (n.what === "left") m.left += 1;
+      else if (n.what === "dark_day") m.dark += 1;
+      else if (n.what === "lit_day") m.lit += 1;
+      else if (n.what === "read" || n.what === "bot_read") m.faultsFound += n.found;
+      else if (n.what === "paid") {
+        m.wages += n.wages;
+        m.upkeep += n.upkeep;
+        m.serverBill += n.servers;
+      }
+    }
+    const queue = game.jobs.filter((j) => j.stage === "queue").length;
+    m.queueSum += queue;
+    m.queueMax = Math.max(m.queueMax, queue);
+    m.reviewSum += game.jobs.filter((j) => j.stage === "review").length;
+    m.incidentHours += game.incidents.length;
+    m.staffHours += game.staff.length;
+    m.idle += game.staff.filter((s) => s.job === null && s.incident === null).length;
+    m.lowMorale += game.staff.filter((s) => s.kind !== "founder" && s.morale < 30).length;
+    m.lowest = Math.min(m.lowest, game.cash);
+  }
+  m.over = game.status === "playing" ? 0 : 1;
+  m.cash = game.cash;
+  m.shipped = game.shipped;
+  m.bestDark = game.best_dark_run;
+  m.staff = game.staff.length;
+  m.pieces = game.factory.length;
+  m.servers = game.servers;
+  return m;
+}
+
+const mean = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
+const sorted = (xs) => [...xs].sort((a, b) => a - b);
+const at = (xs, q) => sorted(xs)[Math.min(xs.length - 1, Math.floor(q * xs.length))];
+const r = (x) => Math.round(x * 10) / 10;
+
+const report = {};
+for (const [name, answer] of Object.entries(STYLES)) {
+  const games = [];
+  for (let seed = 1; seed <= SEEDS; seed += 1) games.push(playOne(seed, answer));
+  const col = (k) => games.map((g) => g[k]);
+  report[name] = {
+    "games over before the end, of 100": r(mean(col("over")) * 100),
+    "days lasted, mean": r(mean(col("hours")) / 8),
+    "cash at the end: tenth, middle, ninetieth": [at(col("cash"), 0.1), at(col("cash"), 0.5), at(col("cash"), 0.9)],
+    "lowest cash in the game, middle": at(col("lowest"), 0.5),
+    "jobs shipped: tenth, middle, ninetieth": [at(col("shipped"), 0.1), at(col("shipped"), 0.5), at(col("shipped"), 0.9)],
+    "income from shipped jobs, mean": r(mean(col("income"))),
+    "wages, upkeep, servers paid, mean": [r(mean(col("wages"))), r(mean(col("upkeep"))), r(mean(col("serverBill")))],
+    "jobs arrived: least, middle, most": [at(col("arrived"), 0), at(col("arrived"), 0.5), at(col("arrived"), 0.999)],
+    "jobs turned away, mean": r(mean(col("turned"))),
+    "queue length: mean, and the longest in the middle game": [r(mean(games.map((g) => g.queueSum / g.hours))), at(col("queueMax"), 0.5)],
+    "jobs waiting for a reading, mean": r(mean(games.map((g) => g.reviewSum / g.hours))),
+    "share of staff hours idle, of 100": r(mean(games.map((g) => (100 * g.idle) / Math.max(1, g.staffHours)))),
+    "share of hired staff hours in low morale, of 100": r(mean(games.map((g) => (100 * g.lowMorale) / Math.max(1, g.staffHours)))),
+    "outage days, mean, and games with any, of 100": [r(mean(col("outages"))), r(100 * mean(games.map((g) => (g.outages > 0 ? 1 : 0))))],
+    "incidents opened, mean": r(mean(col("opened"))),
+    "complaints (incidents nobody saw for six hours), mean": r(mean(col("complaints"))),
+    "hours with an incident open, summed, mean": r(mean(col("incidentHours"))),
+    "faults found by readings, mean": r(mean(col("faultsFound"))),
+    "people who left, mean": r(mean(col("left"))),
+    "dark days, lit days, mean": [r(mean(col("dark"))), r(mean(col("lit")))],
+    "best run of dark days, middle": at(col("bestDark"), 0.5),
+    "staff, pieces, servers at the end, mean": [r(mean(col("staff"))), r(mean(col("pieces"))), r(mean(col("servers")))],
+    "moves made, mean": r(mean(col("moves"))),
+  };
+}
+process.stdout.write(`${JSON.stringify({ seeds: SEEDS, days: DAYS, styles: report }, null, 1)}\n`);
