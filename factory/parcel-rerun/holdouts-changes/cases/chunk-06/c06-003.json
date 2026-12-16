@@ -1,0 +1,1 @@
+{"args": [], "stdin": "{\"length_cm\": 100, \"width_cm\": 50, \"height_cm\": 40, \"weight_kg\": 18, \"destination\": \"WORLD\", \"date\": \"2026-11-11\"}", "clause": "SPEC.md 8", "topic": "reference", "why": "a large, heavy parcel to the rest of the world"}

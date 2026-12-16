@@ -1,0 +1,49 @@
+# How the parcel-agree lane writes one hidden-test scenario from each agreed case (airlock docs/interfaces.md,
+# "The scenarios template"). The first rule whose `when` the agreed answer holds is used.
+# A quote's random `reference` is not in the agreed answers: a single quote is matched with json_has, and the
+# reference is judged by three hand-written scenarios with the `reference` checker (AC-08), each marked
+# `# hand-written:`. Their inputs are agreed first as chunk-06's cases (topic `reference`), so a reader has checked
+# what each one should do before a checker is pointed at it.
+id: "agreed-{chunk}-{stem}"
+criteria:
+  from: case
+  member: topic
+  map:
+    usage: [AC-01]
+    request: [AC-02]
+    weight-and-limits: [AC-03, AC-04]
+    services: [AC-05, AC-07]
+    base-price: [AC-06]
+    extras-request: [AC-09, AC-10]
+    extras-price: [AC-09, AC-10, AC-11, AC-12]
+    mixed-refusals: [AC-10]                 # 14 Dec: these cases carry extras, which ticket 1 may not price
+    every-service: [AC-13]
+    reference: [AC-08]
+rules:
+  - when: {exit: 0}
+    steps:
+      - run: quote
+        args: {from: case, member: args}
+        stdin: {from: case, member: stdin}
+        expect:
+          exit: 0
+          stdout: {json_has: {from: answer, member: stdout}}
+          stderr: {exact: ""}
+  - when: {exit: 1}
+    steps:
+      - run: quote
+        args: {from: case, member: args}
+        stdin: {from: case, member: stdin}
+        expect:
+          exit: 1
+          stdout: {json: {from: answer, member: stdout}}
+          stderr: {not_empty: true}
+  - when: {exit: 2}
+    steps:
+      - run: quote
+        args: {from: case, member: args}
+        stdin: {from: case, member: stdin}
+        expect:
+          exit: 2
+          stdout: {exact: ""}
+          stderr: {not_empty: true}

@@ -1,0 +1,55 @@
+# The second worked example run again on airlock main, 14 December 2026, as a check before airlock 0.4.0.
+# A scratch copy: nothing of the first run (factory/parcel, parcel-quote main, the pushed spec and holdouts) changes.
+# On the Mac this folder is copied to ~/Workspace/demo-license-provisioning/parcel-rerun/lanes/, beside the
+# scratch clones parcel-rerun/parcel-spec (from draft 1) and parcel-rerun/parcel-holdouts (cases, no answers).
+# Run from ../../airlock with --lanes ../parcel-rerun/lanes/lanes.yaml (README.md beside this file).
+version: 1
+notify: {command: [notify/to-log]}
+lanes:
+  parcel-rerun-agree:
+    agree:
+      spec:    ../parcel-spec
+      cases:   ../parcel-holdouts/cases                     # six chunks: chunk-06 holds the reference tests' inputs
+      answers: ../parcel-holdouts/answers
+      format:  ../parcel-holdouts/cases/answer.schema.json
+      readers: [{model: claude-sonnet-5-5}, {model: claude-opus-5-5}]
+      scenarios:
+        template: ../parcel-holdouts/cases/scenarios.yaml
+        holdouts: ../parcel-holdouts/holdouts
+      explain:   {model: claude-sonnet-5-5, usd: 0.50}
+      recheck:   {model: claude-sonnet-5-5, usd: 0.30}       # new: after a spec edit, read again only touched cases
+    credential: {kind: subscription, file: ~/.config/airlock/claude-token}
+    budgets:    {ticket_usd: 5.00, stage_minutes: 45, cap: meter, hard_usd: 7.50}
+  parcel-rerun:
+    repo:       {forge: gitlab, name: andyfloyd86/parcel-quote, base: rerun-2026-12-14, pipelines: gate}
+    commit:     {name: parcel-dev, email: 2824846+floyda@users.noreply.github.com}
+    spec:       ../parcel-spec
+    holdouts:   ../parcel-holdouts/holdouts
+    build:      {command: "sh build.sh", built_dir: out, max_mb: 20}
+    tickets:    tickets
+    images:     {dev: images/dev.Dockerfile, run: images/run.Dockerfile}
+    packages:   []
+    protected:  [.gitlab-ci.yml]                            # new: a commit that changes the pipeline is refused
+    footprint:  {images: host, base_arg: BASE_IMAGE, branch: "rerun/{ticket}-{counter}", body: plain,
+                 words: [airlock, worker], criteria: true}
+    review:     {max_added_lines: 400}
+    credential: {kind: subscription, file: ~/.config/airlock/claude-token}
+    budgets:    {iterations: 6, ticket_usd: 5.00, stage_minutes: 45, cap: meter, hard_usd: 7.50, pipeline_minutes: 15}
+    graph:      gate
+graphs:
+  gate:
+    - {stage: intake, stop_on: [refused]}
+    - {stage: prepare}
+    - loop: build
+      max: iterations
+      body:
+        - {stage: implement, model: claude-sonnet-5-5, max_turns: 200, session: continue, fresh_after: 2}
+        - {stage: collect,  repeat_on: [no_commit]}
+        - {stage: validate, repeat_on: [build_failed]}
+        - {stage: filter,   repeat_on: [not_passed], stop_on: [untestable]}
+        - {stage: pipeline}
+      until: {pipeline: passed}
+    - choice: build
+      converged: [{stage: deliver}]
+      exhausted: [{stage: hand_back}, {fail: attempts_exhausted}]
+      stuck:     [{stage: hand_back}, {fail: worker_stuck}]

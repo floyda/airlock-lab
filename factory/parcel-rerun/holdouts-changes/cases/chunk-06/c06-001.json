@@ -1,0 +1,1 @@
+{"args": [], "stdin": "{\"length_cm\": 30, \"width_cm\": 20, \"height_cm\": 10, \"weight_kg\": 1.2, \"destination\": \"UK\", \"date\": \"2026-11-11\"}", "clause": "SPEC.md 8", "topic": "reference", "why": "the form of a cheapest quote within the UK"}
