@@ -432,3 +432,29 @@ airlock finding.
   13 Dec and wants a reinstall; 22, `airlock check` notes that four lines of `ACS.md` quote a case's input word
   for word; 23, one large push of answers kept dropping, and went up as one commit a chunk.
 - STOPPED for Andy to play slice 4.
+- ANDY PLAYED SLICE 4 (06:41 on 16 Dec): a junior and a senior are enough, no outage seen, the queue never builds;
+  "how do we measure the sucess of whats being shipped? or is it maybe the seed?". He chose a slice on balance and a
+  score before the AI slice, and asked for the bot to run on his Mac.
+- THE BALANCE BOT (`tools/balance.mjs`, the operator's, not a ticket): ten fixed styles of play over 300 seeds, run
+  on the Mac inside the game's dev image with no network, so the host runs no worker's code. About a second a run.
+  What it showed at 30 days: a junior and a senior lose 0.3 of 100 games and end with 14,650; hiring everyone loses
+  28.7 and half the staff hours are idle; skipping the factory ends richer (19,020); shipping everything unread
+  ends richest (24,850); never renting a server costs little. Work arrived at a fixed rate whatever the player did.
+- A FLAW OF MINE in the spec since draft 1: the draw, (rng × 37 + 11) mod 1009, repeats after 72 draws, in 14 loops
+  whose share of job-bringing draws runs from 18 to 38 in 100, and one value never moves. Found by the Mac session
+  reading the formula; checked by me.
+- SPEC DRAFT 9 (`lights-out-spec` pull request 10, `main` `eacc243`). Choices, with both readings:
+  - The draw: keep the small modulus with a better multiplier (cases keep their range, the period is still 1,008),
+    or a large prime. Chosen: rng × 1234567 mod 999999937, `rng` from 1 to 999999936, a new game's `rng` = seed + 1.
+  - How is success measured? A scorecard of counts only, or a reputation that also drives demand. Andy chose the
+    reputation (card, 06:50). Shipping a paid job adds 1; a fault going off takes 3, a complaint 5, a job turned
+    away 1, an outage 5. The chance of a job each hour is 5 + reputation div 2, and its kind is the draw's last
+    digit.
+  - Should an unseen incident lower the reputation the player can see? It tells the player something is wrong.
+    Chosen: yes, and the spec says it is the one tell; customers know before the company does.
+  - The weekly scorecard is the page's, worked out from what it has seen; the engine holds only `reputation`.
+- Cases (`lights-out-holdouts` pull request 21, `main` `b5d3527`): 623 inputs gain `reputation`; each step case's
+  `rng` was picked again by script, from the agreed draft 8 answers, so that its draws fall where the old ones did
+  (a go-off stays a go-off, the same job comes, the same applicant). `chunk-21`: 83 new cases by a case writer; its
+  seven questions were answered in the draft, and 23 notes that hinted at a result were rewritten.
+- Ticket T-012 written (pull request 60). Started on the Mac at 08:10: image rebuild, eleven chunks, the ticket.
