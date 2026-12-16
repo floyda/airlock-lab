@@ -457,4 +457,4 @@ airlock finding.
   `rng` was picked again by script, from the agreed draft 8 answers, so that its draws fall where the old ones did
   (a go-off stays a go-off, the same job comes, the same applicant). `chunk-21`: 83 new cases by a case writer; its
   seven questions were answered in the draft, and 23 notes that hinted at a result were rewritten.
-- Ticket T-012 written (pull request 60). Started on the Mac at 08:10: image rebuild, eleven chunks, the ticket.
+- Ticket T-012 written (pull request 60). Started on the Mac at 07:00: image rebuild, eleven chunks, the ticket.
