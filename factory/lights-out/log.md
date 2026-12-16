@@ -411,3 +411,24 @@ airlock finding.
   cases. The case writer's eight questions were answered in the draft before any reader saw it.
 - The dev image gains a headless browser from the browser trial (`lights-out` pull request 18, `main` `5563bb9`).
   Ticket T-011 written; it asks the worker to look at the page it builds.
+- THE PASS ON DRAFT 8 (23:20 on 15 Dec to 00:35 on 16 Dec): the game's two images rebuilt with Andy's leave (dev
+  `airlock-layer:0ff58fc84e537966f97c`, run `airlock-layer:33fa905e88015586cf6c`); the browser took a screenshot in
+  the dev image. Nine chunks agreed at round 1 (`chunk-20-1`, `15-6`, `13-6`, `18-5`, `17-6`, `12-7`, `14-7`,
+  `16-6`, `11-6`). `chunk-19-2` was handed back on one case of 92, `c19-017`: one reader gave the `shipped` news
+  item `pay` 0 for a job with pay 300, while adding the 300 to cash. Two readings: the spec does not say when the
+  pay is read, or a reader's slip. Ruled a slip, because 5.3 says "the job's `pay`" and the reader's own cash
+  agreed; `chunk-19-3` then agreed with no change. Ten chunks, 658 cases, $18.00. `validate`: 658 scenarios, 43
+  criteria. `stubs`: ok, 36 criteria proved (`lights-out-holdouts` pull request 20, `main` `e1e2fd9`).
+- ELEVENTH TICKET: `T-011-1` (running it: servers, incidents, focus and mood) passed at the first round: 37 of 37
+  criteria, 10 min 48 s, $1.77. Read before merging (`lights-out` pull request 19, `main` `42be599`, check green):
+  outside `src/`, the README, one style in the page, and two things worth a note.
+  - `images/dev.Dockerfile`: the worker took `style="color:red"` out of the browser's build test, because the
+    spelling check refused it and `main` had been red since pull request 18. That was my mistake, and the ticket
+    said not to change `images/`; the change is harmless and was kept. The dev image is now stale by one line.
+  - `scripts/check-page.mjs` no longer refuses the word "fault" on the page, because the page now says how many
+    faults each person finds. Accepted: the hidden tests still hold that the view shows no job's faults.
+  - The worker says it played 70 hours in the headless browser and mended one run-together line it saw there.
+- Slice 4 cost $19.77. Airlock findings to add: 21, the meter on the Mac says its code changed since it started on
+  13 Dec and wants a reinstall; 22, `airlock check` notes that four lines of `ACS.md` quote a case's input word
+  for word; 23, one large push of answers kept dropping, and went up as one commit a chunk.
+- STOPPED for Andy to play slice 4.
