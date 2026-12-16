@@ -25,8 +25,10 @@ function style({ hire, build, ship, focus, bonus, rent }) {
     if (card.kind === "applicant") {
       const room = game.staff.length + spent.hired < STAFF_LIMIT && game.cash - spent.cash >= HIRE_FEE;
       if (hire === "leave") return null;
+      const queue = game.jobs.filter((j) => j.stage === "queue").length;
       const want =
         hire === "all" ||
+        (hire === "when-busy" && queue >= 4) ||
         (hire === "one-each" && !game.staff.some((s) => s.kind === card.staff_kind) && !spent.kinds.has(card.staff_kind)) ||
         (hire === "seniors" && card.staff_kind === "senior");
       if (want && room) {
@@ -61,6 +63,8 @@ const STYLES = {
   "junior + senior, no factory": style({ hire: "one-each", build: false, ship: "wait", focus: "care", bonus: true, rent: true }),
   "junior + senior, never rent": style({ hire: "one-each", build: true, ship: "wait", focus: "care", bonus: true, rent: false }),
   "junior + senior, no bonus": style({ hire: "one-each", build: true, ship: "wait", focus: "care", bonus: false, rent: true }),
+  "hire when the queue holds four": style({ hire: "when-busy", build: true, ship: "wait", focus: "care", bonus: true, rent: true }),
+  "hire when the queue holds four, ship unread": style({ hire: "when-busy", build: true, ship: "ship", focus: "speed", bonus: true, rent: true }),
   "seniors only": style({ hire: "seniors", build: true, ship: "wait", focus: "care", bonus: true, rent: true }),
   "hire everyone": style({ hire: "all", build: true, ship: "wait", focus: "care", bonus: true, rent: true }),
 };
@@ -71,7 +75,7 @@ function playOne(seed, answer) {
     hours: 0, over: 0, cash: 0, lowest: game.cash, shipped: 0, income: 0, arrived: 0, turned: 0, outages: 0,
     opened: 0, complaints: 0, incidentHours: 0, mended: 0, queueSum: 0, queueMax: 0, reviewSum: 0, idle: 0,
     staffHours: 0, left: 0, dark: 0, lit: 0, bestDark: 0, staff: 0, pieces: 0, servers: 0, lowMorale: 0,
-    wages: 0, upkeep: 0, serverBill: 0, faultsFound: 0, moves: 0,
+    wages: 0, upkeep: 0, serverBill: 0, faultsFound: 0, moves: 0, repSum: 0, repEnd: 0,
   };
   while (game.status === "playing" && m.hours < HOURS) {
     const spent = { hired: 0, cash: 0, kinds: new Set() };
@@ -116,6 +120,7 @@ function playOne(seed, answer) {
     m.idle += game.staff.filter((s) => s.job === null && s.incident === null).length;
     m.lowMorale += game.staff.filter((s) => s.kind !== "founder" && s.morale < 30).length;
     m.lowest = Math.min(m.lowest, game.cash);
+    m.repSum += game.reputation ?? 0;
   }
   m.over = game.status === "playing" ? 0 : 1;
   m.cash = game.cash;
@@ -124,6 +129,7 @@ function playOne(seed, answer) {
   m.staff = game.staff.length;
   m.pieces = game.factory.length;
   m.servers = game.servers;
+  m.repEnd = game.reputation ?? 0;
   return m;
 }
 
@@ -161,6 +167,7 @@ for (const [name, answer] of Object.entries(STYLES)) {
     "best run of dark days, middle": at(col("bestDark"), 0.5),
     "staff, pieces, servers at the end, mean": [r(mean(col("staff"))), r(mean(col("pieces"))), r(mean(col("servers")))],
     "moves made, mean": r(mean(col("moves"))),
+    "reputation: mean over the game, and at the end tenth, middle, ninetieth": [r(mean(games.map((g) => g.repSum / g.hours))), at(col("repEnd"), 0.1), at(col("repEnd"), 0.5), at(col("repEnd"), 0.9)],
   };
 }
 process.stdout.write(`${JSON.stringify({ seeds: SEEDS, days: DAYS, styles: report }, null, 1)}\n`);
