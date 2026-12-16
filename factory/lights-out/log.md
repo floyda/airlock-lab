@@ -458,3 +458,21 @@ airlock finding.
   (a go-off stays a go-off, the same job comes, the same applicant). `chunk-21`: 83 new cases by a case writer; its
   seven questions were answered in the draft, and 23 notes that hinted at a result were rewritten.
 - Ticket T-012 written (pull request 60). Started on the Mac at 07:00: image rebuild, eleven chunks, the ticket.
+- THE PASS ON DRAFT 9 (07:00 to 08:05 on 16 Dec): the dev image rebuilt (`airlock-layer:c841b5c16b180d9a810c`). All
+  eleven chunks agreed at round 1: 741 cases, $18.32 (`chunk-21-1`, `20-2`, `15-7`, `13-7`, `19-4`, `18-6`, `17-7`,
+  `12-8`, `14-8`, `16-7`, `11-7`). `validate`: 741 scenarios, 44 criteria. `stubs`: ok, 37 criteria proved
+  (`lights-out-holdouts` pull request 22, `main` `fabda45`). The script that picked each case's `rng` again lost no
+  chunk.
+- TWELFTH TICKET: `T-012-1` (reputation, demand, the new draw, the five-day scorecard) passed at the first round: 38
+  of 38 criteria, 10 min 15 s, $1.31. Read before merging (`lights-out` pull request 20, `main` `ed317f1`, check
+  green): outside `src/`, the README, one style, and the page check, which now plays forty hours to reach the
+  scorecard. The worker never saw a reputation change with its reason on screen: left for Andy's play.
+- THE BOT ON DRAFT 9 (300 seeds, 30 days; the outputs are on the Mac under `.airlock/balance-2026-12-16/`): a junior
+  and a senior, careful: none lost, 15,010, reputation 68. Hiring whenever the queue holds four: none lost, 22,240,
+  reputation 100. Shipping unread: 23 of 100 lost. Never renting: reputation 0, and every game lost by day 60.
+  Still wrong: skipping the factory ends richer (19,800), and a focus on speed while always waiting on review cards
+  loses 36 of 100. Both are for the next slice.
+- Slice 5 cost $19.63; the day so far $24.92. Airlock findings to add: 24, the dev image's browser now ends with
+  exit 133 after saving its picture in 3 launches of 50, which failed the first image build; 25, `airlock check`
+  notes that `ACS.md` quotes case inputs word for word (as 22), and a worker reads that file.
+- STOPPED for Andy to play slice 5 (told 08:20).
