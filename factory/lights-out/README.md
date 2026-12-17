@@ -24,6 +24,8 @@ operator's limits, set by Andy on 13 December:
 - The operator settles what the specification means and merges product pull requests that pass, and logs each
   choice in `log.md`. It never changes airlock: a finding goes to Andy.
 - It stops and asks when a ticket is handed back twice, when a limit is reached, and when airlock must change.
+- Every rule added to the game's engine rests on research, or on experience people have written up and
+  discussed (Andy, 17 December). The log names the sources for each new rule, with links.
 
 The operator adds up each day's and week's spend from `airlock report`, since airlock has no limit for one project.
 
