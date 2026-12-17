@@ -503,4 +503,18 @@ airlock finding.
 - Cases (`lights-out-holdouts` pull requests 23 and 24, `main` `be3bab9`): 701 inputs carried to the new `today`;
   `chunk-22` has 115 new inputs by two case writers, whose questions (13 and 5) were answered in the drafts.
   Ticket T-013 written (pull requests 65 and this one).
+- 17 Dec, 22:25: the pass on draft 11 started on the Mac (twelve chunks, then T-013).
+- 17 Dec, 22:28 to 23:20, Andy on the research. (1) Agents may review all the code, but people still judge intent
+  and design ("taste"), so a team of juniors does badly. Proposed and accepted ("Sounds good"): a hidden drift that
+  rises with each job shipped that nobody with taste looked at; seniors lower it; high drift means more faults and
+  a falling reputation. That is slice 7. (2) More of a software factory's parts, such as compute for CI: "more test
+  equal more compute". Proposed: rented runners, test work that grows with the tests built, test selection, a build
+  cache, flaky tests. His answer: "Probably its own slice". That is slice 8. (3) A standing rule: "whatever we add
+  to the game engine now it should be based on real life research or experiences people have had and discussed".
+  It is now in the README's limits. Each new rule's log entry names its sources.
+- Sources for draft 11's four rules: Stripe, "Minions" parts 1 and 2 (stripe.dev/blog); OpenAI, "Harness
+  engineering" (openai.com/index/harness-engineering); Spotify, "Background coding agent, part 1" and "Coding is no
+  longer the constraint" (engineering.atspotify.com); StrongDM's software factory as described by Simon Willison
+  (simonwillison.net/2026/Feb/7/software-factory); Google's DORA reports for 2024 and 2025 (cloud.google.com/blog);
+  Google's papers arXiv 2410.12944 and 2501.06972.
 
