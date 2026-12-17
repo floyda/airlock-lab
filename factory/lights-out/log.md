@@ -476,3 +476,31 @@ airlock finding.
   exit 133 after saving its picture in 3 launches of 50, which failed the first image build; 25, `airlock check`
   notes that `ACS.md` quotes case inputs word for word (as 22), and a worker reads that file.
 - STOPPED for Andy to play slice 5 (told 08:20).
+- 17 Dec, 22:02: Andy played slice 5: "seems to play alright". Asked him by card to approve the AI slice: agents as
+  staff, and a dark day meaning no person touched the work. He said yes at 22:14 and asked for it to be set from
+  real software factories, from the engineering blogs of large companies.
+- SLICE 6, drafts 10 and 11 (`lights-out-spec` pull requests 11, 12 and 13, `main` `27c5b79`). Draft 10: a staff
+  kind `agent` that builds only and is not a person, an `agent` card, the pieces `ai_assistant` and `ai_agents`, a
+  third focus `lights_out` under which idle people take no work, and `today.touched` in place of `today.moves`.
+  Choices settled by the operator, with the other reading:
+  - What is a dark day? No move by the player (as before), or no person doing any work. Chosen: no person touched
+    any work and something shipped. It is Andy's own meaning (15 Dec).
+  - May an agent read? Yes, as a cheap reader, or never. Chosen: never. Reading is by people or the reading bot,
+    so the review column is where agents pile work up.
+- DRAFT 11, from the reading (Stripe, OpenAI, Spotify, StrongDM, Google's DORA reports and two Google papers; links
+  in the thread). Four changes:
+  - `ai_agents` is offered only once `tests` and `build_server` are built. Every company that wrote about agents
+    had the tests and the build first. Other reading: any order, and let the player find out. Not chosen: the
+    player would only see more faults and not know why.
+  - `ai_assistant` takes `ASSIST_SHIFT` 10 from a person's draw. DORA found speed up and stability down in both
+    years. Other reading: a measured speed-up of about a fifth (Google's trial) in place of 1 more; not chosen,
+    because whole-number speeds make a fifth impossible without a rule about odd and even hours.
+  - An agent has `AGENT_BIG_SHIFT` 20 taken on a job larger than 16. Other reading: agents refuse larger jobs. Not
+    chosen: under lights out the larger jobs would fill the queue for good.
+  - `ai_agents` costs 40 a day to keep.
+  Not taken into the game yet: the weekly tidy-up of agents' work that OpenAI describes, and Stripe's two rounds
+  and then back to a person.
+- Cases (`lights-out-holdouts` pull requests 23 and 24, `main` `be3bab9`): 701 inputs carried to the new `today`;
+  `chunk-22` has 115 new inputs by two case writers, whose questions (13 and 5) were answered in the drafts.
+  Ticket T-013 written (pull requests 65 and this one).
+
