@@ -661,3 +661,32 @@ airlock finding.
   the view's `refused` (`c22-084`), and so did the Mac's own look at carried answers; (36) on issue #52 the Mac
   noted that a count of open files cannot see the harness leak (a count of threads can), and that a program the
   harness cannot start counts as a fail, not an error.
+- DRAFT 15, NIGHTS (18 Dec evening; written in the cloud, nothing run). Andy, 18 Dec 08:24 (look thread): people
+  work 9 to 17:00 and go home; "if the factory is built then jobs would continue overnight, but reviews would
+  pile up". Rules (section 5.12): at the end of each day, first of all, `NIGHT_HOURS` 16 night hours with the clock
+  stopped; only agents build and the reading bot and test room work; no person works, no job or chore arrives.
+  Then one go-off draw for each shipped job (the users use the product at night). Then, with `rota` built, the one
+  on call is woken for each seen incident, mends it, loses `ONCALL_GLOOM` 10 of morale and lights the day. Without
+  `rota` an incident waits for the morning and costs every hour of the night. Sources: OpenAI, "Harness
+  engineering" (https://openai.com/index/harness-engineering/: agents work long runs unattended); Stripe,
+  "Minions" (agents run unattended, people review in the morning); Google, SRE book, "Being On-Call"
+  (https://sre.google/sre-book/being-on-call/: out-of-hours pages are a cost to people, so they are limited).
+  Choices, with the other readings: (1) the night as one step at the end of the day, not a 24-hour clock; the
+  other reading (24 hours a day, 16 of them dark) would change every hour-based number and every case; chosen
+  the step, so only last-hour cases change. (2) Jobs tested in the night wait in review for the morning (the
+  bot reads only jobs that waited `BOT_WAIT` hours, and the clock stands still): the morning pile Andy described.
+  (3) One go-off draw for the whole night, not sixteen: other reading would triple faults going off.
+  (4) The one on call takes every call of the night.
+- Also in draft 15: the focus `speed` no longer adds 1 to everyone's speed; it only changes what people pick
+  first. Draft 14's bots: a pair under `speed` made $137,089 against $62,009 careful. On the operator's simulator
+  the +1 speed was the whole of that gap (it doubles a junior and the founder); without it, speed makes less than
+  care and loses more games. Source: Kuutila and others, "Time pressure in software engineering: a systematic
+  review" (Information and Software Technology, 2020, https://arxiv.org/abs/1901.05771): pressure trades quality
+  and well-being for little speed. The other reading (keep +1 and add a daily morale cost) did not bite: the bots
+  pay bonuses.
+- Operator's simulator, 90 days, 30 games, draft 15: junior + senior careful $55,048; speed $48,272 (23% lost);
+  hire when busy $197,518 (26% lost); junior + senior + agents reading $301,697; lights out $151,227 (0% lost,
+  was $29,426): lights out now pays, but still below agents with people reading. `chunk-27`: 60 inputs by a case
+  writer; two of its questions settled in the draft (the one on call takes every call; a piece finished in the
+  night works at once). Ticket T-017. Every last-hour case changes (a `night` item), so the pass needs a whole
+  re-read, not recheck: about $35.
