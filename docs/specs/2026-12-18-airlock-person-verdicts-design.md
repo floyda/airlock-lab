@@ -33,8 +33,8 @@ The dashboard shows the same. `airlock list` gives each `by_person` criterion's 
 
 ## Questions for Andy
 
-1. **The skill records for you.** Proposed: yes, and it reads back what it recorded. The other choice is that you always type the command yourself.
-2. **"Judge it again" after how much change?** Proposed: any merge to the base branch after the judged commit. The other choice is a number of merges or days.
+1. **The skill records for you.** Settled 18 December, Andy: yes, when there is an operator; it reads back what it recorded. Without an operator, the owner runs the command.
+2. **"Judge it again" after how much change?** Settled 18 December, Andy: a verdict is old as soon as there is another merge to the base branch.
 
 ## Tests
 
