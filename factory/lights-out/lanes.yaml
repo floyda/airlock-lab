@@ -17,6 +17,7 @@ lanes:
         template: ../../lights-out-holdouts/cases/scenarios.yaml
         holdouts: ../../lights-out-holdouts/holdouts
       explain:   {model: claude-sonnet-5-5, usd: 0.50}         # a handed-back round is explained to the operator
+      recheck:   {model: claude-sonnet-5-5, usd: 0.30}         # after a spec edit, read again only the cases it touches
     credential: {kind: subscription, file: ~/.config/airlock/claude-token}
     budgets:    {ticket_usd: 5.00, stage_minutes: 45, cap: meter, hard_usd: 7.50}   # per chunk, every reader in every round
   lights-out:

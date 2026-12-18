@@ -559,4 +559,12 @@ airlock finding.
 - Cases (`lights-out-holdouts` pull request 26, `main` `ca99d48`): 816 inputs gain `drift` 0 by script;
   `chunk-23` (taste, 80) and `chunk-24` (toil, 50) by two case writers, whose sixteen questions were answered in
   the draft. Ticket T-014 written; the bot gains tidy answers and counts drift and chores.
+- THE PASS ON DRAFT 12 (18 Dec, 00:03 to about 01:10): twelve of fourteen chunks agreed at round 1 (866 cases);
+  `chunk-15-9` (6 cases) and `chunk-13-9` (18) were handed back, $29.26 in all. One gap: is taking a job in
+  `review` news? One reader gave a `took`, the other none; the games were equal. Settled by the operator: it is
+  news. Every earlier agreed answer of both chunks, and the program, give the item, and the news table says "when
+  someone takes a job". Other reading: only a job taken from the queue. Draft 12 now says so in two places
+  (`lights-out-spec` pull request 16).
+- The agreement lane now has `recheck` set, so that this edit, and later ones, read again only the cases they
+  touch. It should have been set when airlock 0.4.0 came: every pass since then read every case of every chunk.
 
