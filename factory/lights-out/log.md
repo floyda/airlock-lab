@@ -568,3 +568,59 @@ airlock finding.
 - The agreement lane now has `recheck` set, so that this edit, and later ones, read again only the cases they
   touch. It should have been set when airlock 0.4.0 came: every pass since then read every case of every chunk.
 
+- THE SECOND PASS ON DRAFT 12 (18 Dec, 07:40 to about 08:50, after Andy's "Yes run the fourteen agreement chunks
+  and T014"): all fourteen chunks agreed, $19.48, with `recheck` on. Two chunks were read whole (13, 15); in the
+  rest the checker picked from 0 to 30 cases and the others were carried. `chunk-22-3` was handed back on
+  c22-039 (one reader played an hour with an agent on a review job, against rule 17): ruled a reader's slip, run
+  again once, `chunk-22-4` agreed. `validate`: 986 scenarios, 47 criteria; stubs ok.
+- T-014-1 PASSED at the first round: 41 of 41 criteria, $1.99, 17 min 15 s. `lights-out` pull request 22 read
+  (no change to the checks or the build) and merged, `main` `0f47554`, page run 50261403637. Answers and
+  scenarios: `lights-out-holdouts` pull request 27, `main` `63b3900`. Slice 7 cost $50.73.
+- The bot on slice 7 (300 games of 90 days): junior + senior, careful, loses 0.3% and ends on $66,920 (draft 11:
+  $78,220); with agents and people reading $85,020; lights out when ready 20.3% lost and $7,500, and 94% lost
+  when it never tidies. Taste bites the dark company, not the small team. Never renting a server loses every game.
+- Airlock findings, for Andy (not mended here): (28) the Mac's permission check let a first batch of runs go and
+  then stopped identical later ones until Andy typed a line himself; (29) recheck carried c20-021, a case the
+  edit names (its answer was right); (30) the checker's list for the same edit differs from run to run (18, then
+  6 cases of chunk-22); (31) c22-039, which two readers had just disagreed on, was carried on the next run, so
+  the chunk agreed without the disagreement being read again; (32) about 7 of the ticket's 17 minutes were the
+  worker waiting on a reminder it set itself; (33) `airlock check` notes that ACS.md quotes a case input in four
+  lines; (34) large pushes from the Mac sometimes fail, one commit at a time works.
+- Andy, 18 Dec: 07:58 "Today you may push to the lights-out repos and run lights-out agreement and ticket runs
+  for the users, AI levels and CI compute slices, within $100." 08:24 people should work 9 to 17:00 and go home,
+  the factory runs on overnight and reviews pile up (a nights slice). 09:13 "A senior and junior team shouldn't
+  be able to keep up if the product is popular with users though? Should need to cope with hiring to build a
+  factory and keep user base happy". Order of slices: 8 users, 9 nights, 10 levels of AI use per desk, 11 CI
+  compute.
+- SLICE 8, USERS: spec DRAFT 13 (`lights-out-spec` pull requests 17 and 18, `main` `d0ab958`). The rules and
+  what each rests on:
+  - `users` rises by 20 when a paid job ships, and at the end of a day by (`users` × `reputation`) div 2500,
+    and falls by `users` div 50: level at a reputation of 50. Sources: SaaStr, "What percent of my revenue
+    should come from referrals and word of mouth?" (20 to 50% of new customers come from existing ones; HubSpot
+    33%, Toast 20%, Bill.com about 50%); Lenny's Newsletter, "Monthly churn benchmarks" (3 to 5% a month is
+    good for small-business software).
+  - Users leave after an outage (a tenth), a complaint (a fiftieth), a job turned away (a fiftieth) and for
+    each chore left waiting at the end of a day (a hundredth). Sources: Xurrent and Dynata's survey of 1,000 US
+    adults (29% leave after two or fewer outages); Zendesk's benchmark figures (over half switch after one bad
+    experience, 73% after several); Intercom, "The right way to respond to feature requests" (not every request
+    can be built, and saying no has a cost).
+  - The users decide the chance of a job (5 + `users` div 20, at most 80), the go-off chance (8 + `users` div
+    250, at most 30), the chance of a chore (`users` div 100, at most 50) and the load (1000 users a server).
+    Sources: Hyrum's Law ("with a sufficient number of users ... all observable behaviors of your system will be
+    depended on by somebody"); Ko and Chilana on Mozilla's bug reports (more reporters, more reports, most of
+    them noise to triage); Google's SRE book, chapter 5 (toil grows in line with the service); Helpshift's
+    definition of contact rate (support contacts as a share of active users).
+  - The users pay `users` div 2 a day, and a job pays half what it did. Choice, with the other reading: keep the
+    job's pay and add a small payment from users. On the operator's private simulator that left a junior and a
+    senior comfortable at any size (about $125,000 in 90 days), which is what Andy says is wrong. Chosen: the
+    company lives by its users. On the simulator the small team then stays near 1,500 users and a fifth of the
+    cash of a company that hires, and the company with agents sits between.
+  - Choice: should falling behind end the game for a small team? Chosen: no. It turns work away, loses users
+    and stays small; it does not go under while it is careful. To be judged by the bot and by Andy.
+- Cases (`lights-out-holdouts` pull request 28, `main` `315afce`): 946 inputs gain `users` by script. The script
+  tries `reputation` × 10 first (the same chance of a job as before), then values from `shipped`, and keeps the
+  first under which the operator's private simulator gives the same news as draft 12 did: 706 cases keep their
+  news, 7 do not, 233 are not hours played. `chunk-25` (80 inputs, a case writer) covers the users. The case
+  writer's four real questions were settled in the draft (the limit is applied to the whole sum; word of mouth
+  works on the users the waiting chores left; the reputation after the outage; a draw equal to a chance brings
+  nothing). Ticket T-015 written; the bot counts users and what they paid, and gains "juniors only, careful".

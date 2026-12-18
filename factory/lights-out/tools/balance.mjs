@@ -90,6 +90,7 @@ const STYLES = {
   "junior + senior + agents, people still read": style({ hire: "one-each", build: true, ship: "wait", focus: "care", bonus: true, rent: true, agents: true, tidy: true }),
   "junior + senior + agents, lights out when ready": style({ hire: "one-each", build: true, ship: "wait", focus: "dark-when-ready", bonus: true, rent: true, agents: true, tidy: true }),
   "one senior + agents, lights out when ready": style({ hire: "one-senior", build: true, ship: "wait", focus: "dark-when-ready", bonus: true, rent: true, agents: true, tidy: true }),
+  "juniors only, careful": style({ hire: "juniors", build: true, ship: "wait", focus: "care", bonus: true, rent: true, tidy: true }),
   "juniors only + agents, lights out when ready": style({ hire: "juniors", build: true, ship: "wait", focus: "dark-when-ready", bonus: true, rent: true, agents: true, tidy: true }),
   "founder alone + agents, lights out when ready": style({ hire: "none", build: true, ship: "wait", focus: "dark-when-ready", bonus: false, rent: true, agents: true, tidy: true }),
   "hire when the queue holds four + agents, people still read": style({ hire: "when-busy", build: true, ship: "wait", focus: "care", bonus: true, rent: true, agents: true, tidy: true }),
@@ -104,7 +105,7 @@ function playOne(seed, answer) {
     hours: 0, over: 0, cash: 0, lowest: game.cash, shipped: 0, income: 0, arrived: 0, turned: 0, outages: 0,
     opened: 0, complaints: 0, incidentHours: 0, mended: 0, queueSum: 0, queueMax: 0, reviewSum: 0, idle: 0,
     staffHours: 0, left: 0, dark: 0, lit: 0, bestDark: 0, staff: 0, pieces: 0, servers: 0, lowMorale: 0,
-    wages: 0, upkeep: 0, serverBill: 0, faultsFound: 0, moves: 0, repSum: 0, repEnd: 0, agents: 0, people: 0, driftSum: 0, driftEnd: 0, tidied: 0, chores: 0, cleared: 0,
+    wages: 0, upkeep: 0, serverBill: 0, faultsFound: 0, moves: 0, repSum: 0, repEnd: 0, agents: 0, people: 0, driftSum: 0, driftEnd: 0, tidied: 0, chores: 0, cleared: 0, usersEnd: 0, usersMax: 0, subs: 0,
     touched: 0, agentsDay: 0, botDay: 0, darkFocusHours: 0,
   };
   while (game.status === "playing" && m.hours < HOURS) {
@@ -135,6 +136,7 @@ function playOne(seed, answer) {
       else if (n.what === "dark_day") m.dark += 1;
       else if (n.what === "tidied") m.tidied += 1;
       else if (n.what === "chore") m.chores += 1;
+      else if (n.what === "subs") m.subs += n.cash;
       else if (n.what === "cleared") m.cleared += 1;
       else if (n.what === "lit_day") m.lit += 1;
       else if (n.what === "read" || n.what === "bot_read") m.faultsFound += n.found;
@@ -158,6 +160,7 @@ function playOne(seed, answer) {
     m.lowest = Math.min(m.lowest, game.cash);
     m.repSum += game.reputation ?? 0;
     m.driftSum += game.drift ?? 0;
+    m.usersMax = Math.max(m.usersMax, game.users ?? 0);
   }
   m.over = game.status === "playing" ? 0 : 1;
   m.cash = game.cash;
@@ -170,6 +173,7 @@ function playOne(seed, answer) {
   m.servers = game.servers;
   m.repEnd = game.reputation ?? 0;
   m.driftEnd = game.drift ?? 0;
+  m.usersEnd = game.users ?? 0;
   return m;
 }
 
@@ -206,6 +210,8 @@ for (const [name, answer] of Object.entries(STYLES)) {
     "dark days, lit days, mean": [r(mean(col("dark"))), r(mean(col("lit")))],
     "best run of dark days, middle": at(col("bestDark"), 0.5),
     "drift: mean over the game, and at the end tenth, middle, ninetieth": [r(mean(games.map((g) => g.driftSum / g.hours))), at(col("driftEnd"), 0.1), at(col("driftEnd"), 0.5), at(col("driftEnd"), 0.9)],
+    "users at the end tenth, middle, ninetieth, and the most in the game, middle": [at(col("usersEnd"), 0.1), at(col("usersEnd"), 0.5), at(col("usersEnd"), 0.9), at(col("usersMax"), 0.5)],
+    "money the users paid, mean": r(mean(col("subs"))),
     "tidy-ups done, chores come, chores cleared, mean": [r(mean(col("tidied"))), r(mean(col("chores"))), r(mean(col("cleared")))],
     "people and agents at the end, mean": [r(mean(col("people"))), r(mean(col("agents")))],
     "games that ever had an agent, of 100, and the day the first came, middle of those": [r(100 * mean(games.map((g) => (g.agentsDay ? 1 : 0)))), at(col("agentsDay").filter((d) => d > 0).concat(games.some((g) => g.agentsDay) ? [] : [0]), 0.5)],
