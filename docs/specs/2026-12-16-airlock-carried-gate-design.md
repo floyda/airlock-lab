@@ -67,6 +67,31 @@ retired: [AC-11, AC-27]
 
 When a carried criterion is not retired and has no scenarios left (its chunks were removed and nothing replaced them), the run would end `untestable` after the worker had spent money. Instead `intake` refuses the ticket before any worker starts: "AC-07 was delivered by an earlier ticket and has no hidden tests now; retire it in the manifest, or give it hidden tests". The ids named are all already in the ledger's gates, so this is for the owner's terminal and the ledger only, like every intake refusal.
 
+### Criteria nothing tests (added 16 December 2026, after the merge, at Andy's ask)
+
+A review of airlock's feedback loops found the same kind of gap one step earlier. Nothing says when a criterion in the manifest has no hidden tests at all. `check` and `intake` ask only whether a gate's ids are *in the manifest*, not whether any scenario is under them. So:
+
+- In the game, AC-19 ("the same input, the same output") and AC-20 ("never crashes") are in the spec and the manifest, have no scenarios, and no ticket has gated on them. Nothing has ever tested them, and nothing said so.
+- AC-24 and AC-25 are "judged by a person playing it". airlock has nowhere to say that, so they look the same as the two above.
+- A ticket whose gate names a criterion with no scenarios passes `check` and `intake`, pays for a worker attempt, and only then stops at `filter` as `untestable`.
+
+What it adds:
+
+- **A third list in the manifest**, beside `criteria` and `retired`: `by_person: [AC-24, AC-25]`, for criteria the owner judges by hand. Like a retired one, a `by_person` criterion is never carried and may not be in a ticket's own gate (refused by `check` and `intake`, in fixed words: airlock cannot judge it). Unlike a retired one, it is still part of the product: `airlock report` and the dashboard list it on every passed run, "For a person to judge: AC-24, AC-25", so it is not forgotten. airlock does not record the person's verdict; that is outside this note.
+- **Every other criterion must have hidden tests.** `airlock check` counts the written scenarios under each criterion (reading the files, running nothing). A criterion that is neither retired nor `by_person` and has none is a problem, not a note, so `run` starts nothing until it is fixed: "AC-19 has no hidden tests; write some, or list it under by_person or retired". When the manifest has generators, `check` cannot know what they print without running them, so a criterion with no written scenario is a note instead, and `airlock-harness validate`, which does run them, makes it an error.
+- **`intake` asks the same for the run's gate**, own and carried, before any worker starts, as already proposed above for carried criteria. The scorecard's `not_tested` at `filter` stays as the last net.
+- `check` also refuses a manifest whose `by_person` names an id that is not under `criteria`, that is also retired, or that has scenarios.
+
+For the game this means AC-19 and AC-20 need hidden tests (both suit a generator: run each input twice; feed random input) or a choice to retire them, and AC-24 and AC-25 go under `by_person`. Parcel's hidden tests are on GitLab and were not looked at for this.
+
+Added tests:
+
+- Check refuses a criterion that has no written scenario and is neither retired nor judged by a person.
+- With generators in the manifest, a criterion with no written scenario is a note from check and an error from validate.
+- A criterion judged by a person is never carried and is refused in a ticket's own gate.
+- A passed run's report lists the criteria for a person to judge.
+- Intake refuses a gate criterion with no hidden tests before any worker starts.
+
 ### Criteria whose scenarios were rewritten
 
 When the spec changes and the agreement lane rewrites a chunk's scenarios, a carried criterion is judged on the new reading. That is the point: the regression suite follows the spec. The mixed-spec refusal already makes sure the run never mixes readings. The ticket that brings the code up to the new draft (the game's T-004, T-007, T-009 to T-011) is the one that will meet the change, and its body should say what changed, as those tickets already do.
