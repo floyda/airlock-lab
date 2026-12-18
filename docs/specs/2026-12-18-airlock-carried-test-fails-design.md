@@ -8,7 +8,7 @@ With `recheck` set, a case the checker leaves off its list keeps its old answer 
 
 T-016 showed what follows. Spec draft 14 gave agents places of their own. The checker did not list one `add` case whose old answer was a refusal for a full office, so it was carried. The worker built draft 14 correctly and met 1,115 of 1,116 hidden tests. The one failure was the carried case. airlock sent the worker round twice more with "not met" ($0.47 more), the worker rightly changed nothing, and the run was handed back as `worker_stuck`. Only a person reading the run could see that the test, not the work, was wrong.
 
-This is the third ticket this week sent back by a wrong hidden test, and the first made by `recheck`. The recheck-sample note (airlock-lab PR 63) makes such misses rarer. It cannot make them impossible, and today the ticket lane does not know which of its hidden tests were carried.
+This is the third ticket this week sent back by a wrong hidden test, and the first made by `recheck`. The recheck-sample note (airlock-lab PR 63, merged 18 December, not built yet) makes such misses rarer: it reads 10% of carried cases again. It cannot make them impossible, and today the ticket lane does not know which of its hidden tests were carried.
 
 ## What it does
 
@@ -25,7 +25,7 @@ The worker is never told that a test was carried, or which one failed. A worker 
 
 ## Questions for Andy
 
-1. **Stop the run, or carry on and warn?** Proposed: stop. Sending the worker round on a test the readers never read again wastes money and invites the worker to fit its code to a wrong answer.
+1. **Stop the run, or carry on and warn?** Settled 18 December, Andy: stop. Sending the worker round on a test the readers never read again wastes money and invites the worker to fit its code to a wrong answer.
 2. **Re-agree by itself later?** Proposed: not now.
 
 ## Tests

@@ -45,8 +45,8 @@ A reader's session costs about $0.25 for one to five cases (Sonnet $0.14 and Opu
 
 ## Questions for Andy
 
-1. **Two fresh readers, or one?** Proposed: two, so the case is agreed by two readers who agree with each other, as any case is. One fresh reader that sides with one of the first two is cheaper, but it lets three readers outvote one, which agreement never does today.
-2. **Default on for the game's lane?** Proposed: yes, with `max: 10`.
+1. **Two fresh readers, or one?** Settled 18 December by Andy's yes to the note: two, so the case is agreed by two readers who agree with each other, as any case is. One fresh reader that sides with one of the first two is cheaper, but it lets three readers outvote one, which agreement never does today.
+2. **Default on for the game's lane?** Settled 18 December by Andy's yes to the note: yes, with `max: 10`.
 
 ## Tests
 

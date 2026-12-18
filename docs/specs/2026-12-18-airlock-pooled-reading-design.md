@@ -1,4 +1,4 @@
-# airlock: after a spec edit, read the touched cases of every stale chunk in one go
+# airlock: after a spec edit, read the touched cases of every out-of-date chunk in one go
 
 Proposed on 18 December 2026, from Andy's review of how airlock performed in its first busy week. **Approved when merged.** Nothing new crosses to a reader: each reader is handed the same specification and case inputs as now, from more than one chunk.
 
@@ -12,7 +12,15 @@ The ledger shows it. Runs that read 5 cases or fewer cost $0.49 on average for b
 
 ## What it does
 
-A new form of the agreement run: `airlock run --lane NAME --stale`. It takes every chunk whose agreed answers are from another spec, and runs them as one run, `pool-<n>`.
+No new command. A chunk is out of date ("stale") when its agreed answers were read from a specification whose hash is not the specification's hash now: any edit to any spec file does it. airlock already knows which chunks are stale (`airlock check` and `airlock feedback` list them).
+
+Today `airlock run --lane NAME` takes the first chunk with no passed run, and each stale chunk has to be named and run by hand. Andy does not want another command that gets forgotten (18 December). So:
+
+- `airlock run --lane NAME` with no chunk named takes **every stale chunk**, and every chunk never agreed, as one run, `pool-<n>`. Naming one chunk still runs that chunk alone.
+- `airlock feedback` on a handed-back run starts its new round with every other chunk the edit made stale in the same pool, so one spec edit is followed by one reading.
+- A ticket run on hidden tests with stale chunks is already refused (mixed specs). Its message now says: "agree the stale chunks first: `airlock run --lane NAME`".
+
+A pool runs like this:
 
 1. **Check each chunk.** The `recheck` stage runs once for each chunk, as now, each checker in its own sandbox with only its own chunk's cases. A chunk whose check says `whole` (for any reason) has all its cases read.
 2. **Read once.** Each reader is one worker stage, as now, handed the specification and the touched cases of every chunk at `/sandbox/cases/<chunk>/<case id>`. It writes `/sandbox/answers/<chunk>/<case id>.json`. The run's cases must fit the lane's `chunk_kb`; when they do not, the chunks are split into as few pools as fit, in name order, run one after another.
@@ -32,12 +40,14 @@ It saves nothing when every case has changed. On 18 December a script gave every
 
 ## Questions for Andy
 
-1. **Default or by hand?** Proposed: by hand, with `--stale`. Running a single chunk stays as it is.
+1. **By hand or automatic?** Settled 18 December, Andy: no separate command. A plain `airlock run` on the lane, and `airlock feedback`, take every stale chunk together.
 2. **One reader prompt for many chunks.** The prompt gains one sentence: "The cases are in folders by chunk; answer every case in every folder." Acceptable?
 
 ## Tests
 
-- A run with stale lists every chunk whose answers are from another spec and runs them as one run.
+- A run with no chunk named takes every stale and every never-agreed chunk as one run.
+- Feedback starts its round with every chunk the edit made stale in the same run.
+- Naming one chunk still runs that chunk alone.
 - Each chunk is checked on its own, and a checker is handed only its own chunk's cases.
 - Each reader reads the specification once for every chunk in the pool.
 - Each chunk's agreed answers are written to its own answers folder under the pool's run id.

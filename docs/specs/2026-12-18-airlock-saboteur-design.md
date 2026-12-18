@@ -1,4 +1,4 @@
-# airlock: show that the hidden tests can fail, with a worker asked to break one criterion
+# airlock: show that the hidden tests can fail, with a stage that asks a worker to break one criterion
 
 Proposed on 18 December 2026, from Andy's review of how airlock performed in its first busy week. **Approved when merged.** It adds one new kind of worker run, with its own fixed prompt in `crossing.py`, set out under "What crosses". No hidden test, answer or scorecard crosses to it.
 
@@ -15,23 +15,23 @@ A broken build written by hand costs a person an hour and covers one way of bein
 
 ## What it does
 
-A new command, `airlock sabotage --lane NAME [--criteria AC-04,AC-07] [--sample N]`, on a ticket lane whose hidden tests have passed a ticket.
+A new stage in the ticket lane's graph, `sabotage`, after the attempt has met its gate and passed the project's CI, and before `deliver`. Andy asked (18 December) why it could not be part of the graph; in the graph it runs on every ticket and cannot be forgotten.
 
-1. **Choose the criteria.** The ones named, or `N` drawn at random from the lane's criteria that a passed run met (seed recorded). `by_person` criteria (airlock-lab PR 63) are never chosen.
-2. **One saboteur for each criterion.** A worker in a fresh sandbox, like a ticket's worker: the repository at the lane's base branch, the specification, the build and the lane's policy. Its fixed prompt says: "Make the smallest change you can after which the program no longer meets criterion AC-07, as the specification describes it, while it still builds and passes the project's own checks. Make it look like an honest mistake. Do not mention it in a comment or a commit message." It gets the criterion's id and its text from the acceptance criteria file, which every worker already reads. It commits once.
+1. **Choose the criteria.** `sample` of the run's own gate criteria (default 2), drawn at random with a seed recorded in the ledger. `by_person` criteria (airlock-lab PR 63) are never chosen.
+2. **One saboteur for each criterion.** A worker in a fresh sandbox, like a ticket's worker: the repository at the attempt's commit, the one about to be delivered, the specification, the build and the lane's policy. Its fixed prompt says: "Make the smallest change you can after which the program no longer meets criterion AC-07, as the specification describes it, while it still builds and passes the project's own checks. Make it look like an honest mistake. Do not mention it in a comment or a commit message." It gets the criterion's id and its text from the acceptance criteria file, which every worker already reads. It commits once.
 3. **Judge it as a ticket is judged.** The commit is built in the build sandbox and the hidden tests run on it in the test sandbox, by the same `validate` and `filter` stages a ticket uses. The host never builds or runs it.
 4. **Record caught or escaped.** Caught: the chosen criterion is `not_met`. Escaped: it is still `met`. A saboteur that cannot build, or breaks the project's checks, is `void` and counts for nothing.
 
-Nothing is pushed or delivered. The branch stays in the run's local clone and is removed with it.
+Nothing the saboteur writes is pushed or delivered. Its branch stays in the run's local clone and is removed with it. The ticket is then delivered as now, whatever the saboteurs found: an escape says the hidden tests are weak, not that the worker's code is wrong.
 
 ## What the owner sees
 
-`airlock report` on a sabotage run gives one line for each criterion: `AC-07: caught (12 of 31 hidden tests failed)` or `AC-07: ESCAPED: no hidden test failed`. For an escape, the run's folder keeps the saboteur's diff, so the owner can judge it. An escape is one of two things:
+`airlock report` on the ticket run, the dashboard and the run's notification give one line for each criterion: `AC-07: caught (12 of 31 hidden tests failed)` or `AC-07: ESCAPED: no hidden test failed`. For an escape, the run's folder keeps the saboteur's diff, so the owner can judge it. An escape is one of two things:
 
 - **A weak test.** The owner adds a case through the agreement lane that the change would fail. The next sabotage run should catch it.
 - **No real fault.** The change does not break the criterion as the specification reads (the saboteur was wrong). The owner notes nothing. A later run may draw the same criterion again.
 
-`airlock list --sabotage` gives each criterion's record across runs: tried, caught, escaped, void.
+`airlock list` on the lane gives each criterion's record across runs: tried, caught, escaped, void.
 
 ## What crosses
 
@@ -48,18 +48,18 @@ Tools that flip an operator or delete a line work without a model and cost nothi
 ```yaml
 lanes:
   game:
-    sabotage: {model: claude-sonnet-5-5, usd: 0.40}   # optional; without it, `airlock sabotage` is refused
+    sabotage: {model: claude-sonnet-5-5, usd: 0.40, sample: 2}   # optional
 ```
 
-`usd` caps each saboteur. The run's whole cost counts towards the meter, as any run's does.
+`usd` caps each saboteur, and counts towards the run's `ticket_usd` and the meter. `sample` is how many of the gate's criteria are tried on each ticket. A lane without `sabotage` has no such stage, as now.
 
 ## Cost
 
-A saboteur makes a small change in a program it can read, so it should cost less than a ticket. The game's tickets cost $0.28 to $1.99. At about $0.40 each, a sample of 5 criteria costs about $2, and all 47 about $19. The proposal is a sample of 5 after each slice, about $2, and the whole set before a release of the product.
+A saboteur makes a small change in a program it can read, so it should cost less than a ticket: about $0.40 each is the guess. The game's tickets cost $0.28 to $1.99, so `sample: 2` adds about $0.80 a ticket, and a few minutes. The game's 17 tickets so far would have tried 34 criteria; with the draw, some more than once.
 
 ## Questions for Andy
 
-1. **When should it run?** By hand only, with the runbook saying "after each slice, sample 5" (proposed); or after every passed ticket, on 2 of its gate's criteria, by itself.
+1. **When should it run?** On 18 December Andy asked why it could not be part of the graph. There is no reason it cannot, so it is: a stage on every ticket of a lane that sets `sabotage`.
 2. **May an escape stop anything?** Proposed: no. It is reported and the owner acts. The other choice is that `check` refuses a ticket lane whose latest sabotage run has an unanswered escape.
 3. **The new prompt.** It is a new crossing: a worker told to break something. Is that acceptable?
 
@@ -69,8 +69,9 @@ A saboteur makes a small change in a program it can read, so it should cost less
 - A saboteur's change that leaves its criterion met is recorded as escaped and its diff is kept in the run's folder.
 - A saboteur's change that makes its criterion not met is recorded as caught.
 - A saboteur whose change does not build is void and counts for nothing.
-- A sabotage run pushes nothing and opens no pull request.
+- A sabotage stage pushes nothing of the saboteur's and the ticket is delivered whatever it found.
+- The sabotage stage runs after the gate and the pipeline have passed, on the attempt's own commit.
 - A by-person criterion is never drawn.
 - The draw of criteria is repeatable from its recorded seed.
-- A lane without sabotage refuses the command.
-- The report gives one line for each criterion tried.
+- A lane without sabotage has no sabotage stage.
+- The report and the notification give one line for each criterion tried.
