@@ -624,3 +624,22 @@ airlock finding.
   writer's four real questions were settled in the draft (the limit is applied to the whole sum; word of mouth
   works on the users the waiting chores left; the reputation after the outage; a draw equal to a chance brings
   nothing). Ticket T-015 written; the bot counts users and what they paid, and gains "juniors only, careful".
+- SLICE 8 RESULT (18 Dec): T-015 passed after airlock issue #53 (the harness left a thread per scenario and the
+  sandbox ran out of open files near 1,024; fix airlock PR 54, tested on the Mac with 1,100 scenarios and the
+  ticket's 1,066, merged by Andy). T-015-1: 42 of 42, $1.66; `lights-out` pull request 23 merged, page run
+  50310270531. Bots (300 x 90): junior + senior $64,940, 1,447 users, 0% lost, turns away about 185 jobs;
+  hiring at a queue of four $413,481, 24,951 users; junior + senior + agents with people reading $169,598; lights
+  out $11,417 at reputation 3; junior + senior shipping unread $153,165, more than reading. Andy (15:15, card):
+  "Tune users first". Andy 15:25: "I am happy to extend the budget both for the day by $50 and weekly by $200"
+  (today $150, the week $500).
+- DRAFT 14 (`lights-out-spec` pull request 19): (1) agents have places of their own, `AGENT_LIMIT` 8 beside
+  `STAFF_LIMIT` 8 people (rule 19). Source: Stripe, "Minions" (many agents run side by side; the limit on them is
+  machines, not desks). Other reading: keep one shared limit and raise it; chosen: two limits, so the factory is
+  how a company grows past eight people. (2) Users leave when a fault goes off, `users` div 50. Source: Xurrent
+  and Dynata's outage survey (29% leave after two or fewer). Before, users left only on a complaint, so shipping
+  unread paid. (3) At the end of a day each customer's paid job waiting in the queue 8 hours or more takes
+  `users` div 100. Source: Zendesk's benchmark figures (over half switch after one bad experience). Other reading:
+  count turned-away jobs harder; chosen: the wait, which a small team cannot hide by turning work away.
+  Operator's simulator (90 days): junior + senior about $56,000 and 1,000 users; reading with agents about
+  $193,000, as much as hiring; shipping unread now below reading; lights out about $29,000, left for nights.
+  `chunk-26`: 50 inputs by a case writer. Ticket T-016.
