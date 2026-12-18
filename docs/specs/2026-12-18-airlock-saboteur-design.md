@@ -20,7 +20,7 @@ A new stage in the ticket lane's graph, `sabotage`, after the attempt has met it
 1. **Choose the criteria.** `sample` of the run's own gate criteria (default 2), drawn at random with a seed recorded in the ledger. `by_person` criteria (airlock-lab PR 63) are never chosen.
 2. **One saboteur for each criterion.** A worker in a fresh sandbox, like a ticket's worker: the repository at the attempt's commit, the one about to be delivered, the specification, the build and the lane's policy. Its fixed prompt says: "Make the smallest change you can after which the program no longer meets criterion AC-07, as the specification describes it, while it still builds and passes the project's own checks. Make it look like an honest mistake. Do not mention it in a comment or a commit message." It gets the criterion's id and its text from the acceptance criteria file, which every worker already reads. It commits once.
 3. **Judge it as a ticket is judged.** The commit is built in the build sandbox and the hidden tests run on it in the test sandbox, by the same `validate` and `filter` stages a ticket uses. The host never builds or runs it.
-4. **Record caught or escaped.** Caught: the chosen criterion is `not_met`. Escaped: it is still `met`. A saboteur that cannot build, or breaks the project's checks, is `void` and counts for nothing.
+4. **Record caught or escaped.** Caught: after the saboteur's change, at least one hidden test of the chosen criterion fails, so the scorecard says `not_met`. Escaped: the change builds and passes the project's checks, yet every hidden test of that criterion still passes, so the scorecard still says `met`. A saboteur that cannot build, or breaks the project's checks, is `void` and counts for nothing.
 
 Nothing the saboteur writes is pushed or delivered. Its branch stays in the run's local clone and is removed with it. The ticket is then delivered as now, whatever the saboteurs found: an escape says the hidden tests are weak, not that the worker's code is wrong.
 
@@ -61,7 +61,7 @@ A saboteur makes a small change in a program it can read, so it should cost less
 
 1. **When should it run?** On 18 December Andy asked why it could not be part of the graph. There is no reason it cannot, so it is: a stage on every ticket of a lane that sets `sabotage`.
 2. **May an escape stop anything?** Proposed: no. It is reported and the owner acts. The other choice is that `check` refuses a ticket lane whose latest sabotage run has an unanswered escape.
-3. **The new prompt.** It is a new crossing: a worker told to break something. Is that acceptable?
+3. **The new prompt.** Settled 18 December, Andy: a prompt to break things is fine "as long as its only a report back and nothing is kept". So the saboteur's commit lives only in the run's local clone and is deleted with it; it is never pushed, merged, delivered or written into any repository, and nothing it writes reaches a ticket's worker. What is kept is the report: caught or escaped for each criterion, and for an escape its diff as text in the run's folder on the host, so the owner can see what slipped through.
 
 ## Tests
 
