@@ -19,7 +19,8 @@ private repositories on GitHub. The product will be `lights-out`.
 An operator, a Claude session, runs every step here. Andy gives ideas and says what he thinks after playing. The
 operator's limits, set by Andy on 13 December:
 
-- $50 a day and $300 a week for this game, inside the meter's $100 a day; $5 a chunk or ticket.
+- $50 a day and $300 a week for this game, inside the meter's $100 a day; $5 a chunk or ticket. Andy raised the
+  day to $100 on 17 December, to $150 for 18 December only, and the week of 14 December to $500.
 - The subscription token. One run at a time on the machine, and the parcel demo's runs go first.
 - The operator settles what the specification means and merges product pull requests that pass, and logs each
   choice in `log.md`. It never changes airlock: a finding goes to Andy.

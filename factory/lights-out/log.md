@@ -643,3 +643,21 @@ airlock finding.
   Operator's simulator (90 days): junior + senior about $56,000 and 1,000 users; reading with agents about
   $193,000, as much as hiring; shipping unread now below reading; lights out about $29,000, left for nights.
   `chunk-26`: 50 inputs by a case writer. Ticket T-016.
+- DRAFT 14 RESULT (18 Dec): all 16 chunks agreed with recheck ($25.67; 1,116 scenarios, 48 criteria). T-016-1 was
+  handed back 41 of 42 ($1.29, draft pull request 24, now closed): `c22-084`, a `render` case, still held draft
+  13's answer (the view's `add` refused for `TOO_MANY_STAFF`), but under draft 14 agents have their own places and
+  the answer is `NO_CASH`. Recheck had carried it. Settled: re-read `chunk-22` in full (`chunk-22-8`, $2.37; only
+  `c22-084` changed; `lights-out-holdouts` `main` `4c1b07a`). Andy, 17:49: "Yes run that ticket again on the Mac".
+  T-016-2 passed first round, 42 of 42 ($1.14, 11 min 30 s); `lights-out` pull request 25 merged (`main`
+  `2070c82`, page run 50355990716). The worker also seeded every fourth invariant game with 3,000 users so that
+  outages still happen (read and accepted), and noted that `SCREEN.md` still says "Draft 12" at the top (mend in
+  the next draft). Spend 18 Dec: $114.99.
+- Bots on draft 14 (300 games x 90 days; the bot now gives agents their own eight places, as the rule does):
+  junior + senior careful 0.3% lost, $62,009, 1,219 users, turns away 133 jobs; hiring at a queue of four 7% lost,
+  $373,398, 22,465 users; junior + senior + agents with people reading 0.3% lost, $277,652; lights out $38,467,
+  reputation 60; junior + senior shipping unread $136,812, still twice careful play. Next: nights (lights out
+  should pay when agents work while people are away), and shipping unread needs a harder cost.
+- Airlock findings, for Andy (not mended here): (35) recheck carried a case that a spec edit changed only through
+  the view's `refused` (`c22-084`), and so did the Mac's own look at carried answers; (36) on issue #52 the Mac
+  noted that a count of open files cannot see the harness leak (a count of threads can), and that a program the
+  harness cannot start counts as a fail, not an error.
