@@ -517,4 +517,46 @@ airlock finding.
   longer the constraint" (engineering.atspotify.com); StrongDM's software factory as described by Simon Willison
   (simonwillison.net/2026/Feb/7/software-factory); Google's DORA reports for 2024 and 2025 (cloud.google.com/blog);
   Google's papers arXiv 2410.12944 and 2501.06972.
+- THE PASS ON DRAFT 11 (17 Dec, 22:25 to 23:33): all twelve chunks agreed at round 1: 856 cases, $22.21
+  (`chunk-22-1`, `21-2`, `20-3`, `15-8`, `13-8`, `19-5`, `18-7`, `17-8`, `12-9`, `14-9`, `16-8`, `11-8`).
+  `validate`: 856 scenarios, 45 criteria. `stubs`: ok (`lights-out-holdouts` pull request 25, `main` `ff9e93b`).
+- THIRTEENTH TICKET: `T-013-1` (agents, lights out) passed at the first round: 39 of 39 criteria, 8 min 58 s,
+  $1.63. Read before merging (`lights-out` pull request 21, `main` `404e0f8`, check green): outside `src/` only
+  the README and one line of the page check. Slice 6 cost $23.84, all of it on 17 Dec.
+- THE BOT ON DRAFT 11 (19 styles; 500 games of 30 days, 300 of 90; outputs on the Mac under
+  `.airlock/balance-2026-12-17/`). Over 90 days: a junior and a senior 78,220; with agents and people still
+  reading 90,750, reputation 100; lights out once the reading bot and an agent are in: 29,410, reputation 72, 54
+  dark days in a row, 32 incidents, 61 jobs turned away. Wrong: the first agent comes about day 30, because three
+  pieces each wait on a random card every three days. A junior and a senior never lose.
+- Airlock findings to add: 26, one push of 880 files failed with "remote end hung up" and git then said
+  "Everything up-to-date"; a push for each chunk worked. 27, `airlock check` says the installed
+  fix-agreement-spec skill is older than the one airlock ships. The meter still says it runs old code.
+- 17 Dec, 23:35 to 23:53, Andy. After each slice: give the link to play, run a load of bots, and go straight on
+  to the next slice without waiting for him. The game's daily limit is $100 ("see where we land"); the week's
+  stays $300. "Seems a bit simple if all you need is a senior and a junior to win the game!" Then: could the
+  pressure come from the product's users, "more users more feature requests and more defects and so on"? Answer
+  given: yes, as the next slice (users), ahead of CI compute; this slice's toil is the first half of it.
+- SLICE 7, draft 12 (`lights-out-spec` pull requests 14 and 15, `main` `6e4fa54`): taste and toil.
+  - Drift: rises by 1 when a job ships that no senior or founder read, by 1 more for an agent's work; weighs
+    `drift` div 4 on every fault draw, twice for an agent; a `tidy` card and a tidy-up only a senior or the founder
+    does; pieces `house_rules` and `gardener`. Sources: OpenAI, "Harness engineering" (agents copy what is there,
+    a fifth of the week spent tidying until cleanup agents did it, taste written into linters); Thoughtworks,
+    "Code review is dead, long live code review" (people review intent and design; seniors frame it); The New
+    Stack, "The code review taste problem" (a quarter of review comments are judgement, the rest can be written
+    down as rules); arXiv 2510.10165 (after an assistant came, experienced developers reviewed 6.5% more and
+    wrote 19% less); GitClear's 2026 report (duplicated blocks up 81%, refactoring moves down 70%).
+    Choice, with the other reading: does the founder have taste? Yes, or seniors only. Chosen: yes, or a company
+    of one would rot from the first job.
+    Choice: under lights out, may a senior still tidy? No (dark means dark), or yes and the day is lit. Chosen:
+    yes. It makes "nearly dark" the stable state, which is what Andy asked the goal to be.
+  - Toil: last in each hour a chore may come, with a chance of `shipped` div 8, at most 50; `automation` halves
+    it; anyone clears a chore, an agent too. Sources: Google's SRE book, chapter 5, "Eliminating toil" (toil
+    "scales linearly as a service grows", fills all the time if left, a 50% limit, about a third measured);
+    Stripe's developer survey with Harris Poll (42% of developers' time on maintenance and technical debt).
+    Choice: a chore's draw could sit with the new job's draw in part 5. Chosen: last of the hour, so that no
+    earlier draw of any existing case moves.
+  - `FACTORY_HOURS` 24 to 8, from the bot's measurement. Section 3's list of piece names held seven: mended.
+- Cases (`lights-out-holdouts` pull request 26, `main` `ca99d48`): 816 inputs gain `drift` 0 by script;
+  `chunk-23` (taste, 80) and `chunk-24` (toil, 50) by two case writers, whose sixteen questions were answered in
+  the draft. Ticket T-014 written; the bot gains tidy answers and counts drift and chores.
 

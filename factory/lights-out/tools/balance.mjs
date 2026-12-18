@@ -23,7 +23,8 @@ const { newGame, playHour } = await import(pathToFileURL(resolve(lib, "engine.js
 // A style of play: what to answer to each card. null leaves the card to run out.
 // `focus` is a name, or "dark-when-ready": lights out once the reading bot is built and an agent is on the
 // staff, and care until then. `agents` is true to add every agent offered; left out, the card runs out.
-function style({ hire, build, ship, focus, bonus, rent, agents }) {
+// `tidy` is true to take every tidy-up offered; left out, the card runs out.
+function style({ hire, build, ship, focus, bonus, rent, agents, tidy }) {
   return (game, card, spent) => {
     if (card.kind === "applicant") {
       const room = game.staff.length + spent.hired < STAFF_LIMIT && game.cash - spent.cash >= HIRE_FEE;
@@ -34,7 +35,7 @@ function style({ hire, build, ship, focus, bonus, rent, agents }) {
         (hire === "when-busy" && queue >= 4) ||
         (hire === "one-each" && !game.staff.some((s) => s.kind === card.staff_kind) && !spent.kinds.has(card.staff_kind)) ||
         (hire === "seniors" && card.staff_kind === "senior") ||
-        (hire === "juniors" && card.staff_kind === "junior") ||
+        (hire === "juniors" && card.staff_kind === "junior" && game.staff.filter((s) => s.kind === "junior").length + spent.hired < 3) ||
         (hire === "one-senior" && card.staff_kind === "senior" && !game.staff.some((s) => s.kind === "senior") && !spent.kinds.has("senior"));
       if (want && room) {
         spent.hired += 1;
@@ -51,6 +52,7 @@ function style({ hire, build, ship, focus, bonus, rent, agents }) {
       const ready = game.factory.includes("reading_bot") && game.staff.some((s) => s.kind === "agent");
       return ready ? "lights_out" : "care";
     }
+    if (card.kind === "tidy") return tidy ? "tidy" : null;
     if (card.kind === "agent") {
       if (!agents) return null;
       const room = game.staff.length + spent.hired < STAFF_LIMIT && game.cash - spent.cash >= AGENT_FEE;
@@ -74,24 +76,26 @@ function style({ hire, build, ship, focus, bonus, rent, agents }) {
 
 const STYLES = {
   "hands off (no move ever)": style({ hire: "leave", build: "leave", ship: "leave", focus: "leave", bonus: false, rent: "leave" }),
-  "alone, careful": style({ hire: "none", build: true, ship: "wait", focus: "care", bonus: false, rent: true }),
-  "junior + senior, careful": style({ hire: "one-each", build: true, ship: "wait", focus: "care", bonus: true, rent: true }),
-  "junior + senior, speed": style({ hire: "one-each", build: true, ship: "wait", focus: "speed", bonus: true, rent: true }),
-  "junior + senior, ship unread": style({ hire: "one-each", build: true, ship: "ship", focus: "speed", bonus: true, rent: true }),
-  "junior + senior, no factory": style({ hire: "one-each", build: false, ship: "wait", focus: "care", bonus: true, rent: true }),
-  "junior + senior, never rent": style({ hire: "one-each", build: true, ship: "wait", focus: "care", bonus: true, rent: false }),
-  "junior + senior, no bonus": style({ hire: "one-each", build: true, ship: "wait", focus: "care", bonus: false, rent: true }),
-  "hire when the queue holds four": style({ hire: "when-busy", build: true, ship: "wait", focus: "care", bonus: true, rent: true }),
-  "hire when the queue holds four, ship unread": style({ hire: "when-busy", build: true, ship: "ship", focus: "speed", bonus: true, rent: true }),
-  "seniors only": style({ hire: "seniors", build: true, ship: "wait", focus: "care", bonus: true, rent: true }),
-  "hire everyone": style({ hire: "all", build: true, ship: "wait", focus: "care", bonus: true, rent: true }),
-  "junior + senior + agents, people still read": style({ hire: "one-each", build: true, ship: "wait", focus: "care", bonus: true, rent: true, agents: true }),
-  "junior + senior + agents, lights out when ready": style({ hire: "one-each", build: true, ship: "wait", focus: "dark-when-ready", bonus: true, rent: true, agents: true }),
-  "one senior + agents, lights out when ready": style({ hire: "one-senior", build: true, ship: "wait", focus: "dark-when-ready", bonus: true, rent: true, agents: true }),
-  "juniors only + agents, lights out when ready": style({ hire: "juniors", build: true, ship: "wait", focus: "dark-when-ready", bonus: true, rent: true, agents: true }),
-  "founder alone + agents, lights out when ready": style({ hire: "none", build: true, ship: "wait", focus: "dark-when-ready", bonus: false, rent: true, agents: true }),
-  "hire when the queue holds four + agents, people still read": style({ hire: "when-busy", build: true, ship: "wait", focus: "care", bonus: true, rent: true, agents: true }),
-  "lights out from the first week, no agents": style({ hire: "one-each", build: true, ship: "wait", focus: "lights_out", bonus: true, rent: true }),
+  "alone, careful": style({ hire: "none", build: true, ship: "wait", focus: "care", bonus: false, rent: true, tidy: true }),
+  "junior + senior, careful": style({ hire: "one-each", build: true, ship: "wait", focus: "care", bonus: true, rent: true, tidy: true }),
+  "junior + senior, speed": style({ hire: "one-each", build: true, ship: "wait", focus: "speed", bonus: true, rent: true, tidy: true }),
+  "junior + senior, ship unread": style({ hire: "one-each", build: true, ship: "ship", focus: "speed", bonus: true, rent: true, tidy: true }),
+  "junior + senior, no factory": style({ hire: "one-each", build: false, ship: "wait", focus: "care", bonus: true, rent: true, tidy: true }),
+  "junior + senior, never rent": style({ hire: "one-each", build: true, ship: "wait", focus: "care", bonus: true, rent: false, tidy: true }),
+  "junior + senior, no bonus": style({ hire: "one-each", build: true, ship: "wait", focus: "care", bonus: false, rent: true, tidy: true }),
+  "hire when the queue holds four": style({ hire: "when-busy", build: true, ship: "wait", focus: "care", bonus: true, rent: true, tidy: true }),
+  "hire when the queue holds four, ship unread": style({ hire: "when-busy", build: true, ship: "ship", focus: "speed", bonus: true, rent: true, tidy: true }),
+  "seniors only": style({ hire: "seniors", build: true, ship: "wait", focus: "care", bonus: true, rent: true, tidy: true }),
+  "hire everyone": style({ hire: "all", build: true, ship: "wait", focus: "care", bonus: true, rent: true, tidy: true }),
+  "junior + senior + agents, people still read": style({ hire: "one-each", build: true, ship: "wait", focus: "care", bonus: true, rent: true, agents: true, tidy: true }),
+  "junior + senior + agents, lights out when ready": style({ hire: "one-each", build: true, ship: "wait", focus: "dark-when-ready", bonus: true, rent: true, agents: true, tidy: true }),
+  "one senior + agents, lights out when ready": style({ hire: "one-senior", build: true, ship: "wait", focus: "dark-when-ready", bonus: true, rent: true, agents: true, tidy: true }),
+  "juniors only + agents, lights out when ready": style({ hire: "juniors", build: true, ship: "wait", focus: "dark-when-ready", bonus: true, rent: true, agents: true, tidy: true }),
+  "founder alone + agents, lights out when ready": style({ hire: "none", build: true, ship: "wait", focus: "dark-when-ready", bonus: false, rent: true, agents: true, tidy: true }),
+  "hire when the queue holds four + agents, people still read": style({ hire: "when-busy", build: true, ship: "wait", focus: "care", bonus: true, rent: true, agents: true, tidy: true }),
+  "junior + senior, careful, never tidy": style({ hire: "one-each", build: true, ship: "wait", focus: "care", bonus: true, rent: true }),
+  "junior + senior + agents, lights out when ready, never tidy": style({ hire: "one-each", build: true, ship: "wait", focus: "dark-when-ready", bonus: true, rent: true, agents: true }),
+  "lights out from the first week, no agents": style({ hire: "one-each", build: true, ship: "wait", focus: "lights_out", bonus: true, rent: true, tidy: true }),
 };
 
 function playOne(seed, answer) {
@@ -100,7 +104,7 @@ function playOne(seed, answer) {
     hours: 0, over: 0, cash: 0, lowest: game.cash, shipped: 0, income: 0, arrived: 0, turned: 0, outages: 0,
     opened: 0, complaints: 0, incidentHours: 0, mended: 0, queueSum: 0, queueMax: 0, reviewSum: 0, idle: 0,
     staffHours: 0, left: 0, dark: 0, lit: 0, bestDark: 0, staff: 0, pieces: 0, servers: 0, lowMorale: 0,
-    wages: 0, upkeep: 0, serverBill: 0, faultsFound: 0, moves: 0, repSum: 0, repEnd: 0, agents: 0, people: 0,
+    wages: 0, upkeep: 0, serverBill: 0, faultsFound: 0, moves: 0, repSum: 0, repEnd: 0, agents: 0, people: 0, driftSum: 0, driftEnd: 0, tidied: 0, chores: 0, cleared: 0,
     touched: 0, agentsDay: 0, botDay: 0, darkFocusHours: 0,
   };
   while (game.status === "playing" && m.hours < HOURS) {
@@ -129,6 +133,9 @@ function playOne(seed, answer) {
       else if (n.what === "mended") m.mended += 1;
       else if (n.what === "left") m.left += 1;
       else if (n.what === "dark_day") m.dark += 1;
+      else if (n.what === "tidied") m.tidied += 1;
+      else if (n.what === "chore") m.chores += 1;
+      else if (n.what === "cleared") m.cleared += 1;
       else if (n.what === "lit_day") m.lit += 1;
       else if (n.what === "read" || n.what === "bot_read") m.faultsFound += n.found;
       else if (n.what === "paid") {
@@ -150,6 +157,7 @@ function playOne(seed, answer) {
     if (!m.botDay && game.factory.includes("reading_bot")) m.botDay = Math.ceil(m.hours / 8);
     m.lowest = Math.min(m.lowest, game.cash);
     m.repSum += game.reputation ?? 0;
+    m.driftSum += game.drift ?? 0;
   }
   m.over = game.status === "playing" ? 0 : 1;
   m.cash = game.cash;
@@ -161,6 +169,7 @@ function playOne(seed, answer) {
   m.pieces = game.factory.length;
   m.servers = game.servers;
   m.repEnd = game.reputation ?? 0;
+  m.driftEnd = game.drift ?? 0;
   return m;
 }
 
@@ -196,6 +205,8 @@ for (const [name, answer] of Object.entries(STYLES)) {
     "people who left, mean": r(mean(col("left"))),
     "dark days, lit days, mean": [r(mean(col("dark"))), r(mean(col("lit")))],
     "best run of dark days, middle": at(col("bestDark"), 0.5),
+    "drift: mean over the game, and at the end tenth, middle, ninetieth": [r(mean(games.map((g) => g.driftSum / g.hours))), at(col("driftEnd"), 0.1), at(col("driftEnd"), 0.5), at(col("driftEnd"), 0.9)],
+    "tidy-ups done, chores come, chores cleared, mean": [r(mean(col("tidied"))), r(mean(col("chores"))), r(mean(col("cleared")))],
     "people and agents at the end, mean": [r(mean(col("people"))), r(mean(col("agents")))],
     "games that ever had an agent, of 100, and the day the first came, middle of those": [r(100 * mean(games.map((g) => (g.agentsDay ? 1 : 0)))), at(col("agentsDay").filter((d) => d > 0).concat(games.some((g) => g.agentsDay) ? [] : [0]), 0.5)],
     "share of hours under lights out, of 100": r(mean(games.map((g) => (100 * g.darkFocusHours) / g.hours))),
