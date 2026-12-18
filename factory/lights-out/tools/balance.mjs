@@ -17,6 +17,9 @@ const HOURS = DAYS * 8;
 const HIRE_FEE = 300;
 const BONUS = 200;
 const STAFF_LIMIT = 8;
+const AGENT_LIMIT = 8;
+const people = (game) => game.staff.filter((s) => s.kind !== "agent").length;
+const agentsOn = (game) => game.staff.filter((s) => s.kind === "agent").length;
 const AGENT_FEE = 100;
 const { newGame, playHour } = await import(pathToFileURL(resolve(lib, "engine.js")).href);
 
@@ -27,7 +30,7 @@ const { newGame, playHour } = await import(pathToFileURL(resolve(lib, "engine.js
 function style({ hire, build, ship, focus, bonus, rent, agents, tidy }) {
   return (game, card, spent) => {
     if (card.kind === "applicant") {
-      const room = game.staff.length + spent.hired < STAFF_LIMIT && game.cash - spent.cash >= HIRE_FEE;
+      const room = people(game) + spent.hired < STAFF_LIMIT && game.cash - spent.cash >= HIRE_FEE;
       if (hire === "leave") return null;
       const queue = game.jobs.filter((j) => j.stage === "queue").length;
       const want =
@@ -55,9 +58,9 @@ function style({ hire, build, ship, focus, bonus, rent, agents, tidy }) {
     if (card.kind === "tidy") return tidy ? "tidy" : null;
     if (card.kind === "agent") {
       if (!agents) return null;
-      const room = game.staff.length + spent.hired < STAFF_LIMIT && game.cash - spent.cash >= AGENT_FEE;
+      const room = agentsOn(game) + spent.added < AGENT_LIMIT && game.cash - spent.cash >= AGENT_FEE;
       if (!room) return "skip";
-      spent.hired += 1;
+      spent.added += 1;
       spent.cash += AGENT_FEE;
       return "add";
     }
@@ -109,7 +112,7 @@ function playOne(seed, answer) {
     touched: 0, agentsDay: 0, botDay: 0, darkFocusHours: 0,
   };
   while (game.status === "playing" && m.hours < HOURS) {
-    const spent = { hired: 0, cash: 0, kinds: new Set() };
+    const spent = { hired: 0, added: 0, cash: 0, kinds: new Set() };
     const moves = [];
     for (const card of game.cards) {
       const option = answer(game, card, spent);
