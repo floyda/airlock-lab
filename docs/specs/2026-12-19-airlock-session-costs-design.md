@@ -30,7 +30,7 @@ Failed tool calls: 154 of 8,661 (1.8%).
 | - | -: | - |
 | `import jsonschema`: no such module | 51 | readers checking their answers against `answer.schema.json`, as the prompt asks them to make them fit |
 | a call to a tool named `bash` (lower case), which does not exist | 25 | 25 Sonnet sessions, once each: 19 readers, 6 ticket workers |
-| a reader's own simulator crashing, a case file read under the wrong name | about 60 | ordinary work |
+| a reader's own simulator crashing, a case file read under the wrong name | about 70 | ordinary work |
 | Playwright's browser missing | 6 | T-012-1 only; later tickets took screenshots |
 
 Other wasted time: T-014-1 held its session open for 7 minutes after its work was done (issue #55), started a sub-agent, and its trajectory's closing line counts 2 turns where it made 73 tool calls, so `airlock report` shows 2 turns for it. One reader session (chunk-22-5) ended with no closing line.
@@ -53,7 +53,7 @@ On this week's tokens that is about **$65 less (22% of $295)**, taking the same 
 
 ### 2. Each session gets only the tools it uses
 
-`worker.command` passes `--tools` with the built-in tools the stage needs: `Bash,Read,Write,Edit,Glob,Grep`, and `WebSearch` where the lane allows search. Every worker today is offered about 25 tools, among them `ScheduleWakeup`, `CronCreate`, `RemoteTrigger`, `PushNotification`, `SendMessage`, `Workflow` and `Agent`. In the week workers used Bash, Read and Write 4,982 times, `Agent` once and `ScheduleWakeup` once, both in T-014-1.
+`worker.command` passes `--tools` with the built-in tools the stage needs: `Bash,Read,Write,Edit,Glob,Grep`, and `WebSearch` where the lane allows search. Every worker today is offered about 25 tools, among them `ScheduleWakeup`, `CronCreate`, `RemoteTrigger`, `PushNotification`, `SendMessage`, `Workflow` and `Agent`. In the week workers used Bash, Read and Write 4,957 times, `Agent` once and `ScheduleWakeup` once, both in T-014-1.
 
 This does what issue #55 asks (no reminders, no messages out) by naming what is allowed, not by keeping a list of what is not; a tool a new Claude Code adds is left out until airlock names it. It also shortens the prefix every call sends. It does not stop the lower-case `bash` calls: those name a tool that does not exist.
 
