@@ -1,6 +1,6 @@
 # airlock: cheaper model sessions, fewer wasted calls, and a report that shows both
 
-Proposed on 19 December 2026, from Andy's question: "Did we review the token costs? and perhaps also caching? Also are there any wasted turns? bad tool calls?" **Approved when merged.** Nothing new crosses to a worker. One change narrows what a reader's Claude Code can do; one adds a sentence to the reader's prompt about its own sandbox.
+Proposed on 19 December 2026, from Andy's question: "Did we review the token costs? and perhaps also caching? Also are there any wasted turns? bad tool calls?" **Approved when merged.** Nothing new crosses to a worker. One change narrows what a reader's Claude Code can do; one gives readers their own image layer.
 
 ## What the week's runs show
 
@@ -57,11 +57,15 @@ For the stages whose job is fixed and narrow (read, recheck, explain), `worker.c
 
 Every session today is offered about 25 tools, among them `ScheduleWakeup`, `CronCreate`, `RemoteTrigger`, `PushNotification`, `SendMessage`, `Workflow` and `Agent`. In the week readers used only Bash, Read and Write. The allow-list keeps a tool a new Claude Code adds out of the readers' sessions until airlock names it, and shortens the prefix their calls send. It does not stop the lower-case `bash` calls: those name a tool that does not exist.
 
-### 3. Readers are told the sandbox has no JSON Schema library
+### 3. Readers get a reader image with a JSON Schema library
 
-One sentence is added to `prompts/read.md`, after "Each answer must fit the shape": "The sandbox has no JSON Schema library; airlock checks each answer's shape when it compares answers, so you need not run a check yourself." The same goes into `recheck.md` and `explain.md` where they name the schema. This is about the sandbox, not the product.
+Every agreement lane hands its readers a JSON Schema (`answer.schema.json`) and asks that each answer fit it, so readers try to check their answers, and 51 times this week `import jsonschema` failed. Andy (19 December): a line in the prompt is no guarantee it is followed; if readers always need the library, make it available, and not in every ticket worker's sandbox.
 
-The other way is to put `jsonschema` in the base image's `python3`. It would let a reader catch its own misshapen answer, but it also puts a library in every ticket worker's sandbox, and needs the image rebuilt. Recommended: the sentence.
+- **airlock's reader layer.** `airlock-sandbox build-image` builds `airlock-reader:<tag>` on top of the base image whenever it builds the base: the base plus a pinned `jsonschema` in its `python3`. Nothing else changes in it. No new command, and ticket sandboxes still start from the base image or the lane's dev image.
+- **A lane's own reader layer.** An agreement lane may set `agree.image: <path>`, a definition kept on the host beside the lane file, as a footprint lane's images are. It starts from the reader layer, through the same build argument as a dev or run image, and is checked by the same rules. `airlock images --lane NAME` builds it; `airlock check` says when it is missing or out of date, as it does for a ticket lane's images.
+- **Who uses it.** The read, recheck, relook and explain stages start their sandboxes from the lane's reader layer, or airlock's when the lane names none. Nothing new crosses: the image holds tools, not the product or its tests.
+
+Nothing is added to the prompts.
 
 ### 4. `airlock spend` shows where the money went
 
@@ -85,6 +89,8 @@ The turns `airlock report` shows come from the tool calls counted, not the closi
 - `worker.command` with a lane of no `cache` setting passes `promptCacheTtl` `5m`; with `cache: 1h` it passes `1h`.
 - A read, recheck or explain stage passes `--tools` with the six tools; an implement stage passes no `--tools`.
 - `airlock check` refuses `cache: 2h`.
+- A read stage starts its sandbox from `airlock-reader:<tag>`, or from the lane's `agree.image` layer when it names one; an implement stage never does.
+- `airlock check` reports an `agree.image` that does not start from the reader layer's build argument.
 - A trajectory with a tool result marked `is_error` and a call to an unknown tool gives a `session_finished` event with both counted.
 - `airlock spend` on a ledger with two models and both cache lives prints the right shares.
 - A session that calls `ScheduleWakeup` in a fake trajectory still has its turns counted from its tool calls.
