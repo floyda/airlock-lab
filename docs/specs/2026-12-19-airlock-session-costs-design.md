@@ -1,6 +1,6 @@
 # airlock: cheaper model sessions, fewer wasted calls, and a report that shows both
 
-Proposed on 19 December 2026, from Andy's question: "Did we review the token costs? and perhaps also caching? Also are there any wasted turns? bad tool calls?" **Approved when merged.** Nothing new crosses to a worker. Two of the changes narrow what a worker's Claude Code can do; one adds a sentence to the reader's prompt about its own sandbox.
+Proposed on 19 December 2026, from Andy's question: "Did we review the token costs? and perhaps also caching? Also are there any wasted turns? bad tool calls?" **Approved when merged.** Nothing new crosses to a worker. One change narrows what a reader's Claude Code can do; one adds a sentence to the reader's prompt about its own sandbox.
 
 ## What the week's runs show
 
@@ -51,11 +51,11 @@ None of them looks across runs by role or model, says how much of the cost was c
 
 On this week's tokens that is about **$65 less (22% of $295)**, taking the same tokens at the five-minute price. A run that starts more than 5 minutes after the last pays to write its 17,000-token prefix again: under $0.10 a session, a few dollars a week. Claude Code 2.1.242 or newer reads the setting; the base image has 2.1.314.
 
-### 2. Each session gets only the tools it uses
+### 2. Readers get only the tools they use
 
-`worker.command` passes `--tools` with the built-in tools the stage needs: `Bash,Read,Write,Edit,Glob,Grep`, and `WebSearch` where the lane allows search. Every worker today is offered about 25 tools, among them `ScheduleWakeup`, `CronCreate`, `RemoteTrigger`, `PushNotification`, `SendMessage`, `Workflow` and `Agent`. In the week workers used Bash, Read and Write 4,957 times, `Agent` once and `ScheduleWakeup` once, both in T-014-1.
+For the stages whose job is fixed and narrow (read, recheck, explain), `worker.command` passes `--tools Bash,Read,Write,Edit,Glob,Grep`. Ticket stages (implement, repair, sabotage) keep Claude Code's full set, less the scheduling and messaging tools issue #55 blocks, because a ticket may need a tool no one foresaw (Andy, 19 December).
 
-This does what issue #55 asks (no reminders, no messages out) by naming what is allowed, not by keeping a list of what is not; a tool a new Claude Code adds is left out until airlock names it. It also shortens the prefix every call sends. It does not stop the lower-case `bash` calls: those name a tool that does not exist.
+Every session today is offered about 25 tools, among them `ScheduleWakeup`, `CronCreate`, `RemoteTrigger`, `PushNotification`, `SendMessage`, `Workflow` and `Agent`. In the week readers used only Bash, Read and Write. The allow-list keeps a tool a new Claude Code adds out of the readers' sessions until airlock names it, and shortens the prefix their calls send. It does not stop the lower-case `bash` calls: those name a tool that does not exist.
 
 ### 3. Readers are told the sandbox has no JSON Schema library
 
@@ -82,7 +82,8 @@ The turns `airlock report` shows come from the tool calls counted, not the closi
 
 ## Tests
 
-- `worker.command` with a lane of no `cache` setting passes `promptCacheTtl` `5m` and `--tools` with the stage's tools; with `cache: 1h` it passes `1h`.
+- `worker.command` with a lane of no `cache` setting passes `promptCacheTtl` `5m`; with `cache: 1h` it passes `1h`.
+- A read, recheck or explain stage passes `--tools` with the six tools; an implement stage passes no `--tools`.
 - `airlock check` refuses `cache: 2h`.
 - A trajectory with a tool result marked `is_error` and a call to an unknown tool gives a `session_finished` event with both counted.
 - `airlock spend` on a ledger with two models and both cache lives prints the right shares.
