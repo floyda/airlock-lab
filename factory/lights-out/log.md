@@ -703,3 +703,36 @@ airlock finding.
   reading $316,166; speed $58,690 (18% lost, was $137,089); shipping unread $45,936 (34% lost). Still wrong:
   never tidying under lights out gives 68 dark days at reputation 1 and $97,250 (neglect pays); the one on call is
   almost never woken (0.1 a game).
+
+## 19 December: draft 16, AI at the desk (slice 10)
+
+- Andy (18 Dec 07:52): people's desks should start from "how people use AI for software development ... the levels
+  of use". Draft 16 gives each person a `level` 0 to 3 in place of the company-wide `ai_assistant` effect.
+  Sources: Dan Shapiro, "The five levels: from spicy autocomplete to the software factory"
+  (https://www.danshapiro.com/blog/2026/01/the-five-levels-from-spicy-autocomplete-to-the-software-factory/,
+  summarised at https://simonwillison.net/2026/Jan/28/the-five-levels/): autocomplete, intern, junior pair,
+  developer as full-time reviewer, engineering team writing specs for agents, dark factory. Steve Yegge's eight
+  levels (Pragmatic Engineer newsletter): from no AI to many agents, with spec drift and review collapse at the
+  top. METR's 2025 trial (https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/): experienced
+  open-source developers were 19% slower with AI while believing they were 20% faster.
+- Choices, with the other reading of each:
+  (1) Four levels, not six: 0 none, 1 assistant as they type, 2 pairing with an agent, 3 writing down what is
+  wanted and letting agents build (Shapiro's 4 to 5 are the company's agents and lights out, already in the game).
+  (2) Level 1 adds speed for a junior only: a senior or the founder is no faster and still makes more mistakes
+  (METR). Other reading: everyone faster at level 1; rejected, it makes the first step free.
+  (3) A senior or the founder at level 3 is a lead: agents' draws get `LEAD_SHIFT` 10 while one is on staff
+  (Shapiro's "engineering team": humans write specs, agents build). A level-3 junior is faster but makes more
+  mistakes (shift 20) and is no lead: taste stays the seniors'. Other reading: lead per agent; rejected, harder
+  to follow.
+  (4) Levels come by a `train` card dealt each day while `ai_assistant` is built, naming people in turn
+  ((day) mod n of those below 3), no draw. Other reading: the player picks whom; rejected, cards have no
+  free-text choice. Cost `TRAIN_COST` 300.
+  (5) Existing cases: people get level 2 where `ai_assistant` is built (exactly draft 15's +1 speed and shift
+  10), else 0. Every answer changes (a new member), so the pass re-reads whole.
+- Operator's simulator, 90 days, 60 games: training when cash is at least 1,500: junior + senior careful $86,468
+  (10% lost; untrained $12,485); agents with people reading $324,810; lights out $195,925 (10% lost), and $122,353
+  with `LEAD_SHIFT` 0: the lead is what makes lights out pay. Untrained companies pay `ai_assistant`'s upkeep for
+  nothing, so styles that skip training lose more than on draft 15.
+- `chunk-29`: 65 inputs by a case writer. Its three questions settled in the draft: a lead counts whatever they
+  are doing; a lead fired by a move has gone, one made by a move counts at once; after a `train` card is removed
+  a new one can be dealt the same day end. Ticket T-018; its gate adds AC-19, AC-20 and AC-50.
