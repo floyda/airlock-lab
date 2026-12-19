@@ -690,3 +690,16 @@ airlock finding.
   writer; two of its questions settled in the draft (the one on call takes every call; a piece finished in the
   night works at once). Ticket T-017. Every last-hour case changes (a `night` item), so the pass needs a whole
   re-read, not recheck: about $35.
+- DRAFT 15 RESULT (18-19 Dec night, Andy 19:38: "after 11pm you can start the lights-out agreement and ticket
+  runs and push to the lights-out repos"): all 17 chunks agreed round 1, re-read whole ($38.14; holdouts PR 33,
+  1,176 scenarios, 49 criteria). Run on airlock bb1876e, kept there on purpose though PRs 56 and 57 merged
+  mid-evening. T-017-1 passed 43 of 43 ($1.18); `lights-out` pull request 26 merged (`main` `7bbc8e8`, page run
+  50422707344). The worker's unclear points: how long the page shows the night (it holds it three pauses); and a
+  night cost that takes cash below 0 (it ends the game, as part 8 would). Then the Mac moved to airlock `main`
+  `7ed5571` with Andy's OK ("yes you have my ok for the image rebuild"); base and lane images rebuilt. Manifest:
+  AC-11 and AC-27 `retired`, AC-24 and AC-25 `by_person` (holdouts PR 34). AC-19 and AC-20 have no hidden tests,
+  so ticket runs are refused until they do.
+- Bots on draft 15 (300 x 90): lights out with agents $157,399, 0% lost (was $38,467); agents with people
+  reading $316,166; speed $58,690 (18% lost, was $137,089); shipping unread $45,936 (34% lost). Still wrong:
+  never tidying under lights out gives 68 dark days at reputation 1 and $97,250 (neglect pays); the one on call is
+  almost never woken (0.1 a game).
