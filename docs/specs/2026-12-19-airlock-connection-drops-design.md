@@ -102,10 +102,10 @@ None needed. Lane files may set:
 
 ## Questions for Andy
 
-1. **How long to wait for the network before stopping?** I recommend 15 minutes, checked every 30 s. Longer than most drops; short enough that a dead line does not hold the run for hours.
-2. **How many reruns in one run?** I recommend 2, on their own count, paid from the run's own cost limit.
-3. **A ticket worker that drops: a fresh worker, or let it carry on?** I recommend a fresh worker now. Nothing new crosses, and it is the path a lost worker already takes. Carrying on in the same sandbox would keep its unsaved work, but needs one new fixed line to the worker ("the connection dropped; carry on"). We can add that later if drops turn out to be common.
-4. **A reader that writes no answers at all, for any reason: a disagreement, or a failed reader?** I recommend a failed reader: run it again once, then stop as `reader_failed`. Never compare it, never explain it. A reader that answered nothing has not read the spec differently; it has not read it.
+1. **How long to wait for the network before stopping?** Settled 20 December by Andy's yes: 15 minutes, checked every 30 s. Longer than most drops; short enough that a dead line does not hold the run for hours.
+2. **How many reruns in one run?** Settled 20 December by Andy's yes: 2, on their own count, paid from the run's own cost limit.
+3. **A ticket worker that drops: a fresh worker, or let it carry on?** Settled 20 December by Andy's yes: a fresh worker now. Nothing new crosses, and it is the path a lost worker already takes. Carrying on in the same sandbox would keep its unsaved work, but needs one new fixed line to the worker ("the connection dropped; carry on"). We can add that later if drops turn out to be common.
+4. **A reader that writes no answers at all, for any reason: a disagreement, or a failed reader?** Settled 20 December by Andy's yes: a failed reader. Run it again once, then stop as `reader_failed`. Never compare it, never explain it. A reader that answered nothing has not read the spec differently; it has not read it.
 
 ## Tests
 
