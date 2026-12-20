@@ -765,3 +765,10 @@ airlock finding.
   Business, https://github.com/features/copilot/plans), small against a developer's wage, so 50 a day against a
   junior's 120 was too dear. A numbers-only draft: old inputs stay valid; `chunk-30` adds four inputs at the new
   training price's edges. Ticket T-019; the bot's `TRAIN_COST` follows.
+- DRAFT 17 RESULT (20 Dec; Andy 08:37 standing OK "You have permission to run light out agreement and tickets runs
+  push to repo when needed within daily budget"): pooled recheck, all 20 chunks agreed round 1, 201 of 1,292 old
+  cases re-read plus `chunk-30` (holdouts PR 40), $15.99. T-019-1 passed 46 of 46, $0.22; `lights-out` pull request
+  28 merged (`main` `b125f1d`, page run 50612679558). Bots (300 x 90), draft 16 in brackets: careful junior + senior
+  97,191, 4 lost (11.7); agents with people reading 355,508, 3 lost (9.3); lights out with agents 222,841, 3.3 lost
+  (9.7); never train 11,369, 12.3 lost; seniors only 62.7 lost (74.7); speed 33 lost; shipping unread 59 lost.
+  Andy: "Looks about right, wouldn't want it to be too easy".
