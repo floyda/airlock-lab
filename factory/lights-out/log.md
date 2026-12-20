@@ -772,3 +772,46 @@ airlock finding.
   97,191, 4 lost (11.7); agents with people reading 355,508, 3 lost (9.3); lights out with agents 222,841, 3.3 lost
   (9.7); never train 11,369, 12.3 lost; seniors only 62.7 lost (74.7); speed 33 lost; shipping unread 59 lost.
   Andy: "Looks about right, wouldn't want it to be too easy".
+
+## 20 December: draft 18, running the tests (slice 11), and the sources on the page
+
+- Andy (20 Dec 23:06): "Can we look at CI compute and then loose ends overnight". 23:09: link the research from the
+  game, to show what he has been reading. Taken as: a "Why it works like this" panel on the page with every source
+  as a link, each piece and card linking to its own; the sources live in the spec (`SCREEN.md`, part C) so the
+  worker copies them; the page still fetches nothing. Rules of drafts 5 to 10 that rest on no reading are listed
+  there as first guesses, rather than given sources after the fact.
+- The rules and what each rests on (draft 18, section 5.14):
+  - The suite weighs `shipped` div 50, at most 20; each job the test room takes costs 30 x the weight to run, by
+    day and by night. Sources: Stripe, "Selective test execution at Stripe"
+    (https://stripe.dev/blog/selective-test-execution-at-stripe-fast-ci-for-a-50m-line-ruby-monorepo: about 1.2
+    million tests, running them all would take months of machine time); Uber, "Slashing CI costs at Uber"
+    (https://www.uber.com/blog/slashing-ci-costs-at-uber/: CI resource use down 53%).
+  - `test_selection` (a quarter of the cost). Sources: Meta, "Predictive test selection"
+    (https://engineering.fb.com/2018/11/21/developer-tools/predictive-test-selection/: a third of the dependent
+    tests run, over 99.9% of regressions still caught, test infrastructure twice as efficient); Stripe (about 5%
+    of tests run on average); Shopify, "Spark joy by running fewer tests"
+    (https://shopify.engineering/spark-joy-by-running-fewer-tests).
+  - `build_cache` (half the cost). Source: Uber, "How we halved Go monorepo CI build time"
+    (https://www.uber.com/blog/how-we-halved-go-monorepo-ci-build-time/).
+  - Flaky runs: chance 2 x the weight, at most 40; a flaky run is paid twice and lets a real fault through.
+    Sources: Google Testing Blog, "Flaky tests at Google and how we mitigate them"
+    (https://testing.googleblog.com/2016/05/flaky-tests-at-google-and-how-we.html: 1.5% of runs flaky, 16% of tests
+    with some flakiness, 84% of pass-to-fail changes involved a flaky test, so people rerun and stop believing
+    failures); "Where do our flaky tests come from?"
+    (https://testing.googleblog.com/2017/04/where-do-our-flaky-tests-come-from.html). `quarantine` stops it.
+- Choices, with the other reading of each:
+  (1) A flaky run lets a fault through. Other reading: the job stays in test an hour. Tried first on the
+  simulator: `quarantine` then made no difference (lights out $204k with it, $203k without). With the fault let
+  through it is worth about $28k to a lights-out company.
+  (2) The cost is taken at once, not in the day's bills. Other reading: a daily runner bill. Chosen: each run is
+  news, so the player sees it grow.
+  (3) The view lists the three pieces only once the suite weighs something (or one is offered, building or
+  built). Other reading: always fifteen. Chosen so that old cases' views stay as they were and only cases with
+  `shipped` of 50 or more change: about nine of 1,292 old inputs.
+- Operator's simulator, 60 games x 90 days, draft 17 in brackets: careful junior + senior $88,031, 5% lost
+  ($91,998, 3%), CI spend $3,987; agents with people reading $344,211, 0% ($347,239), CI $8,032; lights out
+  $206,744, 1% ($219,306), CI $9,573. Never building the three test pieces: $62,581, $270,138, $95,108, with CI
+  spend $33k, $72k and $97k. Without `quarantine` alone, lights out $178,184.
+- Cases: `chunk-31`, 50 inputs written by the operator with draws aimed by the simulator (inputs only); topic
+  `ci` for AC-51. AC-52 (the sources panel) is judged by Andy. Ticket T-020; the bot reports what the tests cost
+  and gains three styles that never build the test pieces.
