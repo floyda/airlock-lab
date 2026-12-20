@@ -736,3 +736,17 @@ airlock finding.
 - `chunk-29`: 65 inputs by a case writer. Its three questions settled in the draft: a lead counts whatever they
   are doing; a lead fired by a move has gone, one made by a move counts at once; after a `train` card is removed
   a new one can be dealt the same day end. Ticket T-018; its gate adds AC-19, AC-20 and AC-50.
+- DRAFT 16 RESULT (19-20 Dec; Andy 19 Dec 08:27 run line, then 20 Dec 00:03 "Today you may run lights out
+  agreement and ticket runs and push to the repo", job capped at $20): all 19 chunks agreed round 1, every case
+  read, no real disagreement (holdouts PR 38). chunk-19 handed back once because a reader lost the network
+  (EAI_AGAIN); rerun. Three runs died when the desktop app's Remote Control idle sweep stopped the Mac session
+  after 60 minutes without a new turn (remote-control.log 10:10, 17:23, 18:54); long Mac work now runs as a
+  detached job with a keep-alive check every 35 minutes. T-018-1 passed 46 of 46 (AC-19 and AC-20 judged for the
+  first time), $1.76; `lights-out` pull request 27 merged (`main` `c8279ee`, page run 50562367110). Worker's
+  unclear point: a train card naming someone already at the top level (not well formed by rule 20).
+- Bots on draft 16 (300 x 90), draft 15 in brackets: junior + senior careful 91,653 (58,030) but 11.7 lost (0);
+  agents with people reading 341,221 (315,287), 9.3 lost (0.3); lights out with agents 216,449 (157,785), 9.7
+  lost (0); never train 8,787, 22.3 lost; seniors only collapsed to 74.7 lost (37.3); no factory unchanged
+  (34,697, none lost). Richer but riskier wherever the factory is built. Likely cause, not yet tested:
+  `ai_assistant` keeps its upkeep of 50 a day but does nothing until people are trained, and the bot trains only
+  with 1,500 in hand. Neglect no longer pays: lights out without tidying 130,938 against 216,449 with it.
