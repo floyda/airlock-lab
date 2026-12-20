@@ -750,3 +750,18 @@ airlock finding.
   (34,697, none lost). Richer but riskier wherever the factory is built. Likely cause, not yet tested:
   `ai_assistant` keeps its upkeep of 50 a day but does nothing until people are trained, and the bot trains only
   with 1,500 in hand. Neglect no longer pays: lights out without tidying 130,938 against 216,449 with it.
+
+## 20 December: draft 17, cheaper AI assistant and training
+
+- Andy (20 Dec 08:26, "Sounds like a good plan") to: find why draft 16's careful companies go bust, then tune.
+  Operator's simulator, 200 games: the careful games lost go bust on days 13 to 27, having built nearly every piece
+  (upkeep about 340 a day against about 225 from users) with people still at level 0 or 1. Draft 15's
+  `ai_assistant` gave everyone speed at once; draft 16 makes that wait for training, and level 1 gives a senior or
+  the founder nothing (METR: experienced developers slower at first). The dip is meant; its depth is not.
+- Choice: `ai_assistant` upkeep 50 -> 20 and `TRAIN_COST` 300 -> 150. Simulator, 150 games x 90 days: careful
+  junior + senior 10% lost $91k -> 4% $95k; agents with people reading 10% $338k -> 2% $349k; lights out with
+  agents 12% $209k -> 4% $220k; seniors only 61% -> 46%. Other readings tried: upkeep 20 alone (8%, 6%, 8%);
+  training 150 alone (7%, 5%, 6%). Grounding: an AI coding seat is priced per user per month (GitHub Copilot
+  Business, https://github.com/features/copilot/plans), small against a developer's wage, so 50 a day against a
+  junior's 120 was too dear. A numbers-only draft: old inputs stay valid; `chunk-30` adds four inputs at the new
+  training price's edges. Ticket T-019; the bot's `TRAIN_COST` follows.

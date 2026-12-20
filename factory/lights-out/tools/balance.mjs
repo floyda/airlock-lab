@@ -21,7 +21,7 @@ const AGENT_LIMIT = 8;
 const people = (game) => game.staff.filter((s) => s.kind !== "agent").length;
 const agentsOn = (game) => game.staff.filter((s) => s.kind === "agent").length;
 const AGENT_FEE = 100;
-const TRAIN_COST = 300;
+const TRAIN_COST = 150;
 const { newGame, playHour } = await import(pathToFileURL(resolve(lib, "engine.js")).href);
 
 // A style of play: what to answer to each card. null leaves the card to run out.
