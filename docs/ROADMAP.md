@@ -61,7 +61,7 @@ Each piece gets its own design doc in `specs/`, written just before it is built.
 - the sandbox proof again, after piece 4 merges (it ran against an image already holding the coming release's harness);
 - the 16 agreed issuer cases held back until a harness match can check one member of a JSON document (a refusal's code);
 - the tests for the service `licence-signd`, which need a harness that can run and reach a long-lived program;
-- the judge stage, and with it the judge's model family (still an open decision below);
+- a model review of error messages and API shape, and its model family (still an open decision below; not `airlock judge`);
 - an open question with the owner: a clause on how nesting levels are counted, and two boundary cases that would follow from it.
 
 **Piece 5, slice A (done 2026-12-08).** Each product was written by a worker in one run from one ticket and merged: `licence-verifier` (15 criteria, 185 of 185 hidden scenarios, $0.41) and `licence-issuer` (7 criteria, 105 of 105, $0.52). The joint lane passed on the two base branches: 206 of 206 scenarios, a licence the Rust side issued checked by the Python side. Of what piece 5a owed: the sandbox proof is paid (496 scenarios, 0 problems, on airlock `cee4bc1`), the 16 held-back issuer cases are generated, and the nesting question is closed in the specification (`87cdc38`). Because nothing failed, the feedback loop was then exercised on an ambiguous copy of the specification; that led to two changes in airlock the same day (counts to the worker, stop when stuck, hand back as a draft: `9871beb`; `airlock feedback`: `c2608ed`). The findings, what is not proven and what to settle before production use are in `spikes/2026-12-08-piece5-licence-demo.md`.
@@ -94,9 +94,23 @@ Each piece gets its own design doc in `specs/`, written just before it is built.
 
 **Third worked example (under way).** `lights-out`, a software-factory management game, one page in TypeScript, driven ticket by ticket by an operator session. Design: `specs/2026-12-12-third-worked-example-game-design.md`; log: `factory/lights-out/log.md`.
 
-**Next.** A trial of `recheck` on the game's history (under way, 14 December). Then tag 0.4.0 and run the demo again. Proposed: a browser in the worker's dev image (design PR 37).
+**Since 0.4.0 (14 to 20 December).** airlock 0.4.0 was tagged on 14 December. Built and merged after it, each from a design note in `specs/` (not yet in a release):
 
-**Next slice (from 8 December).** The service `licence-signd` (a harness that can start and reach a long-lived program); the judge stage and its model family; a worker that can stop and say the specification does not decide something; repository guidelines supplied by the project, with an optional lint stage; feedback read from an issue tracker.
+| What | airlock PR |
+|---|---|
+| The gateway needs the network's certificate authority too (docs) | 49 |
+| Meter install finds the gateway's real config; a stage with no model call answered is a fault (`model_unreachable`) | 50 |
+| An agreement lane may raise the case limit (`case_kb`, `chunk_kb`) | 51 |
+| The harness ends each scenario's accept thread, so over 1,024 scenarios run | 54 |
+| Carried gate (hidden tests as a regression suite), project CI decides by default, `airlock judge`, stubs before a ticket is judged (`airlock stubs`), the recheck sample, `carried_suspect` | 56 |
+| Second look at split cases (`relook`), saboteurs (`sabotage`), person verdicts (`airlock judged`), pooled reading | 57 |
+| Scheduling and messaging tools off for every worker (issue 55) | 58 |
+| Session costs: the five-minute cache, readers' tool list and reader image, `airlock spend` by stage | 59 |
+
+**Next.** A docs pass over all of the above (airlock PR 60); when to release them as 0.5.0 is open. The game's slices go on back to back.
+
+
+**Next slice (from 8 December).** The service `licence-signd` (a harness that can start and reach a long-lived program); a model review of error messages and API shape, and its model family; a worker that can stop and say the specification does not decide something; repository guidelines supplied by the project, with an optional lint stage; feedback read from an issue tracker.
 
 The machinery (pieces 2 to 4) is finished on a **toy project** before the demo resumes, so airlock is never tuned to the demo. The toy lives in `airlock/examples/toy/`; piece 3 gives it its own small repo and tickets.
 
@@ -166,12 +180,22 @@ The machinery (pieces 2 to 4) is finished on a **toy project** before the demo r
 | 2026-12-13 | In the cloud, the **engine's git tests skip with their reason** on an old git; no setup script installs a newer one (Andy declined it). |
 | 2026-12-13 | A new product's repository gets **full scaffolding** (static analysis, hooks, formatting, spelling) before its first ticket. |
 | 2026-12-13 | Andy's choices on the open items after the two demos, listed under "Next" above; a ticket's scope is a runbook rule plus a report line, not a lane setting. |
+| 2026-12-14 | **airlock 0.4.0** tagged; release notes live in airlock's `CHANGELOG.md`, one section per version-bump pull request. |
+| 2026-12-14 | After a spec edit, **only the cases the change could alter are agreed again** (`recheck`); airlock decision 18. |
+| 2026-12-16 | **A ticket is judged on what earlier tickets delivered** too: the hidden tests are a regression suite; airlock decision 19. |
+| 2026-12-16 | **The project's own CI decides a pass** on GitHub and GitLab unless the lane says otherwise. |
+| 2026-12-16 | **`airlock judge`** judges a commit with the hidden tests and no worker, and runs after every scenarios stage; airlock decision 20. |
+| 2026-12-16 | **New hidden tests are tried against stubs** before a ticket is judged on them, and a ticket lane refuses to start without it; airlock decision 21. |
+| 2026-12-16 | **A sample of what recheck carries is read again**; airlock decision 22. |
+| 2026-12-18 | **A ticket that fails only on carried tests stops** for the owner (`carried_suspect`); airlock decision 23. |
+| 2026-12-18 | **Split cases get a second look** (`relook`); **saboteurs** try to break a passed attempt (report only); **person verdicts** are kept in the ledger; **every stale chunk is read in one pool**; airlock decisions 24 to 27. |
+| 2026-12-19 | **Model sessions ask for the five-minute cache**; readers get only their tools and a reader image; airlock decision 28. |
 
 ## Open decisions
 
 | Decision | Needed by |
 |---|---|
-| Judge model family (used only for error-message quality and API shape) | Piece 5, next slice |
+| A model that reviews error-message quality and API shape, and its model family (once called "the judge stage"; not `airlock judge`, which runs hidden tests with no model) | Piece 5, next slice |
 | How the compiler cache is shared between sandboxes | Carried forward on 8 December 2026 with numbers: a cold Rust build of the issuer takes 12 to 14 seconds with nothing shared. Decide when a product's cold build passes a few minutes |
 | Whether a third reader, or an ambiguity planted on purpose, should check the readers | Parked by Andy on 13 December |
 | Whether the scratch repo `licence-verifier-thin`, its lanes and the ambiguous specification are kept as a regression example | Andy |
