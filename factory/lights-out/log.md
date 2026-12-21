@@ -841,3 +841,41 @@ airlock finding.
   (upkeep about 350 a day by day 20); a bot choice, left for the player to learn.
 - Cases: `chunk-32`, 26 inputs (operator, draws aimed by the simulator); topic `rotting` for AC-53; AC-41's
   wording now says "by day". Ticket T-021.
+
+## 21 December: draft 20, every rule with a source (pay, hiring, notice)
+
+- Andy (21 Dec 07:04): "anything without research or a source we need to do that retrospectively". SCREEN's
+  part C had a row C9 "First guesses": pay, hiring, letting people go, morale, traits, incidents, servers,
+  tests, reputation. Each was looked up; most held, four numbers did not.
+- Changed, with sources:
+  (1) Senior wage 300 -> 210, junior stays 120: ITJobsWatch UK medians, junior developer £43,250, senior
+  £74,999, a ratio of 1.73 (https://www.itjobswatch.co.uk/jobs/uk/junior%20developer.do and
+  .../senior%20developer.do). The old ratio was 2.5. Other reading: keep 300 for "seniors cost more than pay"
+  (recruiting, retention). Not chosen: hiring cost is its own number below.
+  (2) `HIRE_FEE` 300 -> 1200: SHRM puts the average cost per hire near $4,700
+  (https://www.shrm.org/topics-tools/news/talent-acquisition/real-costs-recruitment), about 20 junior days; 300
+  was about 8 times too cheap. 1200 is half of that (5 junior days at the game's wage scale x 2), listed as
+  kinder than life. Other readings: the full ~2,500 (simulator: 60% of games lost, juniors almost never hired);
+  keep 300 and call it a simplification. Card put to Andy; built on his recommended option meanwhile.
+  (3) `SEVERANCE_DAYS` 2 -> 5: GOV.UK, one week's statutory notice for one month to two years of service
+  (https://www.gov.uk/dismissal/notice-periods-payments); a working week is 5 days.
+  (4) `START_CASH` 3000 -> 4500: not research, a game choice so a careful founder can still afford the first
+  hire at the dearer fee. Listed in C15.
+- Kept, with sources now in SCREEN part C (C9 to C14): rent (CoworkingCafe UK dedicated desk £248 a month);
+  morale and leaving after a layoff (Graziotin et al. on unhappy developers, arXiv 1701.05789 and 1707.00432;
+  Leadership IQ, 74% of survivors less productive; Trevor and Nyberg, 56% more likely to quit); traits (SEI
+  "Programmer Moneyball"); incidents, monitoring, rollbacks, postmortems, on call (SRE book ch 6, 15; Google CRE;
+  PagerDuty; ITIC 2024; New Relic 2024; The Fast Mode on brownouts); servers (SaaStr, hosting 5-10% of revenue,
+  the game runs about 6%; SRE ch 21, 22); tests and the build server (Nagappan et al., TDD at Microsoft; Hilton
+  et al. on CI; McIntosh et al. MSR 2014 on review coverage); the reading bot (Google, ML resolves about 52% of
+  review comments); reputation (Xurrent; Zendesk).
+- New row C15 "Where the game is kinder than life": seniors twice a junior's speed; full speed from the day of
+  hire (Google's onboarding research says months); `HIRE_FEE` half the average; start cash a game choice.
+  AC-52 names it.
+- Simulator, 40 games x 90 days, all four changes: careful junior + senior $100,669, 0% lost; hire-everyone 47%
+  lost; agents with people reading $353k; lights out $231k; seniors only 12% lost; one senior + agents 0%;
+  never reading 25%; speed over care 32%. Senior 210 with start 3000: careful J+S 15% lost, hence (4).
+- Cases: `chunk-33`, 10 inputs (operator): hiring at cash 1199, 1200, 1201, views at 1199 and 1200, firing a
+  senior and a junior, last-hour pay with seniors. Topics hire, fire, view, pay. Old inputs keep their answers
+  except where they hire, fire or pay a senior; the pooled recheck finds those. Ticket T-022; the bot report gains
+  a "people woken on call" line.

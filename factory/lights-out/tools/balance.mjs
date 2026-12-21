@@ -14,7 +14,7 @@ if (!lib) {
 const SEEDS = Number(seedsArg ?? 200);
 const DAYS = Number(daysArg ?? 30);
 const HOURS = DAYS * 8;
-const HIRE_FEE = 300;
+const HIRE_FEE = 1200;
 const BONUS = 200;
 const STAFF_LIMIT = 8;
 const AGENT_LIMIT = 8;
@@ -128,7 +128,7 @@ function playOne(seed, answer) {
     opened: 0, complaints: 0, incidentHours: 0, mended: 0, queueSum: 0, queueMax: 0, reviewSum: 0, idle: 0,
     staffHours: 0, left: 0, dark: 0, lit: 0, bestDark: 0, staff: 0, pieces: 0, servers: 0, lowMorale: 0,
     wages: 0, upkeep: 0, serverBill: 0, faultsFound: 0, moves: 0, repSum: 0, repEnd: 0, agents: 0, people: 0, driftSum: 0, driftEnd: 0, tidied: 0, chores: 0, cleared: 0, usersEnd: 0, usersMax: 0, subs: 0,
-    touched: 0, agentsDay: 0, botDay: 0, darkFocusHours: 0, levelEnd: 0, leadDay: 0, trained: 0, ciCost: 0, flaky: 0,
+    touched: 0, agentsDay: 0, botDay: 0, darkFocusHours: 0, levelEnd: 0, leadDay: 0, trained: 0, ciCost: 0, flaky: 0, woken: 0,
   };
   while (game.status === "playing" && m.hours < HOURS) {
     const spent = { hired: 0, added: 0, cash: 0, kinds: new Set() };
@@ -162,6 +162,7 @@ function playOne(seed, answer) {
       else if (n.what === "subs") m.subs += n.cash;
       else if (n.what === "cleared") m.cleared += 1;
       else if (n.what === "ran") m.ciCost += n.cost;
+      else if (n.what === "woken") m.woken += 1;
       else if (n.what === "flaky") {
         m.ciCost += n.cost;
         m.flaky += 1;
@@ -251,6 +252,7 @@ for (const [name, answer] of Object.entries(STYLES)) {
     "staff, pieces, servers at the end, mean": [r(mean(col("staff"))), r(mean(col("pieces"))), r(mean(col("servers")))],
     "moves made, mean": r(mean(col("moves"))),
     "money spent running the tests, mean; flaky runs, mean": [r(mean(col("ciCost"))), r(mean(col("flaky")))],
+    "people woken on call, mean": r(mean(col("woken"))),
     "levels trained, mean; people's level at the end, mean; first day with a lead, middle of those that had one": [r(mean(col("trained"))), r(mean(col("levelEnd"))), at(col("leadDay").filter((d) => d > 0).concat([0]), 0.5)],
     "reputation: mean over the game, and at the end tenth, middle, ninetieth": [r(mean(games.map((g) => g.repSum / g.hours))), at(col("repEnd"), 0.1), at(col("repEnd"), 0.5), at(col("repEnd"), 0.9)],
   };
