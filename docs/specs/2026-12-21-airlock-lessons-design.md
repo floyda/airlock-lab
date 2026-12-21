@@ -1,6 +1,6 @@
 # airlock: lessons that reach every later worker
 
-Proposed on 21 December 2026, from [floyda/airlock#66](https://github.com/floyda/airlock/issues/66). **Not yet approved.** It widens what crosses to a worker: one owner-written file joins the ticket worker's prompt. So it needs Andy's agreement by name before any build.
+Proposed on 21 December 2026, from [floyda/airlock#66](https://github.com/floyda/airlock/issues/66). **Not yet approved.** It widens what crosses to a worker: one owner-written file joins the ticket worker's prompt. So it needs Andy's agreement by name before any build. Andy gave his answers to the choices on 21 December; merging this note is his agreement.
 
 The idea came from comparing airlock with AWS Kiro Crew, where a correction becomes a lasting lesson. Kiro writes its lessons itself. Here only the owner does, because a lesson must never carry hidden-test detail.
 
@@ -51,30 +51,47 @@ A run whose lessons file is refused stops as `misconfigured` before any worker s
 
 `prepare` records `lessons_hash` (sha256 of the text, or `null`). `airlock report` and the dashboard show "lessons: <first 12 of the hash>". So a change in pass rate can be set against a change in the lessons. The text itself stays out of exports and notifications.
 
-### 5. Suggested lessons, counted with no model
+### 5. Suggested lessons: counted with no model, drafted by a model
 
-Andy prefers checks to be part of the graph, not extra commands. So when a ticket run ends, the runner adds one host-side step with no model. It reads the lane's ledger and writes `.airlock/lessons-suggested.md`, listing what has happened on **two or more tickets** of the lane:
+Andy prefers checks to be part of the graph, not extra commands. So a ticket lane with `lessons` gets two more steps when a run ends. Neither changes how the run ended.
+
+**Counting, with no model.** The runner reads the lane's ledger and looks for what has happened on **two or more tickets** of the lane:
 
 - the same failed CI step (the step name already crosses);
 - the same refusal of a commit (`repo_refused`: a refused word, a protected path, a workflow change);
 - a first attempt whose build failed;
 - the same fault kind ending an attempt;
-- the owner's feedback text of any round, word for word, since the owner wrote it already.
+- the owner's feedback text of any round, since the owner wrote it already.
 
-Each item says how many tickets and which runs. The owner adopts one by writing it into the lessons file in their own words. Nothing is copied over by airlock. The dashboard shows the count of suggestions, and `airlock report` lists them. They never cross to a worker on their own.
+**Drafting, by a model.** When the count finds a repeat it has not drafted for before, a `draft_lessons` stage runs once. It is one worker, like the explainer: the lane's `lessons.model`, in a fresh sandbox from airlock's reader layer, with the lane's credential, no web search or fetch, and the six tools a reader has. Its sandbox holds:
 
-The `fix-agreement-spec` skill shows the pattern. A new skill, `add-lesson`, shipped with `airlock skills`, can help the owner turn a suggestion into a short lesson and run `airlock check`.
+- the repeats the count found, each with its runs;
+- for each of those runs, the worker's closing summary and what crossed to the worker after each attempt (the same words `crossing.py` gave it: verdicts, counts, the build log's tail, the failed CI step);
+- the owner's feedback on those runs;
+- the current lessons file.
 
-## Choices for Andy
+Nothing else: no hidden test, no scorecard, no spec, no trajectory beyond what crossed. So the drafter knows nothing a worker was not told. It is told, in a fixed prompt (`prompts/draft_lessons.md`), to write at most five short lessons, each a plain instruction on how to work on this project, each with the runs it comes from, and never a test's name, an expected result or a criterion id.
 
-1. **Where lessons live.** A host file named by the lane (recommended), or a file inside the spec folder, which is simpler but makes every chunk stale and reaches readers.
-2. **How suggestions are made.** Counted from the ledger with no model (recommended for now). Or also a host-side model that reads workers' trajectories and drafts lessons, like the explainer. That costs money every run and needs its own note.
-3. **Readers.** Lessons reach ticket workers only (recommended), or readers too.
-4. **Size.** 4 KB (recommended), about 40 short lessons.
+Its draft goes to `.airlock/lessons-suggested.md`, at most 8 KB, scanned for the credential and put through the same hidden-test guards as the lessons file (section 3). A draft that fails a guard is not written, and the stage records why in fixed words. Its cost counts towards the run's `ticket_usd`, and the stage is skipped when less than `lessons.usd` (default $0.30) is left. A repeat is drafted once; it is drafted again only when it happens on a further ticket.
+
+**The owner decides.** The owner adopts a draft by copying it into the lessons file, in their own words or as written. airlock never copies anything there. `airlock report` and the dashboard show that suggestions are waiting and how many. They never cross to a worker on their own. A new skill, `add-lesson`, shipped with `airlock skills`, can help the owner edit a suggestion and run `airlock check`.
+
+The lane file:
+
+```
+lessons: {file: lessons.md, model: claude-sonnet-5-5, usd: 0.30}
+```
+
+## Andy's answers (21 December)
+
+1. **Where lessons live:** a host file beside the lane file, not in the spec.
+2. **How suggestions are made:** counted with no model, then drafted by a model (section 5).
+3. **Who gets them:** ticket workers only.
+4. **Size:** 4 KB.
 
 ## Out of scope
 
-- Lessons that airlock writes, adopts or retires by itself.
+- Lessons that airlock adopts or retires by itself. A model only drafts; the owner adopts.
 - Lessons shared between lane files on different machines.
 - Lessons for agreement readers.
 
@@ -88,7 +105,11 @@ Unit tests, written first, with test names as sentences:
 - a lessons file inside the spec folder or the hidden tests is refused;
 - a reader's, checker's, explainer's and saboteur's prompts are unchanged;
 - `prepare` records the lessons hash, and a changed file changes it;
-- the same failed CI step on two tickets is suggested, and on one ticket is not;
-- owner feedback appears among the suggestions word for word, and the suggestions file never reaches a sandbox.
+- the same failed CI step on two tickets starts the drafter, and on one ticket does not;
+- the drafter is given the repeats, summaries, crossed words and feedback, and no hidden test, scorecard or spec;
+- a draft that names a criterion id or quotes a hidden test is not written;
+- the drafter is skipped when less than its cap is left of the run's limit, and its cost counts towards it;
+- a repeat already drafted is not drafted again until it happens on a further ticket;
+- the suggestions file never reaches a worker's sandbox.
 
 Then the default suite, `check_generic` and `check_docs`. `docs/clean-room.md` and the "What may cross to a worker" list in `docs/interfaces.md` gain the lessons block.

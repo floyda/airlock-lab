@@ -12,17 +12,21 @@ airlock already knows everything that waiting needs. `control._awaiting_review` 
 
 ## The change
 
-### `airlock run --follow`
+### `airlock run` follows by default
 
-Andy prefers no new command that has to be remembered. So this is a flag on `run`, the command already in use:
+Andy prefers no new command or flag that has to be remembered. So following is what `airlock run` does:
 
 ```
-airlock run --lane game --follow
+airlock run --lane game          # runs, then waits and runs the next, until something needs a person
+airlock run --lane game --once   # one run, as today
+airlock run --lane game T-007    # a named ticket is one run, as today
 ```
 
-With `--follow`, after each run ends, `run` decides what to do next with no model:
+`--once`, and naming a ticket or a chunk, keep today's behaviour and exit statuses. `resume` and `feedback` carry on one run, as today, and do not follow.
 
-| How the last run ended | What `--follow` does |
+When it follows, after each run ends, `run` decides what to do next with no model:
+
+| How the last run ended | What `run` does next |
 | --- | --- |
 | Passed, pull request open | Waits. Asks the forge every 60 seconds whether the pull request is merged or closed (`forge.pr_state`, as `lane_held` does). Then starts the next ticket with no run yet. |
 | Passed on a lane with no pull request to wait for (local forge merged, joint lane) | Starts the next ticket at once. |
@@ -32,14 +36,17 @@ With `--follow`, after each run ends, `run` decides what to do next with no mode
 | Stopped as `usage_limit` | Waits 30 minutes, then resumes the same run. After 12 such waits in a row it ends. |
 | No ticket left | Ends. |
 
+When it ends, it exits with the status of the last run it made (0 passed, 1 failed, 2 stopped or could not start), and 0 when it ended because no ticket was left or it was asked to stop.
+
 It never merges anything. Merging stays with the person, or with an operator they have allowed to merge.
 
-The longest it waits for one pull request is 24 hours. Then it ends with `follow_ended`, reason `waited_too_long`.
+The longest it waits for one pull request is the lane's `budgets.follow_hours`: 1 to 168, 24 when left out. Then it ends with `follow_ended`, reason `waited_too_long`, and a later `airlock run` picks up where it left off.
 
 ### Stopping it
 
 - Ctrl-C ends it at once; a run in flight is closed as `run` closes it today, and `airlock resume` carries it on.
-- A file `.airlock/stop-follow-<lane>` ends it after the run in flight, or at once while it is waiting. The dashboard's lane row gets a "stop following" button that writes that file. The owner can stop it from a phone through the dashboard, with no terminal.
+- `airlock stop --lane NAME` ends it from another terminal: after the run in flight, or at once while it is waiting. `--now` also stops the run in flight, which `airlock resume` carries on later. `stop` writes `.airlock/stop-follow-<lane>`, which the follower reads, so the two need not share a terminal. It prints whether a follower was found.
+- The dashboard stays read-only. It shows that a lane is following, and the `airlock stop` line to paste.
 
 ### What the person sees
 
@@ -47,43 +54,49 @@ The longest it waits for one pull request is 24 hours. Then it ends with `follow
 - `follow_ended`, when it ends, with a reason code from a fixed list: `handed_back`, `failed`, `stopped`, `no_ticket_waiting`, `waited_too_long`, `asked_to_stop`, `forge_unreachable`.
 - The dashboard shows the lane as "following: waiting for PR #N to merge" or "following: running T-007". This comes from a small status file, `.airlock/follow-<lane>.json`, that the follower rewrites at each change. It is not a run, so it is not in the ledger. Each run it starts is in the ledger as today.
 
-Only one follower per lane: a second `run --follow` on the same lane is refused with `run_still_going`, as a second runner on one run is.
+Only one follower per lane: a second `airlock run` on the same lane is refused with `run_still_going`, as a second runner on one run is.
 
 ### Running it on the Mac
 
 The follower is a plain process. The Claude session that starts it can end. It needs no model and no session wake-ups. `docs/operating.md` gets one zsh line to start it in the background with its output in a log file:
 
 ```
-nohup airlock run --lanes factory/game/lanes.yaml --lane game --follow > .airlock/follow-game.log 2>&1 &
+nohup airlock run --lanes factory/game/lanes.yaml --lane game > .airlock/follow-game.log 2>&1 &
 ```
 
 The meter, the daily limit and every lane budget still apply to each run it starts.
 
-## Choices for Andy
+## Andy's answers (21 December)
 
-1. **Where it lives.** A flag on `airlock run` (recommended), or a lane-file setting `follow: true` that every `run` obeys.
-2. **Limits.** Waiting out `usage_limit` and `daily_limit` and then resuming (recommended), or ending at either and leaving the resume to a person.
-3. **Longest wait for a merge.** 24 hours (recommended), or no limit.
-4. **Stop button on the dashboard.** Yes (recommended): the dashboard writes only the stop file. Or no, if the dashboard should stay read-only.
+1. **Where it lives:** following is the default of `airlock run`; `--once` gives one run.
+2. **Limits:** wait out `usage_limit` and `daily_limit`, then carry on.
+3. **Longest wait for a merge:** 24 hours by default, set per lane with `budgets.follow_hours`.
+4. **Stopping:** the dashboard stays read-only; `airlock stop` stops a follower.
+
+## What changes for people already using `airlock run`
+
+A script or operator session that runs `airlock run --lane X` and expects it to return after one run must add `--once`. The game's and the parcel demo's runbooks are updated in the same pull request as the build. `docs/operating.md` says it in its first line about `run`.
 
 ## Out of scope
 
 - Merging. airlock never merges.
-- Starting runs from a webhook or a schedule. `--follow` covers the waiting; a schedule can be added later if one is needed.
+- Starting runs from a webhook or a schedule. Following covers the waiting; a schedule can be added later if one is needed.
 - Following several lanes in one process. Start one follower per lane.
 
 ## Testing
 
 Unit tests, written first, with test names as sentences, using the `local` forge and the fake model:
 
+- `airlock run --lane` with no ticket follows, and `--once` or a named ticket gives one run with today's exit status;
 - after a passed run, a follower waits while the pull request is open and starts the next ticket once it is merged;
 - a closed pull request lets the next ticket start too;
 - a handed-back or failed run ends the follower with that reason, and starts nothing;
 - a run stopped by the daily limit is resumed once the day turns, with a fake clock;
 - a run stopped by the usage limit is resumed after the wait, and the follower ends after twelve waits in a row;
-- the stop file ends the follower while it waits, and after the run in flight while one runs;
+- `airlock stop` ends the follower while it waits, and after the run in flight while one runs; `--now` stops the run in flight too;
+- `budgets.follow_hours` outside 1 to 168 is refused;
 - a second follower on the same lane is refused;
-- a follower that has waited 24 hours ends with `waited_too_long`;
+- a follower that has waited its lane's hours ends with `waited_too_long`;
 - each new notification kind holds exactly its named fields;
 - an agreement lane's follower runs the pool again while chunks are not agreed, and ends when all are.
 

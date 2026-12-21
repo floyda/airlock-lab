@@ -56,11 +56,11 @@ To check a ledger against a copy, `airlock check --head HASH` says whether that 
 
 On first open, a ledger with no `chain` table gets one. Its first link covers every existing row, in `runs` then `events` order, as one hash. So a ledger upgraded today is checked from today. `airlock report` says "chain starts at <time>" so nobody reads more into older rows than the chain proves.
 
-## Choices for Andy
+## Andy's answers (21 December)
 
-1. **A broken chain stops runs.** Yes (recommended): runs trust the ledger for the carried gate and budgets. Or no: show a warning and carry on.
-2. **Signing.** Hashes and copies of the head only (recommended for now). Or also sign the head with the owner's SSH key (`ssh-keygen -Y sign`) at the end of every run. A key on the same machine adds little against someone with access to that machine, and it adds a step to set up.
-3. **The head in notifications.** Yes (recommended): it costs one field and gives a copy outside the machine for free.
+1. **A broken chain stops runs:** yes. The carried gate and the budgets trust the ledger, so a run on a changed ledger would be held to the wrong record.
+2. **Signing:** hashes and copies of the head only.
+3. **The head in notifications:** yes.
 
 ## Out of scope
 
