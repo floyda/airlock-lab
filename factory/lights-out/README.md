@@ -38,12 +38,23 @@ The operator adds up each day's and week's spend from `airlock report`, since ai
    in flight.
 3. `mkdir -p ../lights-out-holdouts/answers`.
 
+## A ticket run
+
+Run from `../airlock`. `uv run airlock run --lanes ../factory/lights-out/lanes.yaml --lane lights-out` runs the next
+ticket, waits with no model for its pull request to be merged, and starts the one after, until something needs a
+person. No session need stay awake for the waiting. Add `--once` for one run.
+
+`uv run airlock stop --lanes ../factory/lights-out/lanes.yaml --lane lights-out` ends it after the run in flight. One run
+at a time on the Mac: a lane being followed starts its next run by itself, so stop it before starting another lane's.
+
 ## An agreement run, step by step
 
 Run from `../airlock`.
 
-1. `uv run airlock run --lanes ../factory/lights-out/lanes.yaml --lane lights-out-agree` takes the next chunk with
-   no passed run. Two readers in turn, then `compare`, then, once the chunk is agreed, `scenarios`.
+1. `uv run airlock run --lanes ../factory/lights-out/lanes.yaml --lane lights-out-agree --once` takes every chunk
+   not yet agreed, as one run. Without `--once`, airlock reads any chunk still not agreed when that run ends, waits
+   out the usage limit and the daily limit, and ends when a chunk is handed back. Two readers in turn, then
+   `compare`, then, once a chunk is agreed, `scenarios`.
 2. **Agreed**: the answers are in `../lights-out-holdouts/answers/<chunk>/<run id>/agreed.json` and the chunk's
    hidden tests are written. Commit both in `lights-out-holdouts`.
 3. **Handed back**: read `explanation-<round>.md` and `disagreements-<round>.json`. For each case decide whether a

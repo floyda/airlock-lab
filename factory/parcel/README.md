@@ -38,10 +38,10 @@ Every step that starts a sandbox or spends is Andy's go-ahead. Run from `../airl
    Then empty `../factory/parcel/notifications.jsonl`.
 3. Open the live dashboard, then run the first chunk:
    ```
-   uv run airlock run --lanes ../factory/parcel/lanes.yaml --lane parcel-agree
+   uv run airlock run --lanes ../factory/parcel/lanes.yaml --lane parcel-agree --once
    ```
-   Each run takes the next chunk with no passed run, `chunk-01` first. Two readers in turn (Sonnet 5.5, then Opus
-   5.5), then `compare`, then, once the chunk is agreed, `scenarios`: it writes one hidden test for each case to
+   One run takes every chunk not yet agreed; name a chunk (`chunk-01`) to take that one alone. Two readers
+   in turn (Sonnet 5.5, then Opus 5.5), then `compare`, then, once the chunk is agreed, `scenarios`: it writes one hidden test for each case to
    `../parcel-holdouts/holdouts/scenarios/answers--<chunk>--<case>.yaml` from the template
    `../parcel-holdouts/cases/scenarios.yaml`, with no model. Budget: $5 a chunk over every round, hard cap $7.50 at
    the meter.
@@ -88,12 +88,12 @@ step that starts a run or pushes is Andy's go-ahead.
 3. From `../airlock`: `uv run airlock check --lanes ../factory/parcel/lanes.yaml`, then
    `uv run airlock images --lanes ../factory/parcel/lanes.yaml --lane parcel`, then `check` again. It should say
    nothing is wrong, and its notes should say pipelines are on for the project.
-4. Open the dashboard, then `uv run airlock run --lanes ../factory/parcel/lanes.yaml --lane parcel` runs `P-001`.
+4. Open the dashboard, then `uv run airlock run --lanes ../factory/parcel/lanes.yaml --lane parcel --once` runs `P-001`.
    Expected: at least one repair round, from a hidden criterion or the pipeline. A pass opens a merge request on a
    `feature/P-001-1` branch, titled `P-001: Price one parcel`, with a plain body and the size line (the review
    size is 400 added lines). Check that nothing in the branch, its commits or the merge request names the tool.
-5. Merge the merge request on GitLab (Andy), then run again for `P-002` on the merged base: a second, smaller merge
-   request.
+5. Merge the merge request on GitLab (Andy), then run the same line again for `P-002` on the merged base: a
+   second, smaller merge request.
 6. Then `airlock-harness mutants` with the good build and two or three broken builds, each named for the criterion
    it breaks, and `airlock export` of each run, to keep as replays.
 

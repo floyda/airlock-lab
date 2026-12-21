@@ -5,7 +5,7 @@
 # commit can change them. Run these from airlock/, with --lanes ../factory/lanes.yaml:
 #   airlock check  --lanes ../factory/lanes.yaml                  what is still missing
 #   airlock images --lanes ../factory/lanes.yaml --lane verifier  build a lane's images from its base branch (or issuer, system)
-#   airlock run    --lanes ../factory/lanes.yaml --lane verifier  run the lane's next ticket (or issuer; system runs the two together)
+#   airlock run    --lanes ../factory/lanes.yaml --lane verifier  run the lane's tickets, waiting for each merge; --once is one run (or issuer; system runs the two together)
 version: 1
 lanes:
   verifier:
