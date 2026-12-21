@@ -29,10 +29,14 @@ const { newGame, playHour } = await import(pathToFileURL(resolve(lib, "engine.js
 // staff, and care until then. `agents` is true to add every agent offered; left out, the card runs out.
 // `tidy` is true to take every tidy-up offered; left out, the card runs out.
 // `train` is the cash kept in hand before a train card is taken (draft 16); left out, 1500; false never trains.
+// `tokens` says how the agents are run (draft 22): settings, or a function of the game that gives them; left out,
+// the large model, steady, with a budget too high to matter. `posts` is what to act on when the queue is short:
+// "rival" (left out), "all" or "none".
+const RUN = { model: "large", pace: "steady", budget: 100000 };
 const TEST_PIECES = ["test_selection", "build_cache", "quarantine"];
 
-function style({ hire, build, ship, focus, bonus, rent, agents, tidy, train = 1500, skipPieces = null }) {
-  return (game, card, spent) => {
+function style({ hire, build, ship, focus, bonus, rent, agents, tidy, train = 1500, skipPieces = null, tokens = RUN, posts = "rival" }) {
+  const answer = (game, card, spent) => {
     if (card.kind === "applicant") {
       const room = people(game) + spent.hired < STAFF_LIMIT && game.cash - spent.cash >= HIRE_FEE;
       if (hire === "leave") return null;
@@ -86,9 +90,19 @@ function style({ hire, build, ship, focus, bonus, rent, agents, tidy, train = 15
       return build ? "build" : "skip";
     }
     if (card.kind === "server") return rent === "leave" ? null : rent ? "rent" : "skip";
+    if (card.kind === "post") {
+      const short = game.jobs.filter((j) => j.stage === "queue").length < 4;
+      return short && (posts === "all" || (posts === "rival" && card.piece === "catch_up")) ? "act" : "ignore";
+    }
     return null;
   };
+  const settings = typeof tokens === "function" ? tokens : () => tokens;
+  return { answer, settings };
 }
+
+const FLAT = { model: "large", pace: "flat_out", budget: 100000 };
+const READ = { hire: "one-each", build: true, ship: "wait", focus: "care", bonus: true, rent: true, agents: true, tidy: true };
+const DARK = { ...READ, focus: "dark-when-ready" };
 
 const STYLES = {
   "hands off (no move ever)": style({ hire: "leave", build: "leave", ship: "leave", focus: "leave", bonus: false, rent: "leave" }),
@@ -118,10 +132,21 @@ const STYLES = {
   "junior + senior, careful, never the test pieces": style({ hire: "one-each", build: true, ship: "wait", focus: "care", bonus: true, rent: true, tidy: true, skipPieces: TEST_PIECES }),
   "junior + senior + agents, people still read, never the test pieces": style({ hire: "one-each", build: true, ship: "wait", focus: "care", bonus: true, rent: true, agents: true, tidy: true, skipPieces: TEST_PIECES }),
   "junior + senior + agents, lights out when ready, never the test pieces": style({ hire: "one-each", build: true, ship: "wait", focus: "dark-when-ready", bonus: true, rent: true, agents: true, tidy: true, skipPieces: TEST_PIECES }),
+  "people read; tight budget, 200 a day": style({ ...READ, tokens: { ...RUN, budget: 200 } }),
+  "people read; no budget": style({ ...READ, tokens: { ...RUN, budget: null } }),
+  "people read; small model, flat out": style({ ...READ, tokens: { ...FLAT, model: "small" } }),
+  "people read; large model, flat out from day 1": style({ ...READ, tokens: FLAT }),
+  "people read; large, flat out, no budget": style({ ...READ, tokens: { ...FLAT, budget: null } }),
+  "people read; large, flat out once 20,000 is in the bank": style({ ...READ, tokens: (game) => (game.cash > 20000 ? FLAT : RUN) }),
+  "people read; act on every post": style({ ...READ, posts: "all" }),
+  "people read; ignore every post": style({ ...READ, posts: "none" }),
+  "lights out; tight budget, 200 a day": style({ ...DARK, tokens: { ...RUN, budget: 200 } }),
+  "lights out; small model, flat out": style({ ...DARK, tokens: { ...FLAT, model: "small" } }),
+  "lights out; large model, flat out from day 1": style({ ...DARK, tokens: FLAT }),
   "lights out from the first week, no agents": style({ hire: "one-each", build: true, ship: "wait", focus: "lights_out", bonus: true, rent: true, tidy: true }),
 };
 
-function playOne(seed, answer) {
+function playOne(seed, { answer, settings }) {
   const game = newGame(seed);
   const m = {
     hours: 0, over: 0, cash: 0, lowest: game.cash, shipped: 0, income: 0, arrived: 0, turned: 0, outages: 0,
@@ -129,16 +154,23 @@ function playOne(seed, answer) {
     staffHours: 0, left: 0, dark: 0, lit: 0, bestDark: 0, staff: 0, pieces: 0, servers: 0, lowMorale: 0,
     wages: 0, upkeep: 0, serverBill: 0, faultsFound: 0, moves: 0, repSum: 0, repEnd: 0, agents: 0, people: 0, driftSum: 0, driftEnd: 0, tidied: 0, chores: 0, cleared: 0, usersEnd: 0, usersMax: 0, subs: 0,
     touched: 0, agentsDay: 0, botDay: 0, darkFocusHours: 0, levelEnd: 0, leadDay: 0, trained: 0, ciCost: 0, flaky: 0, woken: 0,
+    burnt: 0, held: 0, runaways: 0, ideas: 0, posts: 0, acted: 0, worked: 0, behindDays: 0, behindEnd: 0,
   };
   while (game.status === "playing" && m.hours < HOURS) {
     const spent = { hired: 0, added: 0, cash: 0, kinds: new Set() };
     const moves = [];
+    const want = settings(game);
+    const now = game.tokens;
+    if (now && agentsOn(game) > 0 && (now.model !== want.model || now.pace !== want.pace || now.budget !== want.budget)) {
+      moves.push({ do: "tokens", ...want });
+    }
     for (const card of game.cards) {
       const option = answer(game, card, spent);
       if (option === null || moves.length === 20) continue;
       moves.push({ do: "answer", card: card.id, option });
       // A job shipped by a move is not news, so its pay is counted here.
       if (option === "train") m.trained += 1;
+      if (option === "act") m.acted += 1;
       if (option === "ship") m.income += game.jobs.find((j) => j.id === card.job)?.pay ?? 0;
     }
     const played = playHour(game, moves);
@@ -163,6 +195,14 @@ function playOne(seed, answer) {
       else if (n.what === "cleared") m.cleared += 1;
       else if (n.what === "ran") m.ciCost += n.cost;
       else if (n.what === "woken") m.woken += 1;
+      else if (n.what === "tokens") {
+        m.burnt += n.cost;
+        m.held += n.held;
+      }
+      else if (n.what === "runaway") m.runaways += 1;
+      else if (n.what === "idea") m.ideas += 1;
+      else if (n.what === "post") m.posts += 1;
+      else if (n.what === "followed") m.worked += n.worked ? 1 : 0;
       else if (n.what === "flaky") {
         m.ciCost += n.cost;
         m.flaky += 1;
@@ -183,6 +223,7 @@ function playOne(seed, answer) {
     m.staffHours += game.staff.length;
     m.idle += game.staff.filter((s) => s.job === null && s.incident === null).length;
     m.lowMorale += game.staff.filter((s) => s.kind !== "founder" && s.kind !== "agent" && s.morale < 30).length;
+    if (m.hours % 8 === 0 && (game.behind ?? 0) >= 5) m.behindDays += 1;
     if (game.focus === "lights_out") m.darkFocusHours += 1;
     if (!m.agentsDay && game.staff.some((s) => s.kind === "agent")) m.agentsDay = Math.ceil(m.hours / 8);
     if (!m.botDay && game.factory.includes("reading_bot")) m.botDay = Math.ceil(m.hours / 8);
@@ -204,6 +245,7 @@ function playOne(seed, answer) {
   m.repEnd = game.reputation ?? 0;
   m.driftEnd = game.drift ?? 0;
   m.usersEnd = game.users ?? 0;
+  m.behindEnd = game.behind ?? 0;
   const ppl = game.staff.filter((s) => s.kind !== "agent");
   m.levelEnd = ppl.length ? ppl.reduce((a, s) => a + (s.level ?? 0), 0) / ppl.length : 0;
   return m;
@@ -252,6 +294,9 @@ for (const [name, answer] of Object.entries(STYLES)) {
     "staff, pieces, servers at the end, mean": [r(mean(col("staff"))), r(mean(col("pieces"))), r(mean(col("servers")))],
     "moves made, mean": r(mean(col("moves"))),
     "money spent running the tests, mean; flaky runs, mean": [r(mean(col("ciCost"))), r(mean(col("flaky")))],
+    "tokens: money burnt a day, mean; hours held, mean; runaway days, mean; ideas started, mean": [r(mean(games.map((g) => (8 * g.burnt) / g.hours))), r(mean(col("held"))), r(mean(col("runaways"))), r(mean(col("ideas")))],
+    "posts, acted on, worked, mean": [r(mean(col("posts"))), r(mean(col("acted"))), r(mean(col("worked")))],
+    "days ending 5 or more behind the rival, of 100; behind at the end, middle": [r(mean(games.map((g) => (800 * g.behindDays) / g.hours))), at(col("behindEnd"), 0.5)],
     "people woken on call, mean": r(mean(col("woken"))),
     "levels trained, mean; people's level at the end, mean; first day with a lead, middle of those that had one": [r(mean(col("trained"))), r(mean(col("levelEnd"))), at(col("leadDay").filter((d) => d > 0).concat([0]), 0.5)],
     "reputation: mean over the game, and at the end tenth, middle, ninetieth": [r(mean(games.map((g) => g.repSum / g.hours))), at(col("repEnd"), 0.1), at(col("repEnd"), 0.5), at(col("repEnd"), 0.9)],

@@ -895,3 +895,44 @@ airlock finding.
   agents with people reading $353k / $347k / $330k (5% lost at 300); one senior + agents 0 / 0 / 5%. At 260
   careful play stays safe and a company of seniors is no longer the easy road.
 - Cases: no new chunk. Old cases that pay a senior change answer; the pooled recheck finds them. Ticket T-023.
+
+## 22 December: draft 22, running the AI (tokens, a rival, a research desk)
+
+- Andy (21 Dec 23:20): "i think the token budget is an intersting one and would make the game a fair bit harder,
+  and easier to go broke! or dialing in between going fast and spending lots on token but then going bust, or not
+  spending enough and loosing out to competitors for users", and a board from a research agent with user feedback or
+  competitor news. Sources to be from the last 6 to 9 months. The research is in the project's files
+  (`lights-out-research/running-the-ai.md`); its links are rows C16 to C19 of SCREEN part C. Andy's two choices on
+  cards: the rival "start at what the evidence allows"; the difficulty "as the evidence suggests".
+- Rules, and what each rests on (both readings where there was a choice):
+  (1) **Metered tokens in place of the agent's wage of 60.** Jellyfish: spend a person up about 25% a month, March
+  to August 2026. So the price of an hour rises by a quarter of its start every 30 days (not compounding: a
+  game of 90 days would otherwise double it). Large 5 an hour (120 for a full day), small 1: the five-to-one list
+  price gap (Unblocked). Other reading: 2.5 an hour keeps today's cost; not chosen, it squeezes nobody.
+  (2) **Budget, and a runaway without one.** Uber spent a year's budget in four months and capped people; The
+  Pragmatic Engineer reports weeks at ten times the usual bill. 3 days in 100 and ten days' burn are guesses, and
+  C15 says so.
+  (3) **Flat out**: four times the tokens, no faster, never idle. Jellyfish: about twice the changes for about ten
+  times the tokens. Other reading: speed 2 for ten times the cost; not chosen, it made flat out the only good way to
+  play. In its place an idle agent builds ideas of its own, which bring users and no pay.
+  (4) **Small model**: takes 20 off the draw above size 8 (arXiv 2610.13668: a cheap reviewer finds 43% where the best
+  finds 72%).
+  (5) **The rival**: behind by 5 or more, users drift away a third faster (`CHURN_DIV` 50 to 37). Revenue kept fell
+  from 88% to 84% (Aleph and Benchmarkit); G2 and Stripe measure only what people say. The whole third is the top of
+  what that allows. Other reading: twice as fast; Andy chose the evidence.
+  (6) **The research desk**: wrong 1 time in 4 (arXiv 2605.06635: the best agent's sources back it 77% of the time);
+  about half of finds are worth doing (Brex, 33 of 71); cheap to run.
+- Settled by the operator: the rival's day comes after the desk's post, so that what the desk calls true is the same
+  as what the day's users felt. Other reading: before it; then a level company was nearly always told it was behind.
+  `behind` is never shown, in the view or in the news. A budget of 0 stops the agents; no budget is `null`.
+  `WISH_DIV` 100, not 50: at 50, acting on every wish was worth 2,800 users.
+- Simulator, 80 games x 90 days, junior + senior + agents with people reading (lost of 100, middle cash, middle users):
+  tight budget of 200 a day 2, $186k, 4,837; large steady 2, $323k, 18,187; no budget 3, $316k, 18,194; small flat out
+  2, $328k, 18,891; large flat out from day 1 25, $219k, 20,947, and 36 with no budget; large flat out once $20k is
+  banked 2, $237k, 21,537. Lights out: tight 85, large steady 6 ($191k), small flat out 5 ($68k, reputation 24),
+  large flat out from day 1 100. No agents, careful: 5, $88k, 1,537.
+- Four lines of the specification that quoted a case's input word for word (`airlock check`) are reworded: two in
+  SPEC, one in SCREEN, one in AC-33.
+- Cases: `chunk-34`, 99 inputs (operator, draws aimed by the simulator). A script gave every old game `tokens` (budget
+  100000, so no old case makes the runaway draw) and `behind` 0. The answer schema changed, so every chunk is
+  read again. Ticket T-024; the bot report gains eleven styles and three lines on tokens, posts and the rival.
