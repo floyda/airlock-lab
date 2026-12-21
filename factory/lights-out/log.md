@@ -815,3 +815,29 @@ airlock finding.
 - Cases: `chunk-31`, 50 inputs written by the operator with draws aimed by the simulator (inputs only); topic
   `ci` for AC-51. AC-52 (the sources panel) is judged by Andy. Ticket T-020; the bot reports what the tests cost
   and gains three styles that never build the test pieces.
+
+## 21 December: draft 19, loose ends (a rotting codebase, nights without a rollback)
+
+- Andy (20 Dec 23:06): "CI compute and then loose ends overnight". The two loose ends from the bots of drafts 15
+  to 17: the one on call was almost never woken (0.1 a game), and companies with nobody of taste (juniors, or the
+  founder alone, with agents under lights out) made more than a careful junior + senior at a poor reputation.
+- On call: `way_back` rolled back every incident the moment `monitoring` saw it, night too, so there was never
+  anyone to wake. Rule: nothing is rolled back in the night; deciding to roll back is the first thing the one on
+  call does, not something that happens with nobody there. Sources: Google Cloud, "Reliable releases and
+  rollbacks (CRE life lessons)"
+  (https://cloud.google.com/blog/products/gcp/reliable-releases-and-rollbacks-cre-life-lessons/); Jennifer Mace,
+  "Generic mitigations" (https://www.oreilly.com/content/generic-mitigations/: rolling back is the on-call's first
+  generic mitigation); Google SRE book, "Being on-call". Other reading: in the morning `way_back` rolls back what
+  the night left. Not chosen: more text for little play; people mend it as any seen incident.
+  Simulator: people woken per game, careful junior + senior 0 -> 0.8; lights out 0 -> 2.9; juniors + agents 6.7.
+- Rot: while `drift` is at least `ROT_AT` (24), building customers' work goes at half pace (odd hours, and even
+  night hours). Source: Tornhill and Borg, "Code Red: the business impact of code quality"
+  (https://arxiv.org/abs/2203.04374: 39 codebases; work in low-quality code took on average 124% longer and had 15
+  times more defects). Other reading: rot doubles chores. Not chosen: agents clear chores, so it hardly bit.
+- Simulator, 40 games x 90 days, both rules (draft 18 in brackets): careful junior + senior $91,295 (91,475);
+  agents with people reading $342,424 (341,608); lights out $225,122 (209,983); juniors + agents, lights out
+  $116,120 (137,552) at reputation 83; founder alone + agents $73,874 (87,867), 12% lost. Only companies with no
+  taste are touched. Still open, not a rule: one senior + agents loses 17% by over-building the factory early
+  (upkeep about 350 a day by day 20); a bot choice, left for the player to learn.
+- Cases: `chunk-32`, 26 inputs (operator, draws aimed by the simulator); topic `rotting` for AC-53; AC-41's
+  wording now says "by day". Ticket T-021.
