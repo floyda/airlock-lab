@@ -879,3 +879,19 @@ airlock finding.
   senior and a junior, last-hour pay with seniors. Topics hire, fire, view, pay. Old inputs keep their answers
   except where they hire, fire or pay a senior; the pooled recheck finds those. Ticket T-022; the bot report gains
   a "people woken on call" line.
+
+## 21 December: draft 21, a senior's wage from big-tech total pay
+
+- Andy (21 Dec 10:18), on draft 20's senior wage of 210: "Why are senior wages lower? What research found that!!!????" Draft 20 had taken
+  the ratio of UK salary medians (ITJobsWatch: junior £43,250, senior £74,999, 1.73), which leaves out bonus and
+  shares. Offered: keep 210, or take total pay at large technology companies. Levels.fyi, "Big tech software
+  engineer levels compared" (https://www.levels.fyi/blog/big-tech-engineering-levels-compared.html), US medians
+  of total pay: Google L3 $200,000 and L5 $414,000 (2.07); Meta E3 $186,300 and E5 $460,000 (2.47); Amazon SDE I
+  $182,000 and SDE III $388,000 (2.13). Andy (10:20): "Let's go with big tech".
+- Chosen: 260 a day (120 x 2.2, the mean of the three ratios, rounded to ten). Other reading: 300 (the top of
+  the range, as draft 19). Not chosen: Meta alone sets it.
+- Simulator, 40 games x 90 days, hire 1200, start 4500, notice 5 days; senior 210 / 260 / 300: careful junior +
+  senior $100,669 0% / $95,890 0% / $85,262 7% lost; seniors only 12% / 45% / 50%; hire everyone 47% / 57% / 70%;
+  agents with people reading $353k / $347k / $330k (5% lost at 300); one senior + agents 0 / 0 / 5%. At 260
+  careful play stays safe and a company of seniors is no longer the easy road.
+- Cases: no new chunk. Old cases that pay a senior change answer; the pooled recheck finds them. Ticket T-023.
