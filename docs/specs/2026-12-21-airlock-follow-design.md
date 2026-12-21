@@ -1,6 +1,6 @@
 # airlock: wait for merges with no model, and start the next run
 
-Proposed on 21 December 2026, from [floyda/airlock#67](https://github.com/floyda/airlock/issues/67). **Not yet approved.** Nothing new crosses to a worker. It changes when runs start, not what any worker is told.
+Proposed on 21 December 2026, from [floyda/airlock#67](https://github.com/floyda/airlock/issues/67). Approved by Andy on 21 December by merging airlock-lab PR 91. Nothing new crosses to a worker. It changes when runs start, not what any worker is told.
 
 The idea came from comparing airlock with AWS Kiro Crew, whose CI watcher is a plain script that spends no tokens.
 
