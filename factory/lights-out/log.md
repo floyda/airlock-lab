@@ -993,18 +993,24 @@ airlock finding.
   one more number to raise and nobody would have to give anything up for it.
 - **The harness**, 0 to 40, takes the place of the lead of draft 16. Below 10 agents lose every other hour, at 0 they stop.
   Without that last rule, taking the builder off for good once the agents were built was the best way to play.
-- `ai_assistant` is gone: training no longer needs it, and it did nothing else.
+- **People's AI is bought, not built.** Andy (22 Dec 08:26): "companies pay for the AI assitant tooling and tokens, they don't
+  build anything, not for coding tools at least". `ai_assistant` is gone, and each person costs `AI_COST` 1, 5 or 15 a day at
+  level 1, 2 or 3, rising a quarter of that a month as the agents' tokens do. As shares of a junior's 120 a day that is 1%, 4% and
+  13%. From life: a seat alone is $19 to $40 a month (under 1% of a US developer's median pay of about $11,170); an engineer who
+  mixes tools $200 to $600 (2 to 5%; DX, 12 Jun 2026); the top tenth $691 (6%; Jellyfish, 15 Apr 2026) and Uber's cap $1,500 for
+  each tool (13%; TechCrunch, 2 Jun 2026). Other reading: put people's AI inside the player's token budget; not chosen, the
+  budget is for the agents, and what a person uses is settled by how far the player trains them.
 - What it rests on (row C21): Ramp (5.5 people keep the agent that 99% of about 300 engineers use; 26 Aug and 1 Dec 2026), The
   Pragmatic Engineer on agent infrastructure as a discipline (6 Oct 2026), NextDev on the harness engineer (8 Jun 2026),
   and for teaching people early, Thoughtgears (24 Aug 2026) and OpenAI (15 Sep 2026). None of them measures what either is worth, so
   the day, the scale, the wear and the two limits are guesses, and C15 says so.
 - Simulator, 80 games x 90 days, draft 23 then 24 (lost of 100, middle cash): agents with people reading 1, $293k then 1,
-  $328k; lights out 2, $173k then 2, $266k; one senior + agents 0, $234k then 0, $317k; founder + agents 3, $30k then 0, $36k;
-  junior + senior, careful 0, $82k then 0, $99k; seniors only 32 then 22; hire everyone 38 then 35. The builder taken off for
-  good: $96k with people reading, and lights out loses 55. The first train card comes on day 2, not day 15; the first agent on
+  $323k; lights out 2, $173k then 7, $261k; one senior + agents 0, $234k then 0, $314k; founder + agents 3, $30k then 1, $34k;
+  junior + senior, careful 0, $82k then 0, $95k; seniors only 32 then 26; hire everyone 38 then 32. The builder taken off for
+  good: $91k with people reading, and lights out loses 55. Paying for people's AI takes about 5% off a company of three without agents. The first train card comes on day 2, not day 15; the first agent on
   day 14, not day 21.
 - **To watch:** every style with agents earns more than in draft 23, so the middle of the game may be easier.
-- Cases: `chunk-36`, 100 inputs. A script gave every old game a `harness` of 20 (no shift), a `learning` of 0 and an `on` of
+- Cases: `chunk-36`, 110 inputs. A script gave every old game a `harness` of 20 (no shift), a `learning` of 0 and an `on` of
   `customers`, and took `ai_assistant` out of about 70. All 1,457 old games it could check are as well formed, or as badly,
   as before. Every answer changes shape, so every chunk is read again. Ticket T-026. The bot report puts somebody on the
   agents in every style that has them, and gains four styles.
