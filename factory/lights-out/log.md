@@ -947,7 +947,7 @@ airlock finding.
 - What the bots show: going flat out on the large model from day 1 is the quick way to go bust; once $20k is banked it
   is as safe as steady, and buys about a fifth more users for over a quarter less cash. No budget costs little over 90
   days (a runaway comes about twice a game).
-- Weak spot, left as it is for Andy to feel in play: the rival is ahead by 5 or more on 71 to 78 days in 100 for every
+- Weak spot, left as it is for Andy to feel in play: the rival is ahead by 5 or more on 71 to 77 days in 100 for every
   style with agents and people reading, whatever the pace. So keeping up with it is hardly a choice the player makes
-  by going faster. Acting on posts is the one lever that pays: $347k against $320k for ignoring them, and a post acted on is
-  rarely a loss, though the desk is wrong 1 time in 4.
+  by going faster. Posts are the lever that pays: $347k for acting on every one against $320k for ignoring them all,
+  with 30 of 43 working out.
