@@ -936,3 +936,18 @@ airlock finding.
 - Cases: `chunk-34`, 99 inputs (operator, draws aimed by the simulator). A script gave every old game `tokens` (budget
   100000, so no old case makes the runaway draw) and `behind` 0. The answer schema changed, so every chunk is
   read again. Ticket T-024; the bot report gains eleven styles and three lines on tokens, posts and the rival.
+- Result: all 24 chunks agreed in the first round (1,481 cases, $18.58), T-024 passed all 52 criteria on its first
+  attempt ($3.33), lights-out PR 35 merged (main 73ee792). $21.91 in all.
+- Bots, every style, 300 games x 90 days on that main (lost of 100, middle cash, middle users). With agents and people
+  reading: large steady 3.7, $325k, 18,183; small flat out 3.7, $326k, 18,320; tight budget of 200 a day 3.3, $193k,
+  5,173; no budget 4, $320k; large flat out from day 1 27.3, $219k, 21,145, and 37.3 with no budget; large flat out once
+  $20k is banked 3.7, $235k, 21,628; act on every post 3.7, $347k, 19,746; ignore every post 4, $320k, 17,611. Lights
+  out: large steady 4.7, $198k; small flat out 5, $69k; tight budget 79.3; large flat out from day 1 100. No agents:
+  junior + senior, careful 4.7, $88k, 1,572 (draft 21: 2.3, $91k); never train 15.3 (5.7); juniors only 15.
+- What the bots show: going flat out on the large model from day 1 is the quick way to go bust; once $20k is banked it
+  is as safe as steady, and buys about a fifth more users for over a quarter less cash. No budget costs little over 90
+  days (a runaway comes about twice a game).
+- Weak spot, left as it is for Andy to feel in play: the rival is ahead by 5 or more on 71 to 77 days in 100 for every
+  style with agents and people reading, whatever the pace. So keeping up with it is hardly a choice the player makes
+  by going faster. Posts are the lever that pays: $347k for acting on every one against $320k for ignoring them all,
+  with 30 of 43 working out.
