@@ -977,3 +977,54 @@ airlock finding.
 - Cases: `chunk-35`, 64 inputs. No old input changes, but about 160 old steps and 150 old views give another answer, and
   the answer format now lets a view list two pieces, so every chunk is read again. Ticket T-025. The bot report gains a line on
   the first hire, the first card and the fourth piece.
+- Result: all 25 chunks agreed in the first round ($20.80), T-025 passed all 53 criteria on its first attempt ($2.07),
+  lights-out PR 37 merged (main e121404). $22.87 in all.
+- Bots, 39 styles, 300 games x 90 days on that main, draft 22 then 23 (lost of 100, middle cash): junior + senior, careful 4.7,
+  $88k then 0.3, $82k; with agents, people reading 3.7, $325k then 0.7, $297k; lights out 4.7, $198k then 1.7, $177k; one senior
+  + agents 4.3, $178k then 0, $151k; founder + agents 3.7, $47k then 5.7, $29k; seniors only 61 then 33; hire everyone 79 then
+  67; large flat out from day 1 27.3 then 14.3; lights out on a tight budget 79.3 then 90. 29 styles lose fewer games, 6 more.
+- **Speed first got harder:** junior + senior, speed 34 then 61.3. The simulator shows the same (34 then 51) and why: the reading
+  bot and monitoring now come around day 16, not 10, and those are what save a company that does not read its work. With both
+  offered from the start again it is about 30. Left as it is: careful play is safer than before, and skipping the
+  reading should cost something.
+
+## 22 December: draft 24, training comes early, and writing the agents is a job of its own
+
+- Andy (22 Dec 08:11): "training new hires should come quite quickly, needs to be a good seperation between a person using
+  AI, and then a person writing the factories ai agents, but this can perhaps come after if you have already started". It
+  comes after draft 23.
+- **Training.** Read as: a new hire can be taught from the first days, with nothing to build first. A `train` card comes at
+  the end of any day once the company has begun its factory, for the person with the lowest level. The other reading, that
+  the training itself should be quick, is met too, but not for nothing: a step takes `TRAIN_HOURS` 8, one working day, and
+  $150 as before. Steps of one, two and three days were tried and not chosen: 30 of 100 careful games with agents were lost.
+- **Two jobs.** A person's `level` is about their own desk. Writing the agents is a job the player puts them on (`put`), at
+  level 2 or more. They leave customers' work, are the only ones who can build `ai_agents`, `reading_bot`, `gardener` and
+  `research_desk`, and look after the harness. Other reading: a second level to train beside the first; not chosen, it would be
+  one more number to raise and nobody would have to give anything up for it.
+- **The harness**, 0 to 40, takes the place of the lead of draft 16. Below 10 agents lose every other hour, at 0 they stop.
+  Without that last rule, taking the builder off for good once the agents were built was the best way to play.
+- **People's AI is bought, not built.** Andy (22 Dec 08:26): "companies pay for the AI assitant tooling and tokens, they don't
+  build anything, not for coding tools at least". `ai_assistant` is gone, and each person costs `AI_COST` 1, 5 or 15 a day at
+  level 1, 2 or 3, rising a quarter of that a month as the agents' tokens do. As shares of a junior's 120 a day that is 1%, 4% and
+  13%. From life: a seat alone is $19 to $40 a month (under 1% of a US developer's median pay of about $11,170); an engineer who
+  mixes tools $200 to $600 (2 to 5%; DX, 12 Jun 2026); the top tenth $691 (6%; Jellyfish, 15 Apr 2026) and Uber's cap $1,500 for
+  each tool (13%; TechCrunch, 2 Jun 2026). Other reading: put people's AI inside the player's token budget; not chosen, the
+  budget is for the agents, and what a person uses is settled by how far the player trains them.
+- What it rests on (row C21): Ramp (5.5 people keep the agent that 99% of about 300 engineers use; 26 Aug and 1 Dec 2026), The
+  Pragmatic Engineer on agent infrastructure as a discipline (6 Oct 2026), NextDev on the harness engineer (8 Jun 2026),
+  and for teaching people early, Thoughtgears (24 Aug 2026) and OpenAI (15 Sep 2026). None of them measures what either is worth, so
+  the day, the scale, the wear and the two limits are guesses, and C15 says so.
+- Simulator, 80 games x 90 days, draft 23 then 24 (lost of 100, middle cash): agents with people reading 1, $293k then 1,
+  $323k; lights out 2, $173k then 7, $261k; one senior + agents 0, $234k then 0, $314k; founder + agents 3, $30k then 1, $34k;
+  junior + senior, careful 0, $82k then 0, $95k; seniors only 32 then 26; hire everyone 38 then 32. The builder taken off for
+  good: $91k with people reading, and lights out loses 55. Paying for people's AI takes about 5% off a company of three without agents. The first train card comes on day 2, not day 15; the first agent on
+  day 14, not day 21.
+- **Write-ups wait for monitoring.** The worker on T-025 saw that draft 23 contradicts itself: `write_ups` was needed once
+  `next_incident` passed 1, so its line in the view gave away an incident nobody had seen, which `SCREEN.md`, A2 forbids. It is
+  now needed once `monitoring` is built: nobody writes up what nobody saw. Other reading: once an incident has been seen; not
+  chosen, the game does not remember that, and a new member for it is not worth its cost. The simulator's balance hardly moves.
+- **To watch:** every style with agents earns more than in draft 23, so the middle of the game may be easier.
+- Cases: `chunk-36`, 110 inputs. A script gave every old game a `harness` of 20 (no shift), a `learning` of 0 and an `on` of
+  `customers`, and took `ai_assistant` out of about 70. All 1,457 old games it could check are as well formed, or as badly,
+  as before. Every answer changes shape, so every chunk is read again. Ticket T-026. The bot report puts somebody on the
+  agents in every style that has them, and gains four styles.

@@ -32,10 +32,14 @@ const { newGame, playHour } = await import(pathToFileURL(resolve(lib, "engine.js
 // `tokens` says how the agents are run (draft 22): settings, or a function of the game that gives them; left out,
 // the large model, steady, with a budget too high to matter. `posts` is what to act on when the queue is short:
 // "rival" (left out), "all" or "none".
+// `builder` says who writes the agents (draft 24): "stay" keeps one person on them from the day the tests and the
+// build server are built, "leave" takes them off for good once `ai_agents` is built, "now-and-then" takes them off when
+// the harness is at 30 and puts them back when it falls below 10. Left out, "stay" for a style with agents and more
+// than one person, "now-and-then" for a founder alone with agents, and nobody for a style without agents.
 const RUN = { model: "large", pace: "steady", budget: 100000 };
 const TEST_PIECES = ["test_selection", "build_cache", "quarantine"];
 
-function style({ hire, build, ship, focus, bonus, rent, agents, tidy, train = 1500, skipPieces = null, tokens = RUN, posts = "rival" }) {
+function style({ hire, build, ship, focus, bonus, rent, agents, tidy, train = 1500, skipPieces = null, tokens = RUN, posts = "rival", builder = agents ? (hire === "none" ? "now-and-then" : "stay") : null }) {
   const answer = (game, card, spent) => {
     if (card.kind === "applicant") {
       const room = people(game) + spent.hired < STAFF_LIMIT && game.cash - spent.cash >= HIRE_FEE;
@@ -97,7 +101,25 @@ function style({ hire, build, ship, focus, bonus, rent, agents, tidy, train = 15
     return null;
   };
   const settings = typeof tokens === "function" ? tokens : () => tokens;
-  return { answer, settings };
+  // At most one move: who is put on the agents, or taken off them. The founder first, then a senior, then a junior.
+  const put = (game) => {
+    if (!builder || game.harness === undefined) return null;
+    const on = game.staff.find((s) => s.on === "agents");
+    const built = game.factory.includes("ai_agents");
+    if (on) {
+      const off = built && on.job === null && (builder === "leave" || (builder === "now-and-then" && game.harness >= 30));
+      return off ? { do: "put", staff: on.id, on: "customers" } : null;
+    }
+    if (!game.factory.includes("tests") || !game.factory.includes("build_server")) return null;
+    if (built && (builder === "leave" || (builder === "now-and-then" && game.harness >= 10))) return null;
+    if (hire !== "none" && people(game) < 2) return null;
+    for (const kind of ["founder", "senior", "junior"]) {
+      const who = game.staff.find((s) => s.kind === kind && s.level >= 2);
+      if (who) return { do: "put", staff: who.id, on: "agents" };
+    }
+    return null;
+  };
+  return { answer, settings, put };
 }
 
 const FLAT = { model: "large", pace: "flat_out", budget: 100000 };
@@ -143,10 +165,14 @@ const STYLES = {
   "lights out; tight budget, 200 a day": style({ ...DARK, tokens: { ...RUN, budget: 200 } }),
   "lights out; small model, flat out": style({ ...DARK, tokens: { ...FLAT, model: "small" } }),
   "lights out; large model, flat out from day 1": style({ ...DARK, tokens: FLAT }),
+  "people read; the agent builder taken off for good": style({ ...READ, builder: "leave" }),
+  "people read; an agent builder now and then": style({ ...READ, builder: "now-and-then" }),
+  "lights out; the agent builder taken off for good": style({ ...DARK, builder: "leave" }),
+  "lights out; an agent builder now and then": style({ ...DARK, builder: "now-and-then" }),
   "lights out from the first week, no agents": style({ hire: "one-each", build: true, ship: "wait", focus: "lights_out", bonus: true, rent: true, tidy: true }),
 };
 
-function playOne(seed, { answer, settings }) {
+function playOne(seed, { answer, settings, put }) {
   const game = newGame(seed);
   const m = {
     hours: 0, over: 0, cash: 0, lowest: game.cash, shipped: 0, income: 0, arrived: 0, turned: 0, outages: 0,
@@ -154,7 +180,7 @@ function playOne(seed, { answer, settings }) {
     staffHours: 0, left: 0, dark: 0, lit: 0, bestDark: 0, staff: 0, pieces: 0, servers: 0, lowMorale: 0,
     wages: 0, upkeep: 0, serverBill: 0, faultsFound: 0, moves: 0, repSum: 0, repEnd: 0, agents: 0, people: 0, driftSum: 0, driftEnd: 0, tidied: 0, chores: 0, cleared: 0, usersEnd: 0, usersMax: 0, subs: 0,
     touched: 0, agentsDay: 0, botDay: 0, darkFocusHours: 0, levelEnd: 0, leadDay: 0, trained: 0, ciCost: 0, flaky: 0, woken: 0,
-    burnt: 0, held: 0, runaways: 0, ideas: 0, posts: 0, acted: 0, worked: 0, behindDays: 0, behindEnd: 0, hireDay: 0, offerDay: 0, fourDay: 0,
+    burnt: 0, held: 0, runaways: 0, ideas: 0, posts: 0, acted: 0, worked: 0, behindDays: 0, behindEnd: 0, hireDay: 0, offerDay: 0, fourDay: 0, trainDay: 0, builderDay: 0, harnessSum: 0, agentHours: 0,
   };
   while (game.status === "playing" && m.hours < HOURS) {
     const spent = { hired: 0, added: 0, cash: 0, kinds: new Set() };
@@ -164,6 +190,8 @@ function playOne(seed, { answer, settings }) {
     if (now && agentsOn(game) > 0 && (now.model !== want.model || now.pace !== want.pace || now.budget !== want.budget)) {
       moves.push({ do: "tokens", ...want });
     }
+    const who = put(game);
+    if (who) moves.push(who);
     for (const card of game.cards) {
       const option = answer(game, card, spent);
       if (option === null || moves.length === 20) continue;
@@ -227,6 +255,12 @@ function playOne(seed, { answer, settings }) {
     if (m.hours % 8 === 0 && (game.behind ?? 0) - (2 + Math.floor(m.hours / 8 / 15)) >= 5) m.behindDays += 1;
     if (!m.hireDay && game.staff.some((s) => s.kind !== "founder" && s.kind !== "agent")) m.hireDay = Math.ceil(m.hours / 8);
     if (!m.offerDay && game.cards.some((c) => c.kind === "factory")) m.offerDay = Math.ceil(m.hours / 8);
+    if (!m.trainDay && game.cards.some((c) => c.kind === "train")) m.trainDay = Math.ceil(m.hours / 8);
+    if (!m.builderDay && game.staff.some((s) => s.on === "agents")) m.builderDay = Math.ceil(m.hours / 8);
+    if (agentsOn(game) > 0) {
+      m.agentHours += 1;
+      m.harnessSum += game.harness ?? 0;
+    }
     if (!m.fourDay && game.factory.length >= 4) m.fourDay = Math.ceil(m.hours / 8);
     if (game.focus === "lights_out") m.darkFocusHours += 1;
     if (!m.agentsDay && game.staff.some((s) => s.kind === "agent")) m.agentsDay = Math.ceil(m.hours / 8);
@@ -302,6 +336,7 @@ for (const [name, answer] of Object.entries(STYLES)) {
     "posts, acted on, worked, mean": [r(mean(col("posts"))), r(mean(col("acted"))), r(mean(col("worked")))],
     "days the users found it 5 or more behind the rival, of 100; behind at the end, middle": [r(mean(games.map((g) => (800 * g.behindDays) / g.hours))), at(col("behindEnd"), 0.5)],
     "day of the first hire, of the first factory card and of the fourth piece built, middle of those that had one": ["hireDay", "offerDay", "fourDay"].map((k) => at(col(k).filter((d) => d > 0).concat(games.some((g) => g[k]) ? [] : [0]), 0.5)),
+    "day of the first train card and of the first agent builder, middle of those that had one; the harness while there are agents, mean": [...["trainDay", "builderDay"].map((k) => at(col(k).filter((d) => d > 0).concat(games.some((g) => g[k]) ? [] : [0]), 0.5)), r(mean(games.map((g) => g.harnessSum / Math.max(1, g.agentHours))))],
     "people woken on call, mean": r(mean(col("woken"))),
     "levels trained, mean; people's level at the end, mean; first day with a lead, middle of those that had one": [r(mean(col("trained"))), r(mean(col("levelEnd"))), at(col("leadDay").filter((d) => d > 0).concat([0]), 0.5)],
     "reputation: mean over the game, and at the end tenth, middle, ninetieth": [r(mean(games.map((g) => g.repSum / g.hours))), at(col("repEnd"), 0.1), at(col("repEnd"), 0.5), at(col("repEnd"), 0.9)],
