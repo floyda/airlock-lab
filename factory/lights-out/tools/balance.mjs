@@ -36,13 +36,15 @@ const { newGame, playHour } = await import(pathToFileURL(resolve(lib, "engine.js
 // build server are built, "leave" takes them off for good once `ai_agents` is built, "now-and-then" takes them off when
 // the harness is at 30 and puts them back when it falls below 10. Left out, "stay" for a style with agents and more
 // than one person, "now-and-then" for a founder alone with agents, and nobody for a style without agents.
+// `keep` is the cash always left in hand by a hire, a piece or an agent; `wait` is the cash in the bank before a third
+// piece or an agent is taken (both draft 24; left out, 0: the bots spend as soon as they can).
 const RUN = { model: "large", pace: "steady", budget: 100000 };
 const TEST_PIECES = ["test_selection", "build_cache", "quarantine"];
 
-function style({ hire, build, ship, focus, bonus, rent, agents, tidy, train = 1500, skipPieces = null, tokens = RUN, posts = "rival", builder = agents ? (hire === "none" ? "now-and-then" : "stay") : null }) {
+function style({ hire, build, ship, focus, bonus, rent, agents, tidy, train = 1500, skipPieces = null, tokens = RUN, posts = "rival", keep = 0, wait = 0, builder = agents ? (hire === "none" ? "now-and-then" : "stay") : null }) {
   const answer = (game, card, spent) => {
     if (card.kind === "applicant") {
-      const room = people(game) + spent.hired < STAFF_LIMIT && game.cash - spent.cash >= HIRE_FEE;
+      const room = people(game) + spent.hired < STAFF_LIMIT && game.cash - spent.cash >= HIRE_FEE + keep;
       if (hire === "leave") return null;
       const queue = game.jobs.filter((j) => j.stage === "queue").length;
       const want =
@@ -75,7 +77,7 @@ function style({ hire, build, ship, focus, bonus, rent, agents, tidy, train = 15
     }
     if (card.kind === "agent") {
       if (!agents) return null;
-      const room = agentsOn(game) + spent.added < AGENT_LIMIT && game.cash - spent.cash >= AGENT_FEE;
+      const room = agentsOn(game) + spent.added < AGENT_LIMIT && game.cash - spent.cash >= AGENT_FEE + Math.max(keep, wait);
       if (!room) return "skip";
       spent.added += 1;
       spent.cash += AGENT_FEE;
@@ -91,6 +93,7 @@ function style({ hire, build, ship, focus, bonus, rent, agents, tidy, train = 15
     if (card.kind === "factory") {
       if (build === "leave") return null;
       if (skipPieces && skipPieces.includes(card.piece)) return "skip";
+      if (game.cash - spent.cash < (game.factory.length < 2 ? keep : Math.max(keep, wait))) return "skip";
       return build ? "build" : "skip";
     }
     if (card.kind === "server") return rent === "leave" ? null : rent ? "rent" : "skip";
@@ -128,8 +131,10 @@ const DARK = { ...READ, focus: "dark-when-ready" };
 
 const STYLES = {
   "hands off (no move ever)": style({ hire: "leave", build: "leave", ship: "leave", focus: "leave", bonus: false, rent: "leave" }),
-  "alone, careful": style({ hire: "none", build: true, ship: "wait", focus: "care", bonus: false, rent: true, tidy: true }),
+  "alone, careful": style({ hire: "none", build: true, ship: "wait", focus: "care", bonus: false, rent: true, tidy: true, builder: "now-and-then" }),
   "junior + senior, careful": style({ hire: "one-each", build: true, ship: "wait", focus: "care", bonus: true, rent: true, tidy: true }),
+  "junior + senior, careful, keeps 500 in hand": style({ hire: "one-each", build: true, ship: "wait", focus: "care", bonus: true, rent: true, tidy: true, keep: 500 }),
+  "junior + senior + agents, lights out when ready, waits for 4,000": style({ ...DARK, keep: 500, wait: 4000 }),
   "junior + senior, speed": style({ hire: "one-each", build: true, ship: "wait", focus: "speed", bonus: true, rent: true, tidy: true }),
   "junior + senior, ship unread": style({ hire: "one-each", build: true, ship: "ship", focus: "speed", bonus: true, rent: true, tidy: true }),
   "junior + senior, no factory": style({ hire: "one-each", build: false, ship: "wait", focus: "care", bonus: true, rent: true, tidy: true }),

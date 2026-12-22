@@ -1023,7 +1023,22 @@ airlock finding.
   `next_incident` passed 1, so its line in the view gave away an incident nobody had seen, which `SCREEN.md`, A2 forbids. It is
   now needed once `monitoring` is built: nobody writes up what nobody saw. Other reading: once an incident has been seen; not
   chosen, the game does not remember that, and a new member for it is not worth its cost. The simulator's balance hardly moves.
-- **To watch:** every style with agents earns more than in draft 23, so the middle of the game may be easier.
+- **Harder.** Andy (22 Dec 11:32), on draft 23's bots: "the numbers now make it look like its a bit too easy, i think we should
+  target that all types of play should loose at least 1 in 10". `START_CASH` is 2200, not 4500: about 17 days of what a founder
+  alone pays out (rent and a server, 130 a day). From life: 43% of 760 owners of small US firms hold less than a month's
+  costs, 20% one to two weeks', 12% less than one (Bluevine, 3 Nov 2026; row C22). Read as: every style of the bot report that is
+  a way to play. Other readings: every style of any player, which starting money cannot do (below); or an average of 1 in 10.
+  Tried and not chosen: more rent or less from each user, which sink companies with agents two or three times as often as careful
+  ones; a dearer incident, which careful play hardly feels; fewer first users, which loses 6 in 10 careful games.
+- Simulator at 2200 (lost of 100; 100 to 300 games, spending like the bots): junior + senior, careful 20; no factory 12; three
+  juniors 24; agents with people reading 36; lights out 49; one senior + agents 32; founder + agents 15; a budget of 200 a day 39;
+  seniors only 53; hire everyone 77; speed 90. Most careful losses come in the first ten days, those with agents around day 15.
+- **Skill counts.** Lights out loses 28 to 34, not 52, if the third piece and the first agent wait for $4,000 in the bank. But a careful
+  company without agents that always keeps $500 in hand loses 11, with $900 in hand 2, and nobody is in danger after about day 25.
+  Starting money cannot mend that: it takes things that go wrong later on, which is what the next slice should bring (outages, a
+  supplier that fails, poisoned messages).
+- The bots: "alone, careful" now puts the founder on the agents now and then, or nothing it builds is ever read or shipped; and two
+  new styles wait for money before they build.
 - Cases: `chunk-36`, 110 inputs. A script gave every old game a `harness` of 20 (no shift), a `learning` of 0 and an `on` of
   `customers`, and took `ai_assistant` out of about 70. All 1,457 old games it could check are as well formed, or as badly,
   as before. Every answer changes shape, so every chunk is read again. Ticket T-026. The bot report puts somebody on the
