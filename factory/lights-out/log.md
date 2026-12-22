@@ -1054,6 +1054,15 @@ airlock finding.
 - **Split in two**, each inside the $5 limit: T-026 is the rules and the view, T-027 the page. Both now tell the worker to commit as
   soon as the checks pass and to keep what its commands print short. Other reading: raise the limit to $10 for this one ticket;
   not chosen, a stop would lose twice as much. A whole slice in one ticket no longer fits $5.
+- **Both passed first time.** T-026 56/56, 21 min, $2.82 (lights-out PR 38); T-027 56/56, 14 min, $0.67 (PR 39, main 33dfac9). The
+  whole of draft 24 cost $33.94: reading $25.45, building $8.49, of which $5.00 on the run that was stopped.
+- Read as meant: an idle agent builder looks after the harness when they have no learning left; the harness wears after the tidy
+  card; `put` on `agents` is `NOT_READY` below level 2 even for somebody already there. A `train` card links to C21.
+- **Bots, 300 games x 90 days, 45 styles** (lost of 100, draft 23 in brackets): junior + senior careful 24.3 (0.3); no factory 17 (0);
+  three juniors 29.7 (0.3); alone 52.7 (5.3); agents, people read 41 (0.7); lights out 51.3 (1.7), waiting for $4,000 30.3; one
+  senior + agents 39.3 (0); founder + agents 19 (5.7). 44 of 45 lose at least 1 in 10, as Andy asked; the one that does not keeps
+  $500 in hand (3). My simulator said 20, 12, 36, 49 and 15 for five of these. Most losses are early: the middle lost game of the
+  careful pair ends on day 5. So a careful player is still safe later on, which is what draft 25 is for.
 
 ## 22 December: draft 25, trouble (outages, break-ins, and getting over them)
 
@@ -1092,6 +1101,8 @@ airlock finding.
   and is not worth it for a small careful one; the switch gains about $3,000 under lights out and costs about $360 with
   three agents. Neither changes how many games are lost (within 3 in 100).
 - Cases: `cases-trouble/chunk-37`, 137 inputs, every one played on the simulator, whose answers fit the new format. No old case
-  stands on the last hour of day 20, the only hour at which an old game changes. Ticket T-028. The bot report patches and calls for help,
+  stands on the last hour of day 20, the only hour at which an old game changes. Tickets T-028 (the rules) and T-029 (the page). The bot report patches and calls for help,
   has four styles that are not ready for trouble, and counts games lost after day 25.
-- To settle once draft 24's bots have played: whether companies with agents now lose too often (Andy asked for at least 1 in 10, not 6).
+- The start was looked at again after draft 24's bots. With $4,000 and 200 users companies with agents lose 40 in place of 63, but
+  a company with no factory loses 5, under Andy's 1 in 10. $3,500 stays: of the seven starts tried, only it and
+  $5,500 with 100 users meet the target there, and the second is no kinder to agents (61). Agents losing 6 in 10 when they spend at once is hard, and is left for Andy to judge by playing.

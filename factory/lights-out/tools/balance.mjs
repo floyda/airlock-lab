@@ -163,7 +163,6 @@ const STYLES = {
   "junior + senior, careful, never tidy": style({ hire: "one-each", build: true, ship: "wait", focus: "care", bonus: true, rent: true }),
   "junior + senior + agents, lights out when ready, never tidy": style({ hire: "one-each", build: true, ship: "wait", focus: "dark-when-ready", bonus: true, rent: true, agents: true }),
   "junior + senior, careful, never train": style({ hire: "one-each", build: true, ship: "wait", focus: "care", bonus: true, rent: true, tidy: true, train: false }),
-  "junior + senior + agents, lights out when ready, never train": style({ hire: "one-each", build: true, ship: "wait", focus: "dark-when-ready", bonus: true, rent: true, agents: true, tidy: true, train: false }),
   "one senior + agents, lights out when ready, train early": style({ hire: "one-senior", build: true, ship: "wait", focus: "dark-when-ready", bonus: true, rent: true, agents: true, tidy: true, train: 300 }),
   "junior + senior, careful, never the test pieces": style({ hire: "one-each", build: true, ship: "wait", focus: "care", bonus: true, rent: true, tidy: true, skipPieces: TEST_PIECES }),
   "junior + senior + agents, people still read, never the test pieces": style({ hire: "one-each", build: true, ship: "wait", focus: "care", bonus: true, rent: true, agents: true, tidy: true, skipPieces: TEST_PIECES }),
