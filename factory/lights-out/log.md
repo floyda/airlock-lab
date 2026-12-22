@@ -1124,3 +1124,12 @@ airlock finding.
 - chunk-11 was rechecked and carried, not read again: 60 of 74 cases kept, 14 read (7 the change could touch, 7 at random), $1.13.
   Alone, a chunk costs that much because both readers read the whole specification again; so the rest run in pools.
 - Lost: $5.03 on chunk-37 as one chunk of 137, and $0.35 stopped on purpose when the break-ins changed.
+- **All 28 chunks agreed** (22 December, 22:50; holdouts PR 58). The 26 old ones were rechecked and carried: about one case in seven was read again and the
+  rest kept. Only 15 of the old answers changed, all of them `new` games (cash 2200 to 3500, users 500 to 200). Checked
+  against the simulator: 1,273 played hours and 172 views, no difference.
+- **It was not cheap.** The agreement cost $42.51 by airlock's record, more than draft 24's $25.45, though little was read again. $12.39 bought
+  nothing: chunk-37 stopped at its $5 as one chunk of 137, and by hand when the break-ins changed; the pool of 16 to 19 stopped at its $5
+  when chunk-19's recheck reached its own $0.30 and fell back to a whole reading; chunk-19 handed back once (one reader left out
+  the harness's daily wear, which 5.18 says outright: a slip, no change to the specification). And a pool costs $2.25 to $3.70 even when 30
+  cases are read, because both readers read the whole specification first. Next time: chunks of 110 cases or fewer, difficulty settled on the
+  simulator before the first run, and chunk-19 run alone.
