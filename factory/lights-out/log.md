@@ -1062,7 +1062,7 @@ airlock finding.
   first weeks, so there is one thing fewer to learn at the start. And the 1,655 old cases keep their form and nearly all their answers, so
   they can be checked and carried at a few cents a chunk (`recheck`), where drafts 22 to 24 each read every case again for about $21.
   For the same reason the new cases have a lane and an answer format of their own (`lights-out-agree-trouble`), most of
-  the change is in one section, and the change to the specification is kept under the 64 KB the check allows (it is 62). Other reading:
+  the change is in one section, and the change to the specification is kept under the 64 KB the check allows (it is just under). Other reading:
   the member from hour 1, as `harness` was; not chosen, it would cost a full reading and say nothing more.
 - **A new start.** `START_USERS` 200 and `START_CASH` 3500, not 500 and 2200. With 500 users a founder alone earned more than they
   spent, so waiting was free and a company that kept money in hand hardly ever lost. Now waiting costs money. $3,500 is 27 days of a
@@ -1071,7 +1071,16 @@ airlock finding.
   not ready for trouble 85; lights out 76 and 88; one senior + agents 68 and 98; founder + agents 36 and 90. After day 25: agents 5 when
   ready, 25 when not; lights out 11 and 23; founder + agents 10 and 66. Junior + senior keeping $900 in hand loses 13; three juniors
   doing the same still lose none.
-- Cases: `cases-trouble/chunk-37`, 111 inputs, every one played on the simulator, whose answers fit the new format. No old case
+- **Two choices while a supplier is down** (Andy asked at 12:34 what the player decides; the cloud and the AI supplier gave them
+  nothing to decide). `outage`: give the users their money back for each day the cloud is down, and one in 60 leaves a day, not one in
+  20. `supplier`: pay $500 and 10 of the harness to move the agents at once, or lose a day and a night. Other reading: leave
+  them as things that happen; not chosen, a player should have something to do about each trouble. Sources: SaaStr (7 Nov 2026, a
+  customer who was offered no credit after two days down and will not forget it) and InfoWorld (26 Oct 2026, prompts tuned to one
+  model are dead weight on another). The sizes are guesses, and C15 says so.
+- From the same positions on day 40, 30 days on: money back keeps about 70 to 160 more users for a company with agents
+  and is not worth it for a small careful one; the switch gains about $3,000 under lights out and costs about $360 with
+  three agents. Neither changes how many games are lost (within 3 in 100).
+- Cases: `cases-trouble/chunk-37`, 137 inputs, every one played on the simulator, whose answers fit the new format. No old case
   stands on the last hour of day 20, the only hour at which an old game changes. Ticket T-027. The bot report patches and calls for help,
   has four styles that are not ready for trouble, and counts games lost after day 25.
 - To settle once draft 24's bots have played: whether companies with agents now lose too often (Andy asked for at least 1 in 10, not 6).

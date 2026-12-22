@@ -38,13 +38,15 @@ const { newGame, playHour } = await import(pathToFileURL(resolve(lib, "engine.js
 // than one person, "now-and-then" for a founder alone with agents, and nobody for a style without agents.
 // `patch` is false to let every patch card run out; `help` is the cash in the bank before outside help is called in for a
 // breach (both draft 25; left out, patch every time, and call for help with 6,000 in the bank; false never calls).
+// `credit` is the cash in the bank before users get their money back for a cloud outage; `switchAt` the harness from which the
+// agents are moved when their supplier is down (both draft 25; left out, 6,000 and 20; false never).
 // `keep` is the cash always left in hand by a hire, a piece or an agent; `wait` is the cash in the bank before a third
 // piece or an agent is taken (both draft 24; left out, 0: the bots spend as soon as they can).
 const RUN = { model: "large", pace: "steady", budget: 100000 };
 const SAFE_PIECES = ["backups", "scanner", "failover", "spare_supplier"];
 const TEST_PIECES = ["test_selection", "build_cache", "quarantine"];
 
-function style({ hire, build, ship, focus, bonus, rent, agents, tidy, train = 1500, skipPieces = null, tokens = RUN, posts = "rival", keep = 0, wait = 0, patch = true, help = 6000, builder = agents ? (hire === "none" ? "now-and-then" : "stay") : null }) {
+function style({ hire, build, ship, focus, bonus, rent, agents, tidy, train = 1500, skipPieces = null, tokens = RUN, posts = "rival", keep = 0, wait = 0, patch = true, help = 6000, credit = 6000, switchAt = 20, builder = agents ? (hire === "none" ? "now-and-then" : "stay") : null }) {
   const answer = (game, card, spent) => {
     if (card.kind === "applicant") {
       const room = people(game) + spent.hired < STAFF_LIMIT && game.cash - spent.cash >= HIRE_FEE + keep;
@@ -74,6 +76,8 @@ function style({ hire, build, ship, focus, bonus, rent, agents, tidy, train = 15
     }
     if (card.kind === "patch") return patch ? "patch" : null;
     if (card.kind === "breach") return help !== false && game.cash - spent.cash >= help ? "help" : null;
+    if (card.kind === "outage") return credit !== false && game.cash - spent.cash >= credit ? "credit" : null;
+    if (card.kind === "supplier") return switchAt !== false && game.harness >= switchAt && game.cash - spent.cash >= 2000 ? "switch" : null;
     if (card.kind === "tidy") return tidy ? "tidy" : null;
     if (card.kind === "train") {
       if (train === false || game.cash - spent.cash < Math.max(train, TRAIN_COST)) return "skip";
@@ -179,10 +183,10 @@ const STYLES = {
   "people read; an agent builder now and then": style({ ...READ, builder: "now-and-then" }),
   "lights out; the agent builder taken off for good": style({ ...DARK, builder: "leave" }),
   "lights out; an agent builder now and then": style({ ...DARK, builder: "now-and-then" }),
-  "junior + senior, careful, not ready for trouble": style({ hire: "one-each", build: true, ship: "wait", focus: "care", bonus: true, rent: true, tidy: true, patch: false, help: false, skipPieces: SAFE_PIECES }),
-  "people read; not ready for trouble": style({ ...READ, patch: false, help: false, skipPieces: SAFE_PIECES }),
+  "junior + senior, careful, not ready for trouble": style({ hire: "one-each", build: true, ship: "wait", focus: "care", bonus: true, rent: true, tidy: true, patch: false, help: false, credit: false, switchAt: false, skipPieces: SAFE_PIECES }),
+  "people read; not ready for trouble": style({ ...READ, patch: false, help: false, credit: false, switchAt: false, skipPieces: SAFE_PIECES }),
   "people read; not ready for trouble, but pays for help": style({ ...READ, patch: false, skipPieces: SAFE_PIECES }),
-  "lights out; not ready for trouble": style({ ...DARK, patch: false, help: false, skipPieces: SAFE_PIECES }),
+  "lights out; not ready for trouble": style({ ...DARK, patch: false, help: false, credit: false, switchAt: false, skipPieces: SAFE_PIECES }),
   "lights out from the first week, no agents": style({ hire: "one-each", build: true, ship: "wait", focus: "lights_out", bonus: true, rent: true, tidy: true }),
 };
 
