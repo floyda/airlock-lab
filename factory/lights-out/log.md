@@ -1137,3 +1137,16 @@ airlock finding.
   checks changed. Found by the worker, for the next draft of the specification (an edit now would mean checking every chunk again): section 3
   says `trouble` has "exactly four members" and lists five; 5.3 still says "eighteen things"; and it could say outright that `credit` does
   nothing when `failover` is built while the cloud is down.
+- **T-029 (the page) passed first time**: 60 of 60, 19 min, $0.92 (lights-out PR 44, main 262c55f). Read and merged: no rule, view or check changed
+  but the count of links, and no old sentence was reworded. The worker says it did not finish four checks in the browser (the switch
+  pressed, a patch played through, a two-day outage played, a last look); they are being done by hand on the built page.
+- **Draft 25 cost $45.62 in all**: agreement $42.51, T-028 $2.19, T-029 $0.92.
+- **The bots** (54 ways, 300 games x 90 days, main 63af009). 53 of 54 lose at least 1 game in 10; the other is two patient people with no agents, 3.7 in 100.
+  Trouble does what Andy asked: ready or not is 12.7 against 45 for a patient team of four, and 48 against 70 for a careful junior and senior.
+  But the game is now harsh: 41 of 54 ways lose more than half, most of them in the first two weeks, because of the start ($3,500, 200 users).
+- **Other starts, same engine, 100 games each** (`balance.mjs` now takes cash and users). Mean lost of 100: $2,500 and 200 users 85; $3,500 and 200
+  (now) 72; $5,000 and 300 48; $8,000 and 500 33; $12,000 and 500 26. Money mostly removes the early losses; the late ones stay at 14 to 24.
+  At $12,000 a player who never makes a move never loses, so that is too kind. No single start meets 1 in 10 for every way of
+  playing and is also kind to a beginner. So levels are put to Andy, who raised the idea on 22 December: easy $8,000 and 500, normal as now, hard $2,500 and 200.
+  The drawn pages can set them on a new game, so the specification does not change and nothing is agreed again. Other reading: one gentler start for all
+  ($5,000 and 300 users); not proposed, nine ways of playing would lose fewer than 1 in 10. The three sums are guesses set by the bots.
