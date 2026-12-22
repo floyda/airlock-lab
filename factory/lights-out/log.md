@@ -977,6 +977,16 @@ airlock finding.
 - Cases: `chunk-35`, 64 inputs. No old input changes, but about 160 old steps and 150 old views give another answer, and
   the answer format now lets a view list two pieces, so every chunk is read again. Ticket T-025. The bot report gains a line on
   the first hire, the first card and the fourth piece.
+- Result: all 25 chunks agreed in the first round ($20.80), T-025 passed all 53 criteria on its first attempt ($2.07),
+  lights-out PR 37 merged (main e121404). $22.87 in all.
+- Bots, 39 styles, 300 games x 90 days on that main, draft 22 then 23 (lost of 100, middle cash): junior + senior, careful 4.7,
+  $88k then 0.3, $82k; with agents, people reading 3.7, $325k then 0.7, $297k; lights out 4.7, $198k then 1.7, $177k; one senior
+  + agents 4.3, $178k then 0, $151k; founder + agents 3.7, $47k then 5.7, $29k; seniors only 61 then 33; hire everyone 79 then
+  67; large flat out from day 1 27.3 then 14.3; lights out on a tight budget 79.3 then 90. 29 styles lose fewer games, 6 more.
+- **Speed first got harder:** junior + senior, speed 34 then 61.3. The simulator shows the same (34 then 51) and why: the reading
+  bot and monitoring now come around day 16, not 10, and those are what save a company that does not read its work. With both
+  offered from the start again it is about 30. Left as it is: careful play is safer than before, and skipping the
+  reading should cost something.
 
 ## 22 December: draft 24, training comes early, and writing the agents is a job of its own
 
