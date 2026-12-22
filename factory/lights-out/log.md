@@ -1043,3 +1043,15 @@ airlock finding.
   `customers`, and took `ai_assistant` out of about 70. All 1,457 old games it could check are as well formed, or as badly,
   as before. Every answer changes shape, so every chunk is read again. Ticket T-026. The bot report puts somebody on the
   agents in every style that has them, and gains four styles.
+
+### Draft 24: the run on the Mac
+
+- All 26 chunks agreed first time on draft 24 (871736e), $25.45. A simulator of my own gave the same result for 1,170 played hours and
+  161 views; the 62 refusals it does not check were read by hand. Holdouts PR 53, main 3729aa1. The stubs passed.
+- **T-026 stopped at the ticket's $5 limit** in its first try, 14 minutes in ($5.00 by airlock's record; $4.00 by the meter: airlock
+  guesses high for a worker it cuts off). The rules and the view were written, by the worker's own account, and the page check was
+  not. Nothing was committed, so nothing is kept. 89 model calls, each reading again up to 364,000 tokens.
+- **Split in two**, each inside the $5 limit: T-026 is the rules and the view, T-027 the page. Both now tell the worker to commit as
+  soon as the checks pass and to keep what its commands print short. Other reading: raise the limit to $10 for this one ticket;
+  not chosen, a stop would lose twice as much. A whole slice in one ticket no longer fits $5.
+
