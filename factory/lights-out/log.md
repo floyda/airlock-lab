@@ -944,8 +944,10 @@ airlock finding.
   $20k is banked 3.7, $235k, 21,628; act on every post 3.7, $347k, 19,746; ignore every post 4, $320k, 17,611. Lights
   out: large steady 4.7, $198k; small flat out 5, $69k; tight budget 79.3; large flat out from day 1 100. No agents:
   junior + senior, careful 4.7, $88k, 1,572 (draft 21: 2.3, $91k); never train 15.3 (5.7); juniors only 15.
-- What the bots show: the simulator's picture holds. Going flat out on the large model early is now the quick way to go
-  bust, and later it buys about a fifth more users for about a quarter less cash. No budget costs little over 90 days,
-  because a runaway comes about twice a game. Two things to watch, left as they are: acting on every post is never
-  wrong for a company with agents, though the desk is wrong 1 time in 4; and a company of agents loses little to the
-  rival, because it is seldom far behind for long.
+- What the bots show: going flat out on the large model from day 1 is the quick way to go bust; once $20k is banked it
+  is as safe as steady, and buys about a fifth more users for over a quarter less cash. No budget costs little over 90
+  days (a runaway comes about twice a game).
+- Weak spot, left as it is for Andy to feel in play: the rival is ahead by 5 or more on 71 to 78 days in 100 for every
+  style with agents and people reading, whatever the pace. So keeping up with it is hardly a choice the player makes
+  by going faster. Acting on posts is the one lever that pays: $347k against $320k for ignoring them, and a post acted on is
+  rarely a loss, though the desk is wrong 1 time in 4.
