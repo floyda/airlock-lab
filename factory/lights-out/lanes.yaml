@@ -20,20 +20,6 @@ lanes:
       recheck:   {model: claude-sonnet-5-5, usd: 0.30}         # after a spec edit, read again only the cases it touches
     credential: {kind: subscription, file: ~/.config/airlock/claude-token}
     budgets:    {ticket_usd: 5.00, stage_minutes: 45, cap: meter, hard_usd: 7.50}   # per chunk, every reader in every round
-  lights-out-agree-trouble:                                   # the chunks of draft 25 on whose games may hold `trouble`
-    agree:                                                    # (an answer format of its own: the old one then never changes,
-      spec:    ../../lights-out-spec                          #  so the old chunks are checked and carried, not read again)
-      cases:   ../../lights-out-holdouts/cases-trouble
-      answers: ../../lights-out-holdouts/answers-trouble
-      format:  ../../lights-out-holdouts/cases-trouble/answer.schema.json
-      readers: [{model: claude-sonnet-5-5}, {model: claude-opus-5-5}]
-      scenarios:
-        template: ../../lights-out-holdouts/cases/scenarios.yaml
-        holdouts: ../../lights-out-holdouts/holdouts
-      explain:   {model: claude-sonnet-5-5, usd: 0.50}
-      recheck:   {model: claude-sonnet-5-5, usd: 0.30}
-    credential: {kind: subscription, file: ~/.config/airlock/claude-token}
-    budgets:    {ticket_usd: 5.00, stage_minutes: 45, cap: meter, hard_usd: 7.50}
   lights-out:
     repo:       {forge: github, name: floyda/lights-out, base: main, pipelines: gate}   # the project's own checks are in the repair loop
     commit:     {name: airlock worker, email: 2824846+floyda@users.noreply.github.com}
