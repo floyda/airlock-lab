@@ -1100,7 +1100,8 @@ airlock finding.
 - From the same positions on day 40, 30 days on: money back keeps about 70 to 160 more users for a company with agents
   and is not worth it for a small careful one; the switch gains about $3,000 under lights out and costs about $360 with
   three agents. Neither changes how many games are lost (within 3 in 100).
-- Cases: `cases-trouble/chunk-37`, 137 inputs, every one played on the simulator, whose answers fit the new format. No old case
+- Cases: `cases-trouble/chunk-37` and `chunk-38`, 70 and 67 inputs (one chunk of 137 at first: it was stopped at the lane's $5 on
+  22 December with the second reader nearly done, $5.03 lost; the limit was kept and the chunk halved), every one played on the simulator, whose answers fit the new format. No old case
   stands on the last hour of day 20, the only hour at which an old game changes. Tickets T-028 (the rules) and T-029 (the page). The bot report patches and calls for help,
   has four styles that are not ready for trouble, and counts games lost after day 25.
 - The start was looked at again after draft 24's bots. With $4,000 and 200 users companies with agents lose 40 in place of 63, but
