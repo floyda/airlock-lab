@@ -1133,3 +1133,7 @@ airlock finding.
   the harness's daily wear, which 5.18 says outright: a slip, no change to the specification). And a pool costs $2.25 to $3.70 even when 30
   cases are read, because both readers read the whole specification first. Next time: chunks of 110 cases or fewer, difficulty settled on the
   simulator before the first run, and chunk-19 run alone.
+- **T-028 (the rules) passed first time**: 60 of 60, 21 min, $2.19 (lights-out PR 42, main 63af009). Read and merged: nothing in `game/` or the
+  checks changed. Found by the worker, for the next draft of the specification (an edit now would mean checking every chunk again): section 3
+  says `trouble` has "exactly four members" and lists five; 5.3 still says "eighteen things"; and it could say outright that `credit` does
+  nothing when `failover` is built while the cloud is down.
