@@ -36,12 +36,15 @@ const { newGame, playHour } = await import(pathToFileURL(resolve(lib, "engine.js
 // build server are built, "leave" takes them off for good once `ai_agents` is built, "now-and-then" takes them off when
 // the harness is at 30 and puts them back when it falls below 10. Left out, "stay" for a style with agents and more
 // than one person, "now-and-then" for a founder alone with agents, and nobody for a style without agents.
+// `patch` is false to let every patch card run out; `help` is the cash in the bank before outside help is called in for a
+// breach (both draft 25; left out, patch every time, and call for help with 6,000 in the bank; false never calls).
 // `keep` is the cash always left in hand by a hire, a piece or an agent; `wait` is the cash in the bank before a third
 // piece or an agent is taken (both draft 24; left out, 0: the bots spend as soon as they can).
 const RUN = { model: "large", pace: "steady", budget: 100000 };
+const SAFE_PIECES = ["backups", "scanner", "failover", "spare_supplier"];
 const TEST_PIECES = ["test_selection", "build_cache", "quarantine"];
 
-function style({ hire, build, ship, focus, bonus, rent, agents, tidy, train = 1500, skipPieces = null, tokens = RUN, posts = "rival", keep = 0, wait = 0, builder = agents ? (hire === "none" ? "now-and-then" : "stay") : null }) {
+function style({ hire, build, ship, focus, bonus, rent, agents, tidy, train = 1500, skipPieces = null, tokens = RUN, posts = "rival", keep = 0, wait = 0, patch = true, help = 6000, builder = agents ? (hire === "none" ? "now-and-then" : "stay") : null }) {
   const answer = (game, card, spent) => {
     if (card.kind === "applicant") {
       const room = people(game) + spent.hired < STAFF_LIMIT && game.cash - spent.cash >= HIRE_FEE + keep;
@@ -69,6 +72,8 @@ function style({ hire, build, ship, focus, bonus, rent, agents, tidy, train = 15
       const ready = game.factory.includes("reading_bot") && game.staff.some((s) => s.kind === "agent");
       return ready ? "lights_out" : "care";
     }
+    if (card.kind === "patch") return patch ? "patch" : null;
+    if (card.kind === "breach") return help !== false && game.cash - spent.cash >= help ? "help" : null;
     if (card.kind === "tidy") return tidy ? "tidy" : null;
     if (card.kind === "train") {
       if (train === false || game.cash - spent.cash < Math.max(train, TRAIN_COST)) return "skip";
@@ -174,6 +179,10 @@ const STYLES = {
   "people read; an agent builder now and then": style({ ...READ, builder: "now-and-then" }),
   "lights out; the agent builder taken off for good": style({ ...DARK, builder: "leave" }),
   "lights out; an agent builder now and then": style({ ...DARK, builder: "now-and-then" }),
+  "junior + senior, careful, not ready for trouble": style({ hire: "one-each", build: true, ship: "wait", focus: "care", bonus: true, rent: true, tidy: true, patch: false, help: false, skipPieces: SAFE_PIECES }),
+  "people read; not ready for trouble": style({ ...READ, patch: false, help: false, skipPieces: SAFE_PIECES }),
+  "people read; not ready for trouble, but pays for help": style({ ...READ, patch: false, skipPieces: SAFE_PIECES }),
+  "lights out; not ready for trouble": style({ ...DARK, patch: false, help: false, skipPieces: SAFE_PIECES }),
   "lights out from the first week, no agents": style({ hire: "one-each", build: true, ship: "wait", focus: "lights_out", bonus: true, rent: true, tidy: true }),
 };
 
@@ -186,6 +195,7 @@ function playOne(seed, { answer, settings, put }) {
     wages: 0, upkeep: 0, serverBill: 0, faultsFound: 0, moves: 0, repSum: 0, repEnd: 0, agents: 0, people: 0, driftSum: 0, driftEnd: 0, tidied: 0, chores: 0, cleared: 0, usersEnd: 0, usersMax: 0, subs: 0,
     touched: 0, agentsDay: 0, botDay: 0, darkFocusHours: 0, levelEnd: 0, leadDay: 0, trained: 0, ciCost: 0, flaky: 0, woken: 0,
     burnt: 0, held: 0, runaways: 0, ideas: 0, posts: 0, acted: 0, worked: 0, behindDays: 0, behindEnd: 0, hireDay: 0, offerDay: 0, fourDay: 0, trainDay: 0, builderDay: 0, harnessSum: 0, agentHours: 0,
+    breaches: 0, scares: 0, wiped: 0, recovered: 0, breachHours: 0, cloudDays: 0, supplierDays: 0, patched: 0, bustInBreach: 0, lateOver: 0,
   };
   while (game.status === "playing" && m.hours < HOURS) {
     const spent = { hired: 0, added: 0, cash: 0, kinds: new Set() };
@@ -233,6 +243,15 @@ function playOne(seed, { answer, settings, put }) {
         m.held += n.held;
       }
       else if (n.what === "runaway") m.runaways += 1;
+      else if (n.what === "breach") {
+        m.breaches += 1;
+        m.wiped += n.wiped ? 1 : 0;
+      }
+      else if (n.what === "scare") m.scares += 1;
+      else if (n.what === "recovered") m.recovered += 1;
+      else if (n.what === "cloud_down") m.cloudDays += n.days;
+      else if (n.what === "supplier_down") m.supplierDays += 1;
+      else if (n.what === "patched") m.patched += 1;
       else if (n.what === "idea") m.ideas += 1;
       else if (n.what === "post") m.posts += 1;
       else if (n.what === "followed") m.worked += n.worked ? 1 : 0;
@@ -267,6 +286,7 @@ function playOne(seed, { answer, settings, put }) {
       m.harnessSum += game.harness ?? 0;
     }
     if (!m.fourDay && game.factory.length >= 4) m.fourDay = Math.ceil(m.hours / 8);
+    if (game.trouble?.breach) m.breachHours += 1;
     if (game.focus === "lights_out") m.darkFocusHours += 1;
     if (!m.agentsDay && game.staff.some((s) => s.kind === "agent")) m.agentsDay = Math.ceil(m.hours / 8);
     if (!m.botDay && game.factory.includes("reading_bot")) m.botDay = Math.ceil(m.hours / 8);
@@ -277,6 +297,8 @@ function playOne(seed, { answer, settings, put }) {
     m.usersMax = Math.max(m.usersMax, game.users ?? 0);
   }
   m.over = game.status === "playing" ? 0 : 1;
+  m.bustInBreach = m.over && game.trouble?.breach ? 1 : 0;
+  m.lateOver = m.over && m.hours > 25 * 8 ? 1 : 0;
   m.cash = game.cash;
   m.shipped = game.shipped;
   m.bestDark = game.best_dark_run;
@@ -306,6 +328,9 @@ for (const [name, answer] of Object.entries(STYLES)) {
   const col = (k) => games.map((g) => g[k]);
   report[name] = {
     "games over before the end, of 100": r(mean(col("over")) * 100),
+    "games over after day 25, and with a breach open, of 100": [r(mean(col("lateOver")) * 100), r(mean(col("bustInBreach")) * 100)],
+    "breaches, scares, data wiped, breaches mended, patches done, mean": [r(mean(col("breaches"))), r(mean(col("scares"))), r(mean(col("wiped"))), r(mean(col("recovered"))), r(mean(col("patched")))],
+    "days with a breach open, with the cloud down, with the agents' supplier down, mean": [r(mean(col("breachHours")) / 8), r(mean(col("cloudDays"))), r(mean(col("supplierDays")))],
     "days lasted, mean": r(mean(col("hours")) / 8),
     "cash at the end: tenth, middle, ninetieth": [at(col("cash"), 0.1), at(col("cash"), 0.5), at(col("cash"), 0.9)],
     "lowest cash in the game, middle": at(col("lowest"), 0.5),
