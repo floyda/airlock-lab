@@ -42,15 +42,27 @@ const { newGame, playHour } = await import(pathToFileURL(resolve(lib, "engine.js
 // agents are moved when their supplier is down (both draft 25; left out, 6,000 and 20; false never).
 // `keep` is the cash always left in hand by a hire, a piece or an agent; `wait` is the cash in the bank before a third
 // piece or an agent is taken (both draft 24; left out, 0: the bots spend as soon as they can).
+// `crew` hires by the cash in the bank and not by kind (draft 25): up to `max` people, the founder counted, the first with `first`
+// left after the fee and the others with `next`; after the first only juniors, unless `seniors`. `pieces` is the cash in the
+// bank before one of the first two pieces, and before any later one. `agentsAt` is the cash before somebody is put on the agents.
 const RUN = { model: "large", pace: "steady", budget: 100000 };
 const SAFE_PIECES = ["backups", "scanner", "failover", "spare_supplier"];
 const TEST_PIECES = ["test_selection", "build_cache", "quarantine"];
 
-function style({ hire, build, ship, focus, bonus, rent, agents, tidy, train = 1500, skipPieces = null, tokens = RUN, posts = "rival", keep = 0, wait = 0, patch = true, help = 6000, credit = 6000, switchAt = 20, builder = agents ? (hire === "none" ? "now-and-then" : "stay") : null }) {
+function style({ hire, build, ship, focus, bonus, rent, agents, tidy, train = 1500, skipPieces = null, tokens = RUN, posts = "rival", keep = 0, wait = 0, crew = null, pieces = null, agentsAt = 0, patch = true, help = 6000, credit = 6000, switchAt = 20, builder = agents ? (hire === "none" ? "now-and-then" : "stay") : null }) {
   const answer = (game, card, spent) => {
     if (card.kind === "applicant") {
       const room = people(game) + spent.hired < STAFF_LIMIT && game.cash - spent.cash >= HIRE_FEE + keep;
       if (hire === "leave") return null;
+      if (crew) {
+        const now = people(game) + spent.hired;
+        const left = game.cash - spent.cash - HIRE_FEE;
+        const wanted = now < crew.max && (card.staff_kind === "junior" || crew.seniors || now < 2);
+        if (!wanted || left < (now < 2 ? crew.first : crew.next)) return "pass";
+        spent.hired += 1;
+        spent.cash += HIRE_FEE;
+        return "hire";
+      }
       const queue = game.jobs.filter((j) => j.stage === "queue").length;
       const want =
         hire === "all" ||
@@ -102,7 +114,8 @@ function style({ hire, build, ship, focus, bonus, rent, agents, tidy, train = 15
     if (card.kind === "factory") {
       if (build === "leave") return null;
       if (skipPieces && skipPieces.includes(card.piece)) return "skip";
-      if (game.cash - spent.cash < (game.factory.length < 2 ? keep : Math.max(keep, wait))) return "skip";
+      const [early, late] = pieces ?? [keep, Math.max(keep, wait)];
+      if (game.cash - spent.cash < (game.factory.length < 2 ? early : late)) return "skip";
       return build ? "build" : "skip";
     }
     if (card.kind === "server") return rent === "leave" ? null : rent ? "rent" : "skip";
@@ -125,6 +138,7 @@ function style({ hire, build, ship, focus, bonus, rent, agents, tidy, train = 15
     if (!game.factory.includes("tests") || !game.factory.includes("build_server")) return null;
     if (built && (builder === "leave" || (builder === "now-and-then" && game.harness >= 10))) return null;
     if (hire !== "none" && people(game) < 2) return null;
+    if (!built && game.cash < agentsAt) return null;
     for (const kind of ["founder", "senior", "junior"]) {
       const who = game.staff.find((s) => s.kind === kind && s.level >= 2);
       if (who) return { do: "put", staff: who.id, on: "agents" };
@@ -136,6 +150,7 @@ function style({ hire, build, ship, focus, bonus, rent, agents, tidy, train = 15
 
 const FLAT = { model: "large", pace: "flat_out", budget: 100000 };
 const READ = { hire: "one-each", build: true, ship: "wait", focus: "care", bonus: true, rent: true, agents: true, tidy: true };
+const PATIENT = { hire: "crew", build: true, ship: "wait", focus: "care", bonus: true, rent: true, tidy: true, posts: "all" };
 const DARK = { ...READ, focus: "dark-when-ready" };
 
 const STYLES = {
@@ -183,6 +198,12 @@ const STYLES = {
   "lights out; the agent builder taken off for good": style({ ...DARK, builder: "leave" }),
   "lights out; an agent builder now and then": style({ ...DARK, builder: "now-and-then" }),
   "junior + senior, careful, not ready for trouble": style({ hire: "one-each", build: true, ship: "wait", focus: "care", bonus: true, rent: true, tidy: true, patch: false, help: false, credit: false, switchAt: false, skipPieces: SAFE_PIECES }),
+  "patient, two people, no agents": style({ ...PATIENT, crew: { max: 2, first: 1000, next: 300, seniors: true }, pieces: [2000, 500], train: 200 }),
+  "patient, up to four, juniors, no agents": style({ ...PATIENT, crew: { max: 4, first: 1000, next: 1500 }, pieces: [1000, 500] }),
+  "patient, up to six, no agents": style({ ...PATIENT, crew: { max: 6, first: 500, next: 1500, seniors: true }, pieces: [1000, 500], train: 500 }),
+  "patient, up to four, agents from 8,000": style({ ...PATIENT, crew: { max: 4, first: 1000, next: 1500 }, pieces: [1000, 500], agents: true, agentsAt: 8000, wait: 8000 }),
+  "patient, up to six, agents from 8,000": style({ ...PATIENT, crew: { max: 6, first: 500, next: 1500, seniors: true }, pieces: [1000, 500], train: 500, agents: true, agentsAt: 8000, wait: 8000 }),
+  "patient, up to four, no agents, not ready for trouble": style({ ...PATIENT, crew: { max: 4, first: 1000, next: 1500 }, pieces: [1000, 500], patch: false, help: false, credit: false, switchAt: false, skipPieces: SAFE_PIECES }),
   "people read; not ready for trouble": style({ ...READ, patch: false, help: false, credit: false, switchAt: false, skipPieces: SAFE_PIECES }),
   "people read; not ready for trouble, but pays for help": style({ ...READ, patch: false, skipPieces: SAFE_PIECES }),
   "lights out; not ready for trouble": style({ ...DARK, patch: false, help: false, credit: false, switchAt: false, skipPieces: SAFE_PIECES }),

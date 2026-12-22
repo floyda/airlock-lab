@@ -1107,3 +1107,14 @@ airlock finding.
 - The start was looked at again after draft 24's bots. With $4,000 and 200 users companies with agents lose 40 in place of 63, but
   a company with no factory loses 5, under Andy's 1 in 10. $3,500 stays: of the seven starts tried, only it and
   $5,500 with 100 users meet the target there, and the second is no kinder to agents (61). Agents losing 6 in 10 when they spend at once is hard, and is left for Andy to judge by playing.
+- **Break-ins made likelier and dearer, before the readers had agreed anything** (22 December, 15:45). The drawn game's own self-play
+  style lost none of 30 on draft 24, and a search of the simulator showed why: a company with no agents that keeps $1,000 to
+  $2,000 in hand lost 0 to 10 in 100, almost none after day 20, on draft 24 and on draft 25 as first written. The break-in
+  chance is now `holes` (it was `holes` div 4), still at most 10, and a day of a breach costs $4,000 (it was $1,500). 80 games x 90
+  days, lost of 100, ready for trouble and not: two people 11 and 28; up to four 11 and 28; up to six 28 and 56; up to four with
+  agents from $8,000 21 and 63; up to six with agents 31 and 60. Before the change the same were 1 to 8 and 5 to 36.
+  Source: the ITRC's survey of 556 small firms (Help Net Security, 17 Dec 2026): seven in ten broken into in a year, most more than
+  once, nearly one in four paying from the owner's own savings. How that maps to a chance in a day is a guess (C15).
+  Other readings tried: a rival who takes more users (hits the large company and leaves the pair alone), subscriptions worth less while
+  behind (the same), and a limit of 20 (no difference to those who patch, and 80 in 100 lost for those who do not).
+- The bot report gains six patient styles, which hire and build by the cash in the bank.
