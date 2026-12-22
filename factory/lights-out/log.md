@@ -1055,3 +1055,43 @@ airlock finding.
   soon as the checks pass and to keep what its commands print short. Other reading: raise the limit to $10 for this one ticket;
   not chosen, a stop would lose twice as much. A whole slice in one ticket no longer fits $5.
 
+## 22 December: draft 25, trouble (outages, break-ins, and getting over them)
+
+- Andy (22 Dec 11:54): "outages and security issues maybe? but there needs to be a way that a company can navigate through them,
+  and other times struggle to recover". It answers what draft 24 left open: nobody was in danger after about day 25.
+- **What a break-in is.** `holes` come with age (one every second day) and with work no person read. The chance is a quarter of
+  them, at most 10 a day, from 700 users. Half are scares. A breach takes half the users away, costs $1,500 a day and $2 a user,
+  and stops everybody's work until it is mended. Other reading: the whole cost at once; tried, and it killed companies the same day,
+  with nothing to steer through.
+- **Ways through.** Patching beforehand, four pieces (backups, scanner, failover, a spare supplier), and outside help at $250 an
+  hour. A company that is quick gets nearly all its users back (24 in 25); each day it takes, an eighth of them are gone for good.
+- What it rests on (row C23): The Reality Department (500 UK consumers, 12 Oct 2026: 46% stop until they are sure, 4% for good),
+  Sophos (2,158 firms, 9 Jun 2026: 55% back in a week, 83% in a month), the UK government's survey (30 Apr 2026), IBM 2026,
+  Veracode (28 Jul 2026), Control Plane on clouds and Digidai on three AI suppliers down at once (6 Sep 2026). How often, how
+  dear and how much work are guesses, and C15 says so.
+- **`trouble` is a member a game gets on day 20**, not one every game has. Two reasons. A small product is left alone in the
+  first weeks, so there is one thing fewer to learn at the start. And the 1,655 old cases keep their form and nearly all their answers, so
+  they can be checked and carried at a few cents a chunk (`recheck`), where drafts 22 to 24 each read every case again for about $21.
+  For the same reason the new cases have a lane and an answer format of their own (`lights-out-agree-trouble`), most of
+  the change is in one section, and the change to the specification is kept under the 64 KB the check allows (it is just under). Other reading:
+  the member from hour 1, as `harness` was; not chosen, it would cost a full reading and say nothing more.
+- **A new start.** `START_USERS` 200 and `START_CASH` 3500, not 500 and 2200. With 500 users a founder alone earned more than they
+  spent, so waiting was free and a company that kept money in hand hardly ever lost. Now waiting costs money. $3,500 is 27 days of a
+  founder's costs, still under Bluevine's month (row C22).
+- Simulator, 60 games x 90 days (lost of 100, spending at once): junior + senior 33; no factory 13; three juniors 38; agents 63,
+  not ready for trouble 85; lights out 76 and 88; one senior + agents 68 and 98; founder + agents 36 and 90. After day 25: agents 5 when
+  ready, 25 when not; lights out 11 and 23; founder + agents 10 and 66. Junior + senior keeping $900 in hand loses 13; three juniors
+  doing the same still lose none.
+- **Two choices while a supplier is down** (Andy asked at 12:34 what the player decides; the cloud and the AI supplier gave them
+  nothing to decide). `outage`: give the users their money back for each day the cloud is down, and one in 60 leaves a day, not one in
+  20. `supplier`: pay $500 and 10 of the harness to move the agents at once, or lose a day and a night. Other reading: leave
+  them as things that happen; not chosen, a player should have something to do about each trouble. Sources: SaaStr (7 Nov 2026, a
+  customer who was offered no credit after two days down and will not forget it) and InfoWorld (26 Oct 2026, prompts tuned to one
+  model are dead weight on another). The sizes are guesses, and C15 says so.
+- From the same positions on day 40, 30 days on: money back keeps about 70 to 160 more users for a company with agents
+  and is not worth it for a small careful one; the switch gains about $3,000 under lights out and costs about $360 with
+  three agents. Neither changes how many games are lost (within 3 in 100).
+- Cases: `cases-trouble/chunk-37`, 137 inputs, every one played on the simulator, whose answers fit the new format. No old case
+  stands on the last hour of day 20, the only hour at which an old game changes. Ticket T-028. The bot report patches and calls for help,
+  has four styles that are not ready for trouble, and counts games lost after day 25.
+- To settle once draft 24's bots have played: whether companies with agents now lose too often (Andy asked for at least 1 in 10, not 6).
