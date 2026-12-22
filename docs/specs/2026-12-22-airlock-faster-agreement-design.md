@@ -6,10 +6,12 @@ Four changes, each on its own:
 
 1. **Side by side.** The readers of a run work at the same time, not one after the other.
 2. **Stubs once.** The hidden tests are tried against the stubs once for each `airlock run`, not after every pool.
-3. **Kept programs.** A reader keeps the program it wrote to work out the answers, and brings it up to date after a spec edit instead of writing it again.
-4. **Pools at once.** An option to run a few groups of chunks (pools) at the same time, not one after the other. Added after Andy asked to explore it.
+3. **Kept programs. On hold.** A reader keeps the program it wrote to work out the answers, and brings it up to date after a spec edit instead of writing it again.
+4. **Fuller sessions.** After a spec edit, check every chunk first, then hand all the touched cases to one pair of readers, where today each pool of a few chunks has a pair of its own.
 
-Changes 1, 2 and 4 leave what a reader is told, and what is compared, as they are. Change 3 does not, so it stays off until a trial with limits set in advance has passed.
+Change 4 took the place of an earlier idea, to run several pools at once, after Andy said that more sandboxes will not go far on his Mac: "scaling inside them might be the answer". The ledger says he is right. No change here needs more than two sandboxes at a time.
+
+Changes 1, 2 and 4 leave what a reader is told, and how answers are compared, as they are. Change 3 does not. Change 4 saves more than change 3 was expected to, so 3 waits until 4 has been used for a while.
 
 ## Why
 
@@ -27,7 +29,7 @@ Since 19 December every pool has also ended by trying **all** the hidden tests a
 
 The 22 `airlock run`s from the afternoon of 19 December to 22 December took 22.4 hours from start to end. Changes 1 and 2 together would have made that a little over 10. (Runs that followed each other within three seconds are counted as one `airlock run`.) The last one, on draft 25, took 118 minutes; it would have taken about 55.
 
-Change 3 is about money. That same run read only 175 cases again and cost $17.67, because in each of its six pools both readers read the whole specification and most wrote the game's rules out as a program, which was then thrown away.
+Changes 3 and 4 are about money. That same run read only 175 cases again and cost $17.67, because in each of its six pools both readers read the whole specification and most wrote the game's rules out as a program, which was then thrown away.
 
 ## 1. Readers side by side
 
@@ -42,7 +44,7 @@ The readers of one round start together, each in its own sandbox as now, and `co
 
 Agreement runs are never resumed, so nothing changes there.
 
-Running whole pools side by side is change 4.
+Two sandboxes at once is one more than today. The first real check measures the Mac's memory. If it cannot hold two, the readers go back to taking turns.
 
 ## 2. Stubs once for each `airlock run`
 
@@ -53,7 +55,9 @@ Running whole pools side by side is change 4.
 - **A weak test.** Today the pool's scenarios are put back. Now every scenario this `airlock run` wrote is put back, the agreed answers stay, and `stubs-problems.txt` names the weak ones as now. So one weak test undoes more scenarios, but no reading is paid for again.
 - **A run that ends early**, by a limit, a fault or `airlock stop`, still tries the stubs on what was written. `airlock stop --now` does not.
 
-## 3. Kept programs
+## 3. Kept programs (on hold)
+
+Merging this note approves nothing in this section. It is kept for later: change 4 brings draft 25's last run to about $5.60, where this was guessed at $8 to $10.
 
 With a new lane key, `keep`, off unless set:
 
@@ -74,44 +78,64 @@ With a new lane key, `keep`, off unless set:
 
 A guess, to be measured. Draft 25's last run cost $17.67. With kept programs it would need two updating sessions, one or two fresh ones and the checkers: perhaps $8 to $10. The saving is largest when an edit changes the answer format, which today means reading every case again.
 
-## 4. Pools at once
+## 4. Fuller sessions
 
-`airlock run --lane NAME` splits the waiting chunks into pools and runs them one after another. A new lane key, `pools_at_once`, says how many may run together: 1 unless set, 4 at most. I recommend 3 for the game.
+### What a reader's money and time go on
+
+A reader reads the whole specification, writes the rules out as one program, and runs the program over the cases. The first two are nearly all of the cost, and they are the same for 20 cases as for 300. From the game's ledger since 19 December:
+
+| Cases in the session | Mean cost, reader 1 and reader 2 | Mean minutes, reader 1 and reader 2 |
+|---|---|---|
+| 15 to 29 | $0.85 and $1.59 | 3.4 and 2.9 |
+| 30 to 59 | $0.74 and $1.86 | 3.0 and 3.7 |
+| 60 to 99 | $0.72 and $1.90 | 3.1 and 4.2 |
+| 200 to 316 | $0.75 and $1.97 | 4.3 and 5.2 |
+
+So a session that is not full is mostly wasted. After a spec edit they are never full: a pool is filled by the size of its **whole** chunks, before the checkers have said which cases the edit touches. Draft 25's last run read 175 cases in six pairs of sessions. One pair could have read them all.
+
+### The change
+
+1. `airlock run --lane NAME` becomes one run over every waiting chunk. The checkers go first, one for each chunk as now, two at a time.
+2. The touched cases, the 10% sample, and every case of a chunk that must be read whole are then shared out among **as few pairs of readers as can hold them**: at most the lane's `chunk_kb` of cases, and at most 300 cases (the most tried so far is 316). More than one pair take turns.
+3. Each chunk is compared, agreed or handed back on its own, as now.
+
+A reader is given the same prompt, the same folders and the same kind of cases as in a pool today.
 
 ### What it would save
 
-The same 22 `airlock run`s, worked out again from the ledger. This assumes a pool takes as long beside others as it does alone, which has not been measured.
+The five `airlock run`s since 20 December that began with checkers and went to the end:
 
-| | All 22 | The nine with six or more pools | Draft 25's last (six pools) |
-|---|---|---|---|
-| As they were | 22.4 h | 16.7 h | 118 min |
-| Changes 1 and 2 | 10.3 h | 7.0 h | 53 min |
-| and two pools at once | 7.4 h | 4.7 h | 35 min |
-| **and three** | **6.4 h** | **3.9 h** | **31 min** |
-| and four | 6.0 h | 3.5 h | 27 min |
-| and eight | 5.3 h | 2.9 h | 24 min |
+| | Time | Readers and checkers |
+|---|---|---|
+| As they were | 8.4 h | $85 |
+| Changes 1 and 2 | 3.7 h | $85 |
+| and fuller sessions | 2.6 h | $32 |
+| and checkers two at a time | 2.1 h | $32 |
 
-After three there is little left to gain: the stubs still run once at the end, and the slowest pool sets the pace. An `airlock run` of one pool gains nothing.
+Draft 25's last run would go from 118 minutes and $17.67 to about 28 minutes and $5.60. These take $2.72 for a pair of sessions, the average of the full ones.
 
-It saves time, not money. The same readers read the same cases.
-
-**Pools, not single chunks.** Every reader session reads the whole specification first, so a chunk on its own costs more than its share of a pool. On draft 25, a chunk alone cost $1.13 and $1.21, and a pool of six cost $3.42, about $0.57 a chunk. The chunks differ, so this is a guide only.
-
-### What must change
-
-- **Writing hidden tests takes turns.** Every pool writes into one folder, checks that the whole folder loads, and puts its own files back if it does not. Two pools doing that at once could each see the other's half-written files. One lock covers write, check and put back. It takes seconds once change 2 has moved the stubs to the end.
-- **The stubs wait for every pool**, then run once as in change 2.
-- **Setting up the credential takes turns.** Every reader's start updates the same OpenShell provider, and an update is refused if another got in first. Change 1 needs this too.
-- **Stopping stops them all.** `airlock stop --now` and Ctrl-C reach one run today. They must end every pool's readers. A plain `airlock stop` starts no new pool and lets those running end.
-- **Following the lane** waits for every pool before it decides what to do next.
-
-Some parts already allow it, from reading the code: each run has its own lock, folder, meter key and limit of 8 calls in flight; the ledger takes one writer at a time; and one run's clean-up leaves alone a sandbox that another live run owns.
+When every case must be read again, because the answer format changed, sessions are already nearly full and this saves little.
 
 ### What could go wrong
 
-- **More is lost when something stops.** If one pool hits its limit, no new pool starts, but the others are already going. They are let finish, since their answers are good. If the subscription's allowance or the day's limit runs out, all of them stop, and an agreement run cannot be resumed. With the game's $5 limit for a run, that is up to about $15 with three, against $5 today.
-- **The subscription's five-hour allowance.** A batch uses the same amount, only sooner. The game's busiest five hours so far came to $53 by the meter, and no run in its ledger was stopped by the allowance. Three pools of draft 25's size came to about $10. A limit on calls each minute could still show up: the real check looks for it.
-- **The Mac.** Three pools with two readers each is six sandboxes at once, where there has been one. How much memory that takes is not known. The real check measures it, and `pools_at_once` is lowered if the Mac cannot hold them.
+- **Fewer looks at the spec.** Six pairs of readers are six chances to stumble over an unclear rule; one pair is one. Each case is still read by two readers, and when every case is read again today a pair already holds about 200 on average and up to 316. So this is no thinner than a full reading is now, but it is thinner than a reading after an edit is now. It is still the main risk, so the check below plants gaps to measure it.
+- **One bad session spoils more.** A reader that goes wrong spoils up to 300 cases, not 30. They are read again for about $2.70.
+- **The run's limit.** One run now holds the cost of all the checkers (up to $0.30 a chunk) and the readers. The game's $5 would stop it. Its agreement lanes need `ticket_usd: 8.00` and `hard_usd: 12.00`. A run like draft 25's last then costs less in all, but one that goes wrong can lose $8 where a pool lost $5.
+
+### Subagents and agent teams
+
+Andy asked whether the agent inside a reader's sandbox could start others and gather their work in one place.
+
+- **Agent teams cannot be used.** [Claude Code's documentation](https://code.claude.com/docs/en/agent-teams) says that with `-p`, which is how airlock runs every worker, "Claude doesn't spawn teammates". They are also experimental.
+- **[Subagents](https://code.claude.com/docs/en/sub-agents) would work**, and take no more sandboxes. airlock does not offer readers the tool for them today. But the work does not split: one program answers 300 cases as easily as 30. A subagent starts fresh, so it would read the whole specification again. A fork starts with what its parent has read, but there is only one program to write.
+- **Two subagents can never be the two readers.** They would share a parent and a folder, so their agreeing would prove nothing.
+- **A model never writes the hidden tests.** airlock compares the answers and writes the tests itself, outside any sandbox. Readers already write all their answers to one place, `/sandbox/answers`.
+
+Subagents would be worth another look for a product whose cases need judgement one by one, where no program can answer them.
+
+### Turned down: more sandboxes at once
+
+Three pools at once would have brought draft 25's last run to about 31 minutes, with six sandboxes and no money saved. Fuller sessions do as well with two.
 
 ## How we prove it does no harm
 
@@ -131,7 +155,7 @@ We already have one. All 1,792 of the game's cases are agreed on draft 25 of its
 |---|---|---|
 | Tests with stand-in readers | Every test listed below passes | none |
 | Same input | The bytes and prompt each reader is given are the same as when they run in turn | none |
-| Real pools of draft 25's cases (the three in change 4's check) | No agreed answer differs from the answer key | see change 4 |
+| Real readers on draft 25's cases (change 4's replay) | No agreed answer differs from the answer key, and the Mac's memory holds two sandboxes | see change 4 |
 | One pool with a $1 limit | Both readers stop, and the run goes over by no more than the calls in flight | about $1 |
 
 ### Change 2: stubs once
@@ -142,7 +166,7 @@ We already have one. All 1,792 of the game's cases are agreed on draft 25 of its
 | A weak test planted in the **first** of three pools | It is caught, everything written is put back, and a ticket refuses to start | none |
 | airlock killed after the second pool | A ticket refuses to start | none |
 
-### Change 3: kept programs
+### Change 3: kept programs (on hold)
 
 **First, a free check before building anything.** The programs from draft 25's readers are in the saved records of their sessions. Run them in a sandbox with no network on all 1,792 cases and mark them with the answer key. This needs no model. If most of them cannot answer cases they were not written for, stop here: there is nothing worth keeping.
 
@@ -163,44 +187,39 @@ No wrong answer in 1,792 would mean the true rate is probably under 1 in 600. It
 
 I expect the trial to cost $30 to $45. It is stopped at $50.
 
-### Change 4: pools at once
+### Change 4: fuller sessions
 
 | Check | Passes when | Cost |
 |---|---|---|
-| The same six pools in turn, then three at once, with stand-in readers that end in a different order each time, 50 times | Same agreed answers, same hidden tests' hash and same `proved` list every time | none |
-| One pool of three writes scenarios that do not load | Only its own files are put back, and the other two pools' are whole | none |
-| One pool of three is handed back | The other two agree, as they do in turn | none |
-| `airlock stop --now` with three pools going | No sandbox is left, and each run records what it spent | none |
-| Three real pools of draft 25's cases at once | No agreed answer differs from the answer key; no call is refused for going too fast; no pool takes more than a quarter longer than it did alone | about $10 |
+| Today's pools and fuller sessions on the same chunks, with stand-in readers and checkers | Every case is given to both readers once; same agreed answers and same hidden tests' hash | none |
+| One chunk of ten is handed back | The other nine agree, and only that one is waiting | none |
+| Replay the real edit from draft 24 to draft 25 | **No** agreed answer differs from the answer key, and it costs under $9 | about $6 |
+| Hidden gaps: six deciding sentences are taken out of a copy of the spec, and one full session pair reads 300 cases that include the ones those rules decide | All six gaps show, as a split or as undecided | about $3 |
 
-The last check reads its cases in full, with changes 1 and 2 in place, so it is the real check of change 1 as well. If the answers are right but the pools are slowed, `pools_at_once` stays at 1 or 2 and nothing else changes.
+The sentences to take out are written down and committed before the check. If a gap is missed, nothing is released until the same cases have been read in today's small pools too, to see whether they miss it as well. That would cost about $15, and Andy is asked first.
 
 ### After it is switched on
 
-- `airlock report` says how many cases the fresh reader read, and how many it disagreed on when the two kept programs had agreed. That second number is the harm we are watching for. Anything above 0 throws the programs away without being asked.
-- `agreed.json` says for each case whether it was answered by a kept program, afresh, or both.
-- Taking `keep` out of the lane file goes back to today's way at once. The agreed answers have the same form, so nothing has to be redone.
+- For changes 1, 2 and 4, `airlock report` says how many cases each session held and what each pair cost, so a rise in splits or in hand-backs can be set against the size of the sessions.
+- For change 3, if it is ever built: the report says how many cases the fresh reader disagreed on when the two kept programs had agreed. Anything above 0 throws the programs away. `agreed.json` says for each case whether it was answered by a kept program, afresh, or both. Taking `keep` out of the lane file goes back to today's way at once.
 
 ## Order
 
 1. Changes 1 and 2, in two pull requests. No new images.
-2. Change 4, which needs both. Then the real checks of 1 and 4 together, and a release.
-3. The free check for change 3.
-4. If it passes, build `keep`, off by default, and run the trial. Andy decides from its results.
+2. Change 4, which needs both.
+3. The real checks of 1 and 4 together, then a release.
+4. Change 3 only if agreement still costs too much after that, and only when Andy asks for it.
 
 ## What merging approves
 
-- Building changes 1, 2 and 4, and spending about $11 on their real checks. Without `pools_at_once` in its lane file, a lane still runs its pools in turn.
-- Setting `pools_at_once: 3` on the game's agreement lanes if those checks pass.
-- The free check for change 3, which starts a sandbox on the Mac.
+- Building changes 1, 2 and 4, and spending about $10 on their real checks. These start sandboxes on the Mac.
+- If those checks pass, raising the limit of one run on the game's agreement lanes from $5 to $8, and the meter's from $7.50 to $12. The day's and the week's limits stay as they are.
 
-It does **not** approve switching change 3 on, or the trial's cost.
+It does **not** approve any part of change 3.
 
-## Questions for Andy
+## Question for Andy
 
-1. **May a reader be handed its own earlier program and the change to the spec?** Both are new to a reader. Recommended: yes for the trial only, and decide again from the results.
-2. **May the trial spend up to $50?** Asked again when the free check is done, with a better figure.
-3. **On a weak test, put back everything the run wrote?** Recommended: yes. The other way is to put back only the weak test's chunk, which then needs the stubs run again.
+**On a weak test, put back everything the run wrote?** Recommended: yes. The other way is to put back only the weak test's chunk, which then needs the stubs run again.
 
 ## Tests
 
@@ -222,17 +241,17 @@ Stubs once:
 - A run that ends early at a limit still tries the stubs on what it wrote.
 - The base branch is judged once, after the stubs.
 
-Pools at once:
+Fuller sessions:
 
-- Pools at once leave the same hidden tests and agreed answers as pools in turn.
-- Two pools never write scenarios at the same time.
-- A pool whose scenarios do not load puts back its own files and no other pool's.
-- A pool stopped by a limit starts no new pool and lets the others end.
-- Stopping now ends every pool's readers and leaves no sandbox.
-- The stubs are tried once, after the last pool ends.
-- A lane without `pools_at_once` runs its pools in turn.
+- Every touched, sampled and new case is handed to both readers exactly once.
+- Cases that fit one session are read by one pair of readers.
+- Cases over the limit are split into the fewest sessions that hold them.
+- A chunk that must be read whole has every case read, beside the touched cases of others.
+- One chunk handed back leaves the others agreed.
+- No more than two sandboxes are ever open at once.
+- The checkers' cost and the readers' cost are both counted in the run's limit.
 
-Kept programs:
+Kept programs, if they are built:
 
 - A lane without keep hands a reader what it does today.
 - A reader is handed its own program and never another's.
