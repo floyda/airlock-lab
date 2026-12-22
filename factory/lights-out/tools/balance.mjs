@@ -1,12 +1,13 @@
 // The operator's balance bot for the game. It is not part of the product and no worker sees it.
 // It plays many seeds of the built engine with a few fixed styles of play and prints what happened, so that
 // the numbers in the spec are tuned from measurement and not from a guess.
-// Usage: node balance.mjs <the built engine's lib folder> [seeds, default 200] [days, default 30]
+// Usage: node balance.mjs <the built engine's lib folder> [seeds, default 200] [days, default 30] [cash] [users]
+// `cash` and `users`, when given, are put into every new game in place of the engine's own: a try at easy and hard starts.
 // Run it only inside a container with no network: it loads code a worker wrote.
 import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
 
-const [lib, seedsArg, daysArg] = process.argv.slice(2);
+const [lib, seedsArg, daysArg, cashArg, usersArg] = process.argv.slice(2);
 if (!lib) {
   process.stderr.write("usage: node balance.mjs <lib folder> [seeds] [days]\n");
   process.exit(2);
@@ -212,6 +213,8 @@ const STYLES = {
 
 function playOne(seed, { answer, settings, put }) {
   const game = newGame(seed);
+  if (cashArg !== undefined) game.cash = Number(cashArg);
+  if (usersArg !== undefined) game.users = Number(usersArg);
   const m = {
     hours: 0, over: 0, cash: 0, lowest: game.cash, shipped: 0, income: 0, arrived: 0, turned: 0, outages: 0,
     opened: 0, complaints: 0, incidentHours: 0, mended: 0, queueSum: 0, queueMax: 0, reviewSum: 0, idle: 0,
