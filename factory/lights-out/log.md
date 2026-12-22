@@ -1009,6 +1009,10 @@ airlock finding.
   junior + senior, careful 0, $82k then 0, $95k; seniors only 32 then 26; hire everyone 38 then 32. The builder taken off for
   good: $91k with people reading, and lights out loses 55. Paying for people's AI takes about 5% off a company of three without agents. The first train card comes on day 2, not day 15; the first agent on
   day 14, not day 21.
+- **Write-ups wait for monitoring.** The worker on T-025 saw that draft 23 contradicts itself: `write_ups` was needed once
+  `next_incident` passed 1, so its line in the view gave away an incident nobody had seen, which `SCREEN.md`, A2 forbids. It is
+  now needed once `monitoring` is built: nobody writes up what nobody saw. Other reading: once an incident has been seen; not
+  chosen, the game does not remember that, and a new member for it is not worth its cost. The simulator's balance hardly moves.
 - **To watch:** every style with agents earns more than in draft 23, so the middle of the game may be easier.
 - Cases: `chunk-36`, 110 inputs. A script gave every old game a `harness` of 20 (no shift), a `learning` of 0 and an `on` of
   `customers`, and took `ai_assistant` out of about 70. All 1,457 old games it could check are as well formed, or as badly,
