@@ -154,7 +154,7 @@ function playOne(seed, { answer, settings }) {
     staffHours: 0, left: 0, dark: 0, lit: 0, bestDark: 0, staff: 0, pieces: 0, servers: 0, lowMorale: 0,
     wages: 0, upkeep: 0, serverBill: 0, faultsFound: 0, moves: 0, repSum: 0, repEnd: 0, agents: 0, people: 0, driftSum: 0, driftEnd: 0, tidied: 0, chores: 0, cleared: 0, usersEnd: 0, usersMax: 0, subs: 0,
     touched: 0, agentsDay: 0, botDay: 0, darkFocusHours: 0, levelEnd: 0, leadDay: 0, trained: 0, ciCost: 0, flaky: 0, woken: 0,
-    burnt: 0, held: 0, runaways: 0, ideas: 0, posts: 0, acted: 0, worked: 0, behindDays: 0, behindEnd: 0,
+    burnt: 0, held: 0, runaways: 0, ideas: 0, posts: 0, acted: 0, worked: 0, behindDays: 0, behindEnd: 0, hireDay: 0, offerDay: 0, fourDay: 0,
   };
   while (game.status === "playing" && m.hours < HOURS) {
     const spent = { hired: 0, added: 0, cash: 0, kinds: new Set() };
@@ -223,7 +223,11 @@ function playOne(seed, { answer, settings }) {
     m.staffHours += game.staff.length;
     m.idle += game.staff.filter((s) => s.job === null && s.incident === null).length;
     m.lowMorale += game.staff.filter((s) => s.kind !== "founder" && s.kind !== "agent" && s.morale < 30).length;
-    if (m.hours % 8 === 0 && (game.behind ?? 0) >= 5) m.behindDays += 1;
+    // The rival ships after the day's users have come and gone, so what they felt is what stood before its day.
+    if (m.hours % 8 === 0 && (game.behind ?? 0) - (2 + Math.floor(m.hours / 8 / 15)) >= 5) m.behindDays += 1;
+    if (!m.hireDay && game.staff.some((s) => s.kind !== "founder" && s.kind !== "agent")) m.hireDay = Math.ceil(m.hours / 8);
+    if (!m.offerDay && game.cards.some((c) => c.kind === "factory")) m.offerDay = Math.ceil(m.hours / 8);
+    if (!m.fourDay && game.factory.length >= 4) m.fourDay = Math.ceil(m.hours / 8);
     if (game.focus === "lights_out") m.darkFocusHours += 1;
     if (!m.agentsDay && game.staff.some((s) => s.kind === "agent")) m.agentsDay = Math.ceil(m.hours / 8);
     if (!m.botDay && game.factory.includes("reading_bot")) m.botDay = Math.ceil(m.hours / 8);
@@ -296,7 +300,8 @@ for (const [name, answer] of Object.entries(STYLES)) {
     "money spent running the tests, mean; flaky runs, mean": [r(mean(col("ciCost"))), r(mean(col("flaky")))],
     "tokens: money burnt a day, mean; hours held, mean; runaway days, mean; ideas started, mean": [r(mean(games.map((g) => (8 * g.burnt) / g.hours))), r(mean(col("held"))), r(mean(col("runaways"))), r(mean(col("ideas")))],
     "posts, acted on, worked, mean": [r(mean(col("posts"))), r(mean(col("acted"))), r(mean(col("worked")))],
-    "days ending 5 or more behind the rival, of 100; behind at the end, middle": [r(mean(games.map((g) => (800 * g.behindDays) / g.hours))), at(col("behindEnd"), 0.5)],
+    "days the users found it 5 or more behind the rival, of 100; behind at the end, middle": [r(mean(games.map((g) => (800 * g.behindDays) / g.hours))), at(col("behindEnd"), 0.5)],
+    "day of the first hire, of the first factory card and of the fourth piece built, middle of those that had one": ["hireDay", "offerDay", "fourDay"].map((k) => at(col(k).filter((d) => d > 0).concat(games.some((g) => g[k]) ? [] : [0]), 0.5)),
     "people woken on call, mean": r(mean(col("woken"))),
     "levels trained, mean; people's level at the end, mean; first day with a lead, middle of those that had one": [r(mean(col("trained"))), r(mean(col("levelEnd"))), at(col("leadDay").filter((d) => d > 0).concat([0]), 0.5)],
     "reputation: mean over the game, and at the end tenth, middle, ninetieth": [r(mean(games.map((g) => g.repSum / g.hours))), at(col("repEnd"), 0.1), at(col("repEnd"), 0.5), at(col("repEnd"), 0.9)],

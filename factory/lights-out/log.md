@@ -946,8 +946,34 @@ airlock finding.
   junior + senior, careful 4.7, $88k, 1,572 (draft 21: 2.3, $91k); never train 15.3 (5.7); juniors only 15.
 - What the bots show: going flat out on the large model from day 1 is the quick way to go bust; once $20k is banked it
   is as safe as steady, and buys about a fifth more users for over a quarter less cash. No budget costs little over 90
-  days (a runaway comes about twice a game).
-- Weak spot, left as it is for Andy to feel in play: the rival is ahead by 5 or more on 71 to 77 days in 100 for every
-  style with agents and people reading, whatever the pace. So keeping up with it is hardly a choice the player makes
-  by going faster. Posts are the lever that pays: $347k for acting on every one against $320k for ignoring them all,
-  with 30 of 43 working out.
+  days (a runaway comes about twice a game). Acting on every post pays: $347k against $320k for ignoring them all.
+- **Corrected the same day.** This log first said the rival was ahead on 71 to 77 days in 100 whatever the pace. That was
+  the bot report's mistake: it looked after the rival's day, when `behind` has just risen by 2 to 8, and not when the
+  day's users felt it. The simulator, which looks at the right moment, has a company with agents at 5 or more behind on
+  about 21 days in 100, and a careful one without agents on 64. The report now takes the rival's day off first.
+
+## 22 December: draft 23, a gentler start, and money in dollars
+
+- Andy (22 Dec 07:58, on a phone): "in terms of token budget I think people will likely understand more in dollars and
+  maybe rather than an open number we should provide a selectable range", and "it seems to ask about building factory
+  bits before I have even hired anyone! Doesn't feel like there is a gradual progression into the game".
+- **Dollars.** Read as: every sum in the game, not the budget alone. The other reading, a dollar price for tokens beside
+  another unit for cash, would give the player two kinds of money. Page only: the engine's numbers are the same.
+- **Budget.** Chosen from none, $60, $120, $240, $480, $960 and $1,920 a day. $120 is one agent for a day and a night,
+  large and steady. The engine still takes any whole number.
+- **A gentler start.** Two rules. No `factory` card before the company has begun its factory: a second person on the staff, a
+  piece built, or five days alone (`SOLO_HOURS` 40). And a card offers only what is needed by then: tests and the build
+  server; then watching, rolling back, automation, the reading bot and AI at the desk; a rota with two people; write-ups
+  after a first incident; agents after AI at the desk. The view lists only what is needed or under way.
+  Other readings: (a) never offer to a founder alone; not chosen, a founder who works with agents alone could then
+  never start (all 80 simulated games lost). (b) A fixed order by day; not chosen, needs follow from what the player did.
+- What it rests on (row C20): Hyperping (30 Mar 2026), Sherdil Cloud (30 Jun 2026), Runframe (24 Mar 2026) and a guide to
+  the first engineering hire (4 Oct 2026). All are advice from people who sell or advise, not studies, and the last would
+  have tests before the first hire. C15 says so.
+- Simulator, 80 games x 90 days, draft 22 then 23 (lost of 100, middle cash): junior + senior, careful 5, $88k then 0,
+  $82k; with agents, people reading 2, $323k then 1, $293k; lights out 6, $191k then 2, $173k; one senior + agents 0,
+  $267k then 0, $234k; founder + agents 7, $45k then 3, $30k; seniors only 38 then 32; hire everyone 58 then 38. The first card
+  comes on day 2 (day 4 at the slow end), with the first hire. Four pieces are built by day 13, not day 9.
+- Cases: `chunk-35`, 64 inputs. No old input changes, but about 160 old steps and 150 old views give another answer, and
+  the answer format now lets a view list two pieces, so every chunk is read again. Ticket T-025. The bot report gains a line on
+  the first hire, the first card and the fourth piece.
