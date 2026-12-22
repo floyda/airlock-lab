@@ -1118,3 +1118,9 @@ airlock finding.
   Other readings tried: a rival who takes more users (hits the large company and leaves the pair alone), subscriptions worth less while
   behind (the same), and a limit of 20 (no difference to those who patch, and 80 in 100 lost for those who do not).
 - The bot report gains six patient styles, which hire and build by the cash in the bank.
+- **Agreed, first try** (spec 8dd8c7a): chunk-37 (70 cases, $3.20) and chunk-38 (67, $3.62). Checked by hand against the simulator: 103
+  played hours, one difference, and the readers were right (the hour trouble begins also deals a `patch` card, as 5.2, part 6,
+  says: the holes start at 10 and the card comes at 8). The simulator was mended.
+- chunk-11 was rechecked and carried, not read again: 60 of 74 cases kept, 14 read (7 the change could touch, 7 at random), $1.13.
+  Alone, a chunk costs that much because both readers read the whole specification again; so the rest run in pools.
+- Lost: $5.03 on chunk-37 as one chunk of 137, and $0.35 stopped on purpose when the break-ins changed.
