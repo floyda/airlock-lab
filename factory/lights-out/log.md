@@ -1171,4 +1171,14 @@ airlock finding.
 - **The simulator**, lost of 100 games x 90 days, always cut / always hold: two people 26 / 20; four 11 / 12; six 16 / 15; a careful pair 18 / 17 (these three over 240 games,
   the rest over 60); no factory 15 / 15; four with agents from $8,000 38 / 33; six with agents 41 / 36; agents at once 53 / 46; four not ready for trouble 45 / 48.
 - Cases: chunk-39, 74 inputs. Of the 1,543 old played hours, none changes; 37 new games do. Tickets: T-030 (rules and view), T-031 (page, with eight faults in the words of draft 25's).
-- Nothing is run until Andy says so.
+- **Andy said yes on the card on 23 December, 19:30.** Everything below ran that evening on airlock 0.6.0.
+- **All 29 chunks agreed in the first round, no disagreement, $18.27** (holdouts PR 60). chunk-39 $3.24; the 26 old chunks as one run $11.15, 345 of 1,655 cases read again;
+  chunks 37 and 38 $3.88, 79 of 137 read again, because the checker marked 66 of the 67 cases of chunk-38 as touched. 169 old cases were read as a random sample and
+  none differed. Only 15 old answers changed, all of them `new` games. Checked against the simulator: no difference. The old chunks' run came close to its $12 limit.
+- **T-030 (the rules) passed first time**: 62 of 62, 18 min, $0.77 (lights-out PR 46, main 1752309). **T-031 (the page) passed first time**: 62 of 62, 18 min, $1.22
+  (PR 47, main 45e8c72). Both read and merged: nothing in `game/`, the checks or the build changed, but for the count of links and two sums in `check-page.mjs`.
+  To mend later: one title in C23 still says "broken into"; the money given back in an outage is worked out by the page and can be a dollar out.
+- **Draft 26 cost $20.26 in all**, against $45.62 for draft 25.
+- **The bots** (60 ways, 300 games x 90 days, main 1752309). 57 of 60 lose at least 1 game in 10. The others are juniors only 7.7, and a careful junior and senior 9, twice.
+  40 of 60 lose more than half. Cut or hold matters to two people (36 against 21) and hardly to anybody else. Companies with agents still lose the most
+  (40 to 46 when patient, 56 when people read, 70 with the lights out), so the next slice should give them something in return.
