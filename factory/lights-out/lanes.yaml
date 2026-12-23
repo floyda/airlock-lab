@@ -4,7 +4,8 @@
 # The ticket lane `lights-out` builds the game, one piece of work at a time, each judged on its own criteria.
 # Run from ../../airlock, with --lanes ../factory/lights-out/lanes.yaml (see README.md beside this file).
 version: 1
-notify: {command: [notify/to-log], events: [run_started, run_ended, run_refused, agreement_handed_back]}
+reviewed: 0.6.0   # the airlock release whose settings we last went through (`airlock features`)
+notify: {command: [notify/to-log], events: [run_started, run_ended, run_refused, agreement_handed_back, limit_near]}
 lanes:
   lights-out-agree:
     agree:
@@ -18,6 +19,7 @@ lanes:
         holdouts: ../../lights-out-holdouts/holdouts
       explain:   {model: claude-sonnet-5-5, usd: 0.50}         # a handed-back round is explained to the operator
       recheck:   {model: claude-sonnet-5-5, usd: 0.30}         # after a spec edit, read again only the cases it touches
+      relook:    {max: 10}                                     # up to 10 split cases go to fresh readers before a hand-back
     credential: {kind: subscription, file: ~/.config/airlock/claude-token}
     budgets:    {ticket_usd: 12.00, stage_minutes: 45, cap: meter, hard_usd: 12.00}   # per run: every chunk's checker and every reader
   lights-out-agree-trouble:                                   # the chunks of draft 25 on whose games may hold `trouble`
@@ -32,6 +34,7 @@ lanes:
         holdouts: ../../lights-out-holdouts/holdouts
       explain:   {model: claude-sonnet-5-5, usd: 0.50}
       recheck:   {model: claude-sonnet-5-5, usd: 0.30}
+      relook:    {max: 10}
     credential: {kind: subscription, file: ~/.config/airlock/claude-token}
     budgets:    {ticket_usd: 12.00, stage_minutes: 45, cap: meter, hard_usd: 12.00}
   lights-out-agree-prices:                                    # the chunks of draft 26 on whose games may hold `prices`
@@ -46,6 +49,7 @@ lanes:
         holdouts: ../../lights-out-holdouts/holdouts
       explain:   {model: claude-sonnet-5-5, usd: 0.50}
       recheck:   {model: claude-sonnet-5-5, usd: 0.30}
+      relook:    {max: 10}
     credential: {kind: subscription, file: ~/.config/airlock/claude-token}
     budgets:    {ticket_usd: 12.00, stage_minutes: 45, cap: meter, hard_usd: 12.00}
   lights-out:
@@ -56,6 +60,16 @@ lanes:
     build:      {command: "sh check.sh", built_dir: out, max_mb: 50}   # every check, then the build: check.sh ends with build.sh
     tickets:    tickets
     images:     {dev: images/dev.Dockerfile, run: images/run.Dockerfile}
+    protected:                                                # a worker's commit may not change these: they decide what passes
+      - check.sh                                              # (it holds the coverage thresholds too)
+      - build.sh
+      - biome.json
+      - tsconfig.json
+      - tsconfig.build.json
+      - package.json
+      - scripts/bundle*.mjs                                   # not scripts/check-page.mjs or _typos.toml: tickets have to change
+      - images/*                                              #  those when the page gets new rows, links or source titles
+      - .githooks/*
     packages:   []                                            # no dependencies: the build downloads nothing
     web_search: false                                         # a similar game is on the web: the worker builds from the spec alone
     review:     {max_added_lines: 4000}                      # version 2 rewrites the engine and its tests in one ticket
