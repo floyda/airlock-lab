@@ -37,7 +37,7 @@ lanes:
       relook:    {max: 10}
     credential: {kind: subscription, file: ~/.config/airlock/claude-token}
     budgets:    {ticket_usd: 12.00, stage_minutes: 45, cap: meter, hard_usd: 12.00}
-  lights-out-agree-prices:                                    # the chunks of draft 26 on whose games may hold `prices`
+  lights-out-agree-prices:                                    # the chunks of drafts 26 and 27, whose games may hold `prices` and `owed`
     agree:                                                    # (a format of its own, for the same reason)
       spec:    ../../lights-out-spec
       cases:   ../../lights-out-holdouts/cases-prices

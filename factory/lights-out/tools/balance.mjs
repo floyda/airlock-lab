@@ -48,7 +48,7 @@ const { newGame, playHour } = await import(pathToFileURL(resolve(lib, "engine.js
 // left after the fee and the others with `next`; after the first only juniors, unless `seniors`. `pieces` is the cash in the
 // bank before one of the first two pieces, and before any later one. `agentsAt` is the cash before somebody is put on the agents.
 const RUN = { model: "large", pace: "steady", budget: 100000 };
-const SAFE_PIECES = ["backups", "scanner", "failover", "spare_supplier"];
+const SAFE_PIECES = ["backups", "scanner", "failover", "spare_supplier", "guard"];
 const TEST_PIECES = ["test_selection", "build_cache", "quarantine"];
 
 function style({ hire, build, ship, focus, bonus, rent, agents, tidy, train = 1500, skipPieces = null, tokens = RUN, posts = "rival", keep = 0, wait = 0, crew = null, pieces = null, agentsAt = 0, patch = true, help = 6000, credit = 6000, switchAt = 20, prices = null, builder = agents ? (hire === "none" ? "now-and-then" : "stay") : null }) {
@@ -214,6 +214,7 @@ const STYLES = {
   "patient, up to four, juniors, no agents, holds its prices": style({ ...PATIENT, crew: { max: 4, first: 1000, next: 1500 }, pieces: [1000, 500], prices: "hold" }),
   "patient, up to six, no agents, holds its prices": style({ ...PATIENT, crew: { max: 6, first: 500, next: 1500, seniors: true }, pieces: [1000, 500], train: 500, prices: "hold" }),
   "patient, up to four, agents from 8,000, holds its prices": style({ ...PATIENT, crew: { max: 4, first: 1000, next: 1500 }, pieces: [1000, 500], agents: true, agentsAt: 8000, wait: 8000, prices: "hold" }),
+  "patient, up to four, agents from 8,000, no security agent": style({ ...PATIENT, crew: { max: 4, first: 1000, next: 1500 }, pieces: [1000, 500], agents: true, agentsAt: 8000, wait: 8000, skipPieces: ["guard"] }),
   "people read; holds its prices": style({ ...READ, prices: "hold" }),
   "lights out; holds its prices": style({ ...DARK, prices: "hold" }),
   "lights out from the first week, no agents": style({ hire: "one-each", build: true, ship: "wait", focus: "lights_out", bonus: true, rent: true, tidy: true }),

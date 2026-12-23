@@ -1182,3 +1182,18 @@ airlock finding.
 - **The bots** (60 ways, 300 games x 90 days, main 1752309). 57 of 60 lose at least 1 game in 10. The others are juniors only 7.7, and a careful junior and senior 9, twice.
   40 of 60 lose more than half. Cut or hold matters to two people (36 against 21) and hardly to anybody else. Companies with agents still lose the most
   (40 to 46 when patient, 56 when people read, 70 with the lights out), so the next slice should give them something in return.
+
+## 23 December: draft 27, a data breach a company can survive, and a security agent
+
+- **Why.** Andy lost to a data breach with more than $15,000 in hand and a big team: "because of all staff i couldnt afford to fix the problem myself".
+  The simulator agrees: big teams holding $15,000 to $22,000 survived 0 of 8 breaches, because the whole bill landed at once.
+- **Paying over time.** The bill is $20 for each user away, at most $40,000, paid over 20 days: 9 of 9 of the same teams survive.
+  Other reading: a smaller bill at once ($12). Left out: it does not help the big teams, and makes the danger smaller for everybody else.
+- **The security agent** (`guard`) gives companies with agents something back: they lost the most with draft 26.
+- **Fixing unreliable tests costs nothing a day** (Andy: "the regualr $10 a day oesnt make sense"), and the page says that they are fixed, never set aside.
+  Not done, and put to Andy: the same for `write_ups` and `house_rules`. It would change 37 more old answers.
+- **The simulator** on the exact rules, lost of 100 over 60 to 80 games: careful 11, four people 11, four with agents 15 and 18, six with agents 13, a big team 17,
+  six careful 11, four careful 10, pairs 33, a pair with agents 65. All at 1 in 10 or more.
+- Cases: chunk-40, 70 inputs. Of 1,474 old cases played on the simulator 10 change: two of chunk-31 and eight of chunk-39. chunk-39 is read again whole, because its format has changed.
+- Tickets: T-032 (rules and view), T-033 (page, with seven faults of draft 26's page).
+- **Andy said yes on the card on 23 December, 23:01**, to about $20 to $25; the run stops at $30.
