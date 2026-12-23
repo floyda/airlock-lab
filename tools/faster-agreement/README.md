@@ -45,6 +45,31 @@ Gaps 1, 5 and 6 are a missing value, 2 is a missing choice, 3 a missing outcome 
 | $1 limit | Passed. Both readers stopped at $1.01 by airlock's count, and no sandbox was left | $0.90 |
 | Six missing rules, first try with a $5 limit | No result. It stopped before either reader handed in an answer | $3.81 |
 | Six missing rules, second try with an $8 limit | Passed. All six showed, on all 64 cases that only one of them decides. In all 73 of 280 cases did not agree; one of them is outside `gaps.json`, and one reader tied it to gap 6 | $3.97 |
-| The replay | Not finished yet | |
+| The replay, with a $12 limit | All 26 chunks agreed in one run of 28 minutes, and none of the 1,655 answers differs. **Three cents over its mark of under $9.** 306 cases had to be read and a session holds 300, so a second pair of readers read the last 25 for $2.34 | $9.03 |
 
 The second try used the same rules and the same cases as the first. Only the limit changed, with the owner's yes.
+
+The replay was first planned with an $8 limit. The owner agreed to $12 before it ran, since airlock's own count runs high; it peaked at about $9.60, so $8 would have stopped it.
+
+## The skill that reviews a specification (airlock PR 75)
+
+| Check | Result | Cost |
+|---|---|---|
+| The copy with the six missing rules above, in a fresh session; at least five must be reported | **Not passed.** Three of six | $1.22 |
+| The improved skill (7bab213) on a copy with six other missing rules, same mark | **Not passed.** Three of six again: a choice, how a draw picks, an undefined state. It missed a value, an "otherwise" and the order of two steps | $1.38 |
+| The real draft 25; a person marks at least half the findings useful | 11 findings, not marked yet. The comparison with draft 24 was refused by the permissions it was given | $1.56 |
+
+The second try needed other rules, or it could have passed by having been fitted to the first ones. `plant_more_gaps.py` takes out six more, each a different kind of gap. It was written after the skill was improved (PR 75 at 7bab213) and without reading that change, and before any second try. The mark stays at five of six: a gap counts only when a finding names that missing rule.
+
+Both reviews took under three minutes and did not work through the specification rule by rule, even when told to. What they did report held up, mistakes in the real draft 25 among them. A few lines of script with no model find every named value that is used and given nowhere: two in the first copy, one in the second, none in draft 25.
+
+## Carrying on a run that reached its limit (airlock PR 76)
+
+One chunk of 83 cases on draft 25, with real readers and the real meter.
+
+| Try | Result | Cost by the meter |
+|---|---|---|
+| 1178c1a, $2 limit | **Not passed.** It stopped as it should, but the ledger said $1.63 and the meter $2.24, and no notice came at 80%. Both faults were then fixed | $2.24 |
+| e066363, $2.75 limit | Passed. It gave notice, stopped at $2.76, kept the finished reader and started only the other one again. All 83 answers match draft 25's; ledger and meter agree, $2.62 at the stop and $4.58 at the end | $4.58 |
+
+The notice came at 91% and not 80%, 33 seconds before the stop. The reader that was cut off had spent $1.86, which was lost. The step for a call that is booked after a run has closed was not needed, so only unit tests cover it.
