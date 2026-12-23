@@ -50,3 +50,12 @@ Gaps 1, 5 and 6 are a missing value, 2 is a missing choice, 3 a missing outcome 
 The second try used the same rules and the same cases as the first. Only the limit changed, with the owner's yes.
 
 The replay was first planned with an $8 limit. The owner agreed to $12 before it ran, since airlock's own count runs high; it peaked at about $9.60, so $8 would have stopped it.
+
+## The skill that reviews a specification (airlock PR 75)
+
+| Check | Result | Cost |
+|---|---|---|
+| The copy with the six missing rules above, in a fresh session; at least five must be reported | **Not passed.** Three of six | $1.22 |
+| The real draft 25; a person marks at least half the findings useful | 11 findings, not marked yet. The comparison with draft 24 was refused by the permissions it was given | $1.56 |
+
+A second try needs other rules, or it could pass by having been fitted to the first ones. `plant_more_gaps.py` takes out six more, each a different kind of gap. It was written after the skill was improved (PR 75 at 7bab213) and without reading that change, and before any second try. The mark stays at five of six: a gap counts only when a finding names that missing rule.
