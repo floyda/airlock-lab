@@ -1150,3 +1150,25 @@ airlock finding.
   playing and is also kind to a beginner. So levels are put to Andy, who raised the idea on 22 December: easy $8,000 and 500, normal as now, hard $2,500 and 200.
   The drawn pages can set them on a new game, so the specification does not change and nothing is agreed again. Other reading: one gentler start for all
   ($5,000 and 300 users); not proposed, nine ways of playing would lose fewer than 1 in 10. The three sums are guesses set by the bots.
+
+## 23 December: draft 26, a gentler start, lower prices, and a bill for a data breach
+
+- **The start.** Andy, 22 December, on a card: no levels, one gentler start for everyone, $5,000 and 300 users. The drawn pages have set it since then by a
+  line of their own; the engine gets it with this draft, so that the old answers are checked once and not twice.
+- **Why the two rules.** With that start a careful company almost never loses (four people 1 in 100 on the simulator), and Andy's target is that every way
+  of playing loses at least 1 in 10. So the danger comes later: customers want lower prices while the rival is ahead (5.20), and a breach has a bill from day 30 (5.19).
+- **Choices made in the specification**, each with its other reading:
+  - The player chooses to cut or to hold. Other reading: prices only fall. Left out: it hits agents hardest, and gives the player nothing to do.
+  - The fall is 60 in 100 of the rival's lead. That customers ask is reported (CIO, Irish Times); that prices have fallen is not, and a survey of 174 agencies
+    found no more asking than before. Row C24 and the guesses in C15 say so.
+  - `job_chance` in the view does not follow `hold`, and the page says so in words. Other reading: it follows, and then the lead of the rival can be worked out from it.
+  - Prices begin on day 23 and not 24: one old case ends day 24, and its answer would no longer fit the old format.
+  - The new cases have a lane and a format of their own (`lights-out-agree-prices`), as those about trouble do.
+- **Tried and left out:** insurance that pays half the bill (careful teams fall to 5 in 100); a bill without a limit (large companies with agents lose 55 to 70).
+- **Words.** Andy, 23 December: "break-ins seems like the wrong terminology". The big one is a data breach and the small one a security incident, on every page.
+- **Mended in the text:** twelve slips in draft 25, found by a review of the specification and by T-028's worker. The draft history stays in `SPEC.md`: taking it out
+  alone would put the change over the 64 KB that a recheck allows. The change is 63,171 bytes.
+- **The simulator**, lost of 100 games x 90 days, always cut / always hold: two people 26 / 20; four 11 / 12; six 16 / 15; a careful pair 18 / 17 (these three over 240 games,
+  the rest over 60); no factory 15 / 15; four with agents from $8,000 38 / 33; six with agents 41 / 36; agents at once 53 / 46; four not ready for trouble 45 / 48.
+- Cases: chunk-39, 74 inputs. Of the 1,543 old played hours, none changes; 37 new games do. Tickets: T-030 (rules and view), T-031 (page, with eight faults in the words of draft 25's).
+- Nothing is run until Andy says so.
