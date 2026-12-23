@@ -45,6 +45,8 @@ Gaps 1, 5 and 6 are a missing value, 2 is a missing choice, 3 a missing outcome 
 | $1 limit | Passed. Both readers stopped at $1.01 by airlock's count, and no sandbox was left | $0.90 |
 | Six missing rules, first try with a $5 limit | No result. It stopped before either reader handed in an answer | $3.81 |
 | Six missing rules, second try with an $8 limit | Passed. All six showed, on all 64 cases that only one of them decides. In all 73 of 280 cases did not agree; one of them is outside `gaps.json`, and one reader tied it to gap 6 | $3.97 |
-| The replay | Not finished yet | |
+| The replay, with a $12 limit | All 26 chunks agreed in one run of 28 minutes, and none of the 1,655 answers differs. **Three cents over its mark of under $9.** 306 cases had to be read and a session holds 300, so a second pair of readers read the last 25 for $2.34 | $9.03 |
 
 The second try used the same rules and the same cases as the first. Only the limit changed, with the owner's yes.
+
+The replay was first planned with an $8 limit. The owner agreed to $12 before it ran, since airlock's own count runs high; it peaked at about $9.60, so $8 would have stopped it.
