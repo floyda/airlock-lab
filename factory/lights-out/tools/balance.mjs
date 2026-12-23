@@ -41,6 +41,7 @@ const { newGame, playHour } = await import(pathToFileURL(resolve(lib, "engine.js
 // breach (both draft 25; left out, patch every time, and call for help with 6,000 in the bank; false never calls).
 // `credit` is the cash in the bank before users get their money back for a cloud outage; `switchAt` the harness from which the
 // agents are moved when their supplier is down (both draft 25; left out, 6,000 and 20; false never).
+// `prices` is what a `prices` card is answered with, `cut` or `hold` (draft 26; left out, the card runs out, which keeps `cut`).
 // `keep` is the cash always left in hand by a hire, a piece or an agent; `wait` is the cash in the bank before a third
 // piece or an agent is taken (both draft 24; left out, 0: the bots spend as soon as they can).
 // `crew` hires by the cash in the bank and not by kind (draft 25): up to `max` people, the founder counted, the first with `first`
@@ -50,7 +51,7 @@ const RUN = { model: "large", pace: "steady", budget: 100000 };
 const SAFE_PIECES = ["backups", "scanner", "failover", "spare_supplier"];
 const TEST_PIECES = ["test_selection", "build_cache", "quarantine"];
 
-function style({ hire, build, ship, focus, bonus, rent, agents, tidy, train = 1500, skipPieces = null, tokens = RUN, posts = "rival", keep = 0, wait = 0, crew = null, pieces = null, agentsAt = 0, patch = true, help = 6000, credit = 6000, switchAt = 20, builder = agents ? (hire === "none" ? "now-and-then" : "stay") : null }) {
+function style({ hire, build, ship, focus, bonus, rent, agents, tidy, train = 1500, skipPieces = null, tokens = RUN, posts = "rival", keep = 0, wait = 0, crew = null, pieces = null, agentsAt = 0, patch = true, help = 6000, credit = 6000, switchAt = 20, prices = null, builder = agents ? (hire === "none" ? "now-and-then" : "stay") : null }) {
   const answer = (game, card, spent) => {
     if (card.kind === "applicant") {
       const room = people(game) + spent.hired < STAFF_LIMIT && game.cash - spent.cash >= HIRE_FEE + keep;
@@ -91,6 +92,7 @@ function style({ hire, build, ship, focus, bonus, rent, agents, tidy, train = 15
     if (card.kind === "breach") return help !== false && game.cash - spent.cash >= help ? "help" : null;
     if (card.kind === "outage") return credit !== false && game.cash - spent.cash >= credit ? "credit" : null;
     if (card.kind === "supplier") return switchAt !== false && game.harness >= switchAt && game.cash - spent.cash >= 2000 ? "switch" : null;
+    if (card.kind === "prices") return prices;
     if (card.kind === "tidy") return tidy ? "tidy" : null;
     if (card.kind === "train") {
       if (train === false || game.cash - spent.cash < Math.max(train, TRAIN_COST)) return "skip";
@@ -208,6 +210,12 @@ const STYLES = {
   "people read; not ready for trouble": style({ ...READ, patch: false, help: false, credit: false, switchAt: false, skipPieces: SAFE_PIECES }),
   "people read; not ready for trouble, but pays for help": style({ ...READ, patch: false, skipPieces: SAFE_PIECES }),
   "lights out; not ready for trouble": style({ ...DARK, patch: false, help: false, credit: false, switchAt: false, skipPieces: SAFE_PIECES }),
+  "patient, two people, no agents, holds its prices": style({ ...PATIENT, crew: { max: 2, first: 1000, next: 300, seniors: true }, pieces: [2000, 500], train: 200, prices: "hold" }),
+  "patient, up to four, juniors, no agents, holds its prices": style({ ...PATIENT, crew: { max: 4, first: 1000, next: 1500 }, pieces: [1000, 500], prices: "hold" }),
+  "patient, up to six, no agents, holds its prices": style({ ...PATIENT, crew: { max: 6, first: 500, next: 1500, seniors: true }, pieces: [1000, 500], train: 500, prices: "hold" }),
+  "patient, up to four, agents from 8,000, holds its prices": style({ ...PATIENT, crew: { max: 4, first: 1000, next: 1500 }, pieces: [1000, 500], agents: true, agentsAt: 8000, wait: 8000, prices: "hold" }),
+  "people read; holds its prices": style({ ...READ, prices: "hold" }),
+  "lights out; holds its prices": style({ ...DARK, prices: "hold" }),
   "lights out from the first week, no agents": style({ hire: "one-each", build: true, ship: "wait", focus: "lights_out", bonus: true, rent: true, tidy: true }),
 };
 
@@ -222,7 +230,7 @@ function playOne(seed, { answer, settings, put }) {
     wages: 0, upkeep: 0, serverBill: 0, faultsFound: 0, moves: 0, repSum: 0, repEnd: 0, agents: 0, people: 0, driftSum: 0, driftEnd: 0, tidied: 0, chores: 0, cleared: 0, usersEnd: 0, usersMax: 0, subs: 0,
     touched: 0, agentsDay: 0, botDay: 0, darkFocusHours: 0, levelEnd: 0, leadDay: 0, trained: 0, ciCost: 0, flaky: 0, woken: 0,
     burnt: 0, held: 0, runaways: 0, ideas: 0, posts: 0, acted: 0, worked: 0, behindDays: 0, behindEnd: 0, hireDay: 0, offerDay: 0, fourDay: 0, trainDay: 0, builderDay: 0, harnessSum: 0, agentHours: 0,
-    breaches: 0, scares: 0, wiped: 0, recovered: 0, breachHours: 0, cloudDays: 0, supplierDays: 0, patched: 0, bustInBreach: 0, lateOver: 0,
+    breaches: 0, bills: 0, scares: 0, wiped: 0, recovered: 0, breachHours: 0, cloudDays: 0, supplierDays: 0, patched: 0, bustInBreach: 0, lateOver: 0,
   };
   while (game.status === "playing" && m.hours < HOURS) {
     const spent = { hired: 0, added: 0, cash: 0, kinds: new Set() };
@@ -274,6 +282,7 @@ function playOne(seed, { answer, settings, put }) {
         m.breaches += 1;
         m.wiped += n.wiped ? 1 : 0;
       }
+      else if (n.what === "bill") m.bills += n.cost;
       else if (n.what === "scare") m.scares += 1;
       else if (n.what === "recovered") m.recovered += 1;
       else if (n.what === "cloud_down") m.cloudDays += n.days;
@@ -357,6 +366,7 @@ for (const [name, answer] of Object.entries(STYLES)) {
     "games over before the end, of 100": r(mean(col("over")) * 100),
     "games over after day 25, and with a breach open, of 100": [r(mean(col("lateOver")) * 100), r(mean(col("bustInBreach")) * 100)],
     "breaches, scares, data wiped, breaches mended, patches done, mean": [r(mean(col("breaches"))), r(mean(col("scares"))), r(mean(col("wiped"))), r(mean(col("recovered"))), r(mean(col("patched")))],
+    "billed for breaches, mean": r(mean(col("bills"))),
     "days with a breach open, with the cloud down, with the agents' supplier down, mean": [r(mean(col("breachHours")) / 8), r(mean(col("cloudDays"))), r(mean(col("supplierDays")))],
     "days lasted, mean": r(mean(col("hours")) / 8),
     "cash at the end: tenth, middle, ninetieth": [at(col("cash"), 0.1), at(col("cash"), 0.5), at(col("cash"), 0.9)],

@@ -34,6 +34,20 @@ lanes:
       recheck:   {model: claude-sonnet-5-5, usd: 0.30}
     credential: {kind: subscription, file: ~/.config/airlock/claude-token}
     budgets:    {ticket_usd: 12.00, stage_minutes: 45, cap: meter, hard_usd: 12.00}
+  lights-out-agree-prices:                                    # the chunks of draft 26 on whose games may hold `prices`
+    agree:                                                    # (a format of its own, for the same reason)
+      spec:    ../../lights-out-spec
+      cases:   ../../lights-out-holdouts/cases-prices
+      answers: ../../lights-out-holdouts/answers-prices
+      format:  ../../lights-out-holdouts/cases-prices/answer.schema.json
+      readers: [{model: claude-sonnet-5-5}, {model: claude-opus-5-5}]
+      scenarios:
+        template: ../../lights-out-holdouts/cases/scenarios.yaml
+        holdouts: ../../lights-out-holdouts/holdouts
+      explain:   {model: claude-sonnet-5-5, usd: 0.50}
+      recheck:   {model: claude-sonnet-5-5, usd: 0.30}
+    credential: {kind: subscription, file: ~/.config/airlock/claude-token}
+    budgets:    {ticket_usd: 12.00, stage_minutes: 45, cap: meter, hard_usd: 12.00}
   lights-out:
     repo:       {forge: github, name: floyda/lights-out, base: main, pipelines: gate}   # the project's own checks are in the repair loop
     commit:     {name: airlock worker, email: 2824846+floyda@users.noreply.github.com}
