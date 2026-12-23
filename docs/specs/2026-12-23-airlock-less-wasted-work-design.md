@@ -83,7 +83,7 @@ A test holds the list to the lane file's own definition, so that a new setting w
 
 ## 3. Review a specification before paying for readers
 
-Finding a gap with two readers costs a full pair, about $2.70, and a hand-back. One reading by one model can find many of them first. In the check on 23 December six rules had been taken out of a copy of the specification. Both readers' working notes named all six gaps. That is a sign and not a result, since neither had handed in its answers.
+Finding a gap with two readers costs a full pair, about $2.70, and a hand-back. One reading by one model can find many of them first. In the check on 23 December six rules had been taken out of a copy of the specification. The two readers together showed all six, on every case that only one of them decides. But on one gap the first reader gave an answer in all 16 cases and only the second called it undecided, and on another it was mostly the other way round. So one model's review finds most gaps and not all: it comes before the two readers and never replaces one.
 
 **A skill, `airlock-review-spec`**, installed like the others with `airlock skills install`. The owner runs it in their own Claude Code, before the agreement lane. It reads the lane's specification folder and reports, with the file and the words quoted:
 

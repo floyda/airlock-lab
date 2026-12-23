@@ -37,3 +37,14 @@ Gaps 1, 5 and 6 are a missing value, 2 is a missing choice, 3 a missing outcome 
     python3 score.py gaps <trial folder>
 
 `make_trial.py` copies and starts nothing. No copy has a remote, so nothing can be pushed from it. Each lane file has a ledger of its own. The answers for draft 25 are in `key/`, which no lane names.
+
+## Results, 23 December (airlock PR 72 at e1b5354)
+
+| Check | Result | Cost by the meter |
+|---|---|---|
+| $1 limit | Passed. Both readers stopped at $1.01 by airlock's count, and no sandbox was left | $0.90 |
+| Six missing rules, first try with a $5 limit | No result. It stopped before either reader handed in an answer | $3.81 |
+| Six missing rules, second try with an $8 limit | Passed. All six showed, on all 64 cases that only one of them decides. In all 73 of 280 cases did not agree; one of them is outside `gaps.json`, and one reader tied it to gap 6 | $3.97 |
+| The replay | Not finished yet | |
+
+The second try used the same rules and the same cases as the first. Only the limit changed, with the owner's yes.
