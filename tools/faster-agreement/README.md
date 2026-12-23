@@ -7,7 +7,7 @@ The checks that `docs/specs/2026-12-22-airlock-faster-agreement-design.md` sets 
 | Check | Lane file in the trial folder | Passes when |
 |---|---|---|
 | Replay the real edit from draft 24 to draft 25 of the worked example, 26 chunks and 1,655 cases | `replay/lanes.yaml` | every chunk agrees, no agreed answer differs from the answers agreed on draft 25, and it costs under $9 |
-| Six missing rules, one full pair of readers over 281 cases (chunks 12, 20 and 22) | `gaps/lanes.yaml` | each of the six shows: at least one case that only that rule decides is split or called undecided |
+| Six missing rules, one full pair of readers over 280 cases (chunks 12, 20 and 22) | `gaps/lanes.yaml` | each of the six shows: at least one case that only that rule decides is split or called undecided |
 | A $1 limit on one chunk | `limit/lanes.yaml` | both readers stop, and the overspend is no more than the calls in flight, about $1 |
 
 The Mac's memory is watched while two sandboxes run. Two sandboxes at once is the most.

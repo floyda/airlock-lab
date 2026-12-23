@@ -5,7 +5,7 @@ starts nothing and spends nothing.
 
 The trial folder then holds three lane files, each with a ledger of its own (.airlock beside it):
   replay/lanes.yaml   the edit from draft 24 to draft 25, as the real lane met it
-  gaps/lanes.yaml     281 cases on the specification with six rules taken out
+  gaps/lanes.yaml     280 cases on the specification with six rules taken out
   limit/lanes.yaml    one chunk with a $1 limit
 and key/, the answers agreed on draft 25, which no lane names."""
 import json
