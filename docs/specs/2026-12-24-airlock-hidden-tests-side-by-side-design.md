@@ -10,7 +10,7 @@ The harness runs up to four scenarios at the same time, one for each processor o
 
 - **Walls.** Each scenario already has its own folder, twins and seal. Ports are the one thing they shared, so beside others a sealed program may not use a TCP port at all.
 - **A busy Mac cannot fail good work.** A pass counts. Anything else is run again with nothing beside it, and only that result counts.
-- **More processors.** OpenShell gives a sandbox 2 processors, which limits the gain to about two times. The test sandbox now asks for half the Mac's, 4 at most. The other sandboxes stay as they are.
+- **Processors.** OpenShell gives every sandbox 2, which limits the gain to about two times. It ignores a request for more from one sandbox (tried on the Mac, 24 December). Its gateway has one setting for all sandboxes, `vcpus`, which is the owner's to change.
 - **A way out.** `at_once: 1` in the hidden tests' `airlock.yaml` runs them one by one. A project needs it if its twins share a fixed port or file, or if its program uses UDP.
 
 ### What it changes in what a run proves
@@ -28,7 +28,16 @@ In the cloud, on 4 processors, with samples of the game's own hidden tests:
 | The same, with 8 other busy programs | not measured | 12.1 s |
 | The 5 stubs, about 76 tests | 22.4 s | 5.8 s |
 
-Results were the same each time, and no test needed a second try. If the Mac does as well, a stubs check drops from about 10 minutes to about 3. When every test fails, the second tries make a run slower than today: 10.4 s against 8.5 s for 150.
+Results were the same each time, and no test needed a second try.
+
+On the Mac, in real sandboxes with 2 processors, on all 1,935 of the game's hidden tests. Each figure is one run, with other work going on:
+
+| | Before | After |
+|---|---|---|
+| Stubs check | 594.6 s | 347.0 s |
+| Tests on the finished game | 381.9 s | 218.2 s |
+
+Both reports were the same as before. That is 1.7 times faster, short of the mark set below for the stubs check. When every test fails, the second tries make a run slower than today: 10.4 s against 8.5 s for 150.
 
 ## 2. The stubs once a draft
 
@@ -41,11 +50,11 @@ The game has three agreement lanes that write to one hidden-tests folder, and ea
 
 ## Before it is merged
 
-It has not run in a real sandbox yet. On the Mac, from the pull request's branch, with no other run going:
+On the Mac, from the pull request's branch, with no other run going. With 2 processors, the results passed and the time did not:
 
 1. Build the base image again, since the harness has changed. This needs Andy's OK.
-2. Check that a test sandbox gets 4 processors, and has memory enough for four programs at once.
+2. With 4 processors, if Andy agrees to that setting, check that a test sandbox has memory enough for four programs at once.
 3. Run `airlock stubs` on the game before and after. **It passes if both reports are the same and the second takes less than half the time.**
-4. Judge the game's main branch before and after. **It passes if every criterion has the same verdict.**
+4. Run the hidden tests on the game's main branch before and after. **It passes if every criterion has the same verdict.**
 
 No model runs in any of these, so they cost nothing.
