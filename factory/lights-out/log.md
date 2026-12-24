@@ -1261,3 +1261,13 @@ airlock finding.
 - **The bots** (90 ways, 300 games x 90 days, main 0df1887). 30 of the 66 older ways lose more than half (draft 28: 45), and none does worse: that is the limit on a day of a breach. A junior, a senior and agents, all work read, 23.3 (77.7).
   **It went too far for the best**: six people with agents from $8,000 lose 1 in 100 (43), four with agents 8, and four juniors who hold their prices still 4.7. Andy wants at least 10. Next draft.
   The tricks: 21 of 24 ways of using them lose a little more than not using them. Price cuts bring the most users and the most trouble (14.3 to 29.7 for four juniors). Teams with agents end with more money whichever they use.
+
+## 24 December 2026, evening: draft 30, agents that go wrong
+
+- **What Andy said yes to** (18:16, "Yes, both troubles"): an agent promises a customer something, with three answers (honour it, say sorry, put a person on it); and the agents' model is retired with ten days' notice (try it first, swap now, do nothing). Plan: `draft-30-design.md` in the project's files.
+- **Where it differs from the plan, and why.** In the plan the promise only cost money if it was honoured. On the simulator nobody rich ever lost to a bill they could refuse, so what the first customers have had already is gone at once, and half as much again goes each night until it is settled. The first promise in a game never takes more than half of the money, so it is a warning and not an end.
+- **Only a large company feels it.** Below 7,000 users a promise costs 500 dollars; above that, 8 dollars more for each user. The other reading, a cost that grows from the first user, sank small teams with agents (33 to 56 in 100) before it touched the richest.
+- **The simulator** (90 days, 200 games): six people with agents from $8,000 lose 17 in 100 (2 before), four with agents 16 (9). 60 games: a pair with agents 55 (53), four who rush to agents 30 (30). Without agents nothing changes at all: no draw is made.
+- **The security agent** halves the chance. An agent never takes either of the two jobs, and they go to the front of the queue: the other reading, the end of the queue like a patch, left a promise running for days behind work the player could not move.
+- **No old answer changes**: every agreed step and view of drafts 28 and 29 replayed the same. The ten good new games moved from chunk 44 to chunk 45, so chunk 44 is read whole once.
+- **The bots**: ten more ways that answer the two cards differently. Two older ways never differed from the way they were made from, and are mended: "takes those who use AI" now hires nobody else, and "never a big order" now has the agents a research desk needs.

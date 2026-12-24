@@ -52,8 +52,12 @@ const { newGame, playHour } = await import(pathToFileURL(resolve(lib, "engine.js
 // bank before one of the first two pieces, and before any later one. `agentsAt` is the cash before somebody is put on the agents.
 // `want` says whom the company looks for (draft 28): a function of the game that gives "junior", "senior" or "nobody"; left out,
 // what `hire` and `crew` would take, and nobody while a hire could not be paid for. With several people on the board the cheapest
-// come first, or with `picky` those who come able to use AI. `finds` is which of the desk's new finds are acted on (draft 28): left
+// come first, or with `picky` nobody is hired who does not come able to use AI. `finds` is which of the desk's new finds are acted on (draft 28): left
 // out, a poisoned part always, and the rival's customers and big orders as `posts` says; a list of kinds acts on those alone.
+// `promises` is how a promise an agent made is settled (draft 30): "mixed" (left out) honours one that is a sixth of the cash or less
+// and puts a person on any other; "honour", "sorry" and "person" always do that, but nobody honours what would leave less than 1,000.
+// `retire` is what is done when the agents' model is retired (draft 30): "try" (left out), "swap", or "late", which waits until
+// every agent has stopped and then swaps.
 // `win` is how the style wins customers (draft 29): the ways it uses in turn, and `when`: "always", "spare" (4,000 in the bank,
 // a short queue and past the first week) or "behind" (the rival is ahead, and 1,500 in the bank). Left out, never. A bot knows
 // for certain when the rival is ahead, where a player has only the research desk's word for it.
@@ -61,7 +65,7 @@ const RUN = { model: "large", pace: "steady", budget: 100000 };
 const SAFE_PIECES = ["backups", "scanner", "failover", "spare_supplier", "guard"];
 const TEST_PIECES = ["test_selection", "build_cache", "quarantine"];
 
-function style({ hire, build, ship, focus, bonus, rent, agents, tidy, train = 1500, skipPieces = null, tokens = RUN, posts = "rival", keep = 0, wait = 0, crew = null, pieces = null, agentsAt = 0, patch = true, help = 6000, credit = 6000, switchAt = 20, prices = null, want: wanted = null, picky = false, finds = null, win = null, builder = agents ? (hire === "none" ? "now-and-then" : "stay") : null }) {
+function style({ hire, build, ship, focus, bonus, rent, agents, tidy, train = 1500, skipPieces = null, tokens = RUN, posts = "rival", keep = 0, wait = 0, crew = null, pieces = null, agentsAt = 0, patch = true, help = 6000, credit = 6000, switchAt = 20, prices = null, want: wanted = null, picky = false, finds = null, win = null, builder = agents ? (hire === "none" ? "now-and-then" : "stay") : null, promises = "mixed", retire = "try" }) {
   const answer = (game, card, spent) => {
     if (card.kind === "applicant") {
       const room = people(game) + spent.hired < STAFF_LIMIT && game.cash - spent.cash >= feeOf(card) + keep;
@@ -69,6 +73,7 @@ function style({ hire, build, ship, focus, bonus, rent, agents, tidy, train = 15
       if (crew) {
         const now = people(game) + spent.hired;
         const left = game.cash - spent.cash - feeOf(card);
+        if (picky && !(card.level > 0)) return "pass";
         const fits = now < crew.max && (card.staff_kind === "junior" || crew.seniors || now < 2);
         if (!fits || left < (now < 2 ? crew.first : crew.next)) return "pass";
         spent.hired += 1;
@@ -103,6 +108,16 @@ function style({ hire, build, ship, focus, bonus, rent, agents, tidy, train = 15
     if (card.kind === "outage") return credit !== false && game.cash - spent.cash >= credit ? "credit" : null;
     if (card.kind === "supplier") return switchAt !== false && game.harness >= switchAt && game.cash - spent.cash >= 2000 ? "switch" : null;
     if (card.kind === "prices") return prices;
+    if (card.kind === "promise") {
+      const promised = game.bots.promised;
+      const cash = game.cash - spent.cash;
+      const pays = promises === "honour" || (promises === "mixed" && cash >= 6 * promised);
+      if (!pays) return promises === "sorry" ? "sorry" : "person";
+      if (cash < promised + 1000) return "person";
+      spent.cash += promised;
+      return "honour";
+    }
+    if (card.kind === "model") return retire === "late" ? (game.bots.model.left === 0 ? "swap" : null) : retire;
     if (card.kind === "tidy") return tidy ? "tidy" : null;
     if (card.kind === "train") {
       if (train === false || game.cash - spent.cash < Math.max(train, TRAIN_COST)) return "skip";
@@ -269,7 +284,7 @@ const STYLES = {
   "people read; holds its prices": style({ ...READ, prices: "hold" }),
   "lights out; holds its prices": style({ ...DARK, prices: "hold" }),
   "patient, up to four, juniors, no agents, takes those who use AI": style({ ...PATIENT, crew: { max: 4, first: 1000, next: 1500 }, pieces: [1000, 500], picky: true }),
-  "patient, up to four, juniors, no agents, never a big order": style({ ...PATIENT, crew: { max: 4, first: 1000, next: 1500 }, pieces: [1000, 500], finds: ["win_over", "check_parts"] }),
+  "patient, up to four, agents from 8,000, never a big order": style({ ...PATIENT, crew: { max: 4, first: 1000, next: 1500 }, pieces: [1000, 500], agents: true, agentsAt: 8000, wait: 8000, finds: ["win_over", "check_parts"] }),
   "patient, up to four, juniors, no agents, speed": style({ ...PATIENT, crew: { max: 4, first: 1000, next: 1500 }, pieces: [1000, 500], focus: "speed" }),
   "patient, up to four, juniors, no agents, ships unread": style({ ...PATIENT, crew: { max: 4, first: 1000, next: 1500 }, pieces: [1000, 500], ship: "ship" }),
   "always looking for a senior, hires every one": style({ hire: "seniors", build: true, ship: "wait", focus: "care", bonus: true, rent: true, tidy: true, want: () => "senior" }),
@@ -298,6 +313,16 @@ const STYLES = {
   "patient, up to four, agents from 8,000, offers with money and time to spare": style({ ...PATIENT, crew: { max: 4, first: 1000, next: 1500 }, pieces: [1000, 500], agents: true, agentsAt: 8000, wait: 8000, win: { ways: ["offer"], when: "spare" } }),
   "patient, up to four, agents from 8,000, referrals with money and time to spare": style({ ...PATIENT, crew: { max: 4, first: 1000, next: 1500 }, pieces: [1000, 500], agents: true, agentsAt: 8000, wait: 8000, win: { ways: ["refer"], when: "spare" } }),
   "patient, up to four, agents from 8,000, all four in turn, always": style({ ...PATIENT, crew: { max: 4, first: 1000, next: 1500 }, pieces: [1000, 500], agents: true, agentsAt: 8000, wait: 8000, win: { ways: ["ads", "offer", "sale", "refer"], when: "always" } }),
+  "patient, up to four, agents from 8,000, always says sorry": style({ ...PATIENT, crew: { max: 4, first: 1000, next: 1500 }, pieces: [1000, 500], agents: true, agentsAt: 8000, wait: 8000, promises: "sorry" }),
+  "patient, up to four, agents from 8,000, honours every promise": style({ ...PATIENT, crew: { max: 4, first: 1000, next: 1500 }, pieces: [1000, 500], agents: true, agentsAt: 8000, wait: 8000, promises: "honour" }),
+  "patient, up to four, agents from 8,000, swaps a retired model untried": style({ ...PATIENT, crew: { max: 4, first: 1000, next: 1500 }, pieces: [1000, 500], agents: true, agentsAt: 8000, wait: 8000, retire: "swap" }),
+  "patient, up to four, agents from 8,000, waits until the model is off": style({ ...PATIENT, crew: { max: 4, first: 1000, next: 1500 }, pieces: [1000, 500], agents: true, agentsAt: 8000, wait: 8000, retire: "late" }),
+  "patient, up to six, agents from 8,000, always says sorry": style({ ...PATIENT, crew: { max: 6, first: 500, next: 1500, seniors: true }, pieces: [1000, 500], train: 500, agents: true, agentsAt: 8000, wait: 8000, promises: "sorry" }),
+  "patient, up to six, agents from 8,000, honours every promise": style({ ...PATIENT, crew: { max: 6, first: 500, next: 1500, seniors: true }, pieces: [1000, 500], train: 500, agents: true, agentsAt: 8000, wait: 8000, promises: "honour" }),
+  "patient, up to six, agents from 8,000, swaps a retired model untried": style({ ...PATIENT, crew: { max: 6, first: 500, next: 1500, seniors: true }, pieces: [1000, 500], train: 500, agents: true, agentsAt: 8000, wait: 8000, retire: "swap" }),
+  "patient, up to six, agents from 8,000, waits until the model is off": style({ ...PATIENT, crew: { max: 6, first: 500, next: 1500, seniors: true }, pieces: [1000, 500], train: 500, agents: true, agentsAt: 8000, wait: 8000, retire: "late" }),
+  "patient, up to six, agents from 8,000, no security agent": style({ ...PATIENT, crew: { max: 6, first: 500, next: 1500, seniors: true }, pieces: [1000, 500], train: 500, agents: true, agentsAt: 8000, wait: 8000, skipPieces: ["guard"] }),
+  "people read; always says sorry, swaps a retired model untried": style({ ...READ, promises: "sorry", retire: "swap" }),
 };
 
 function playOne(seed, { answer, settings, put, seek, lure, inOrder }) {
@@ -311,6 +336,7 @@ function playOne(seed, { answer, settings, put, seek, lure, inOrder }) {
     wages: 0, upkeep: 0, serverBill: 0, faultsFound: 0, moves: 0, repSum: 0, repEnd: 0, agents: 0, people: 0, driftSum: 0, driftEnd: 0, tidied: 0, chores: 0, cleared: 0, usersEnd: 0, usersMax: 0, subs: 0,
     touched: 0, agentsDay: 0, botDay: 0, darkFocusHours: 0, levelEnd: 0, leadDay: 0, trained: 0, ciCost: 0, flaky: 0, woken: 0,
     burnt: 0, held: 0, runaways: 0, ideas: 0, posts: 0, acted: 0, worked: 0, behindDays: 0, behindEnd: 0, hireDay: 0, offerDay: 0, fourDay: 0, trainDay: 0, builderDay: 0, harnessSum: 0, agentHours: 0,
+    gaveTimes: 0, gave: 0, sorted: 0, retired: 0, offTimes: 0, swapped: 0, swappedBadly: 0, tried: 0, offHours: 0,
     tricks: 0, came: 0, went: 0, firstScare: 0, firstBreach: 0, adverts: 0, quietDesk: 0, saysTwice: 0, lastSays: "", won: 0, lost: 0, breaches: 0, bills: 0, scares: 0, wiped: 0, recovered: 0, breachHours: 0, cloudDays: 0, supplierDays: 0, patched: 0, bustInBreach: 0, lateOver: 0,
   };
   while (game.status === "playing" && m.hours < HOURS) {
@@ -339,6 +365,7 @@ function playOne(seed, { answer, settings, put, seek, lure, inOrder }) {
       moves.push(start);
       m.tricks += 1;
     }
+    if (game.bots?.model?.left === 0) m.offHours += 1;
     const played = playHour(game, moves);
     if ("refusal" in played) {
       throw new Error(`seed ${seed} hour ${game.hour}: ${JSON.stringify(played.refusal)} ${JSON.stringify(moves)}`);
@@ -376,7 +403,17 @@ function playOne(seed, { answer, settings, put, seek, lure, inOrder }) {
         m.scares += 1;
         m.firstScare ||= Math.ceil(m.hours / 8);
       } else if (n.what === "advert") m.adverts += n.cost;
-      else if (n.what === "came") m.came += n.users;
+      else if (n.what === "gave_away") {
+        m.gaveTimes += 1;
+        m.gave += n.cost;
+      } else if (n.what === "sorted_out") m.sorted += 1;
+      else if (n.what === "retiring") m.retired += 1;
+      else if (n.what === "model_off") m.offTimes += 1;
+      else if (n.what === "tried") m.tried += 1;
+      else if (n.what === "swapped") {
+        m.swapped += 1;
+        m.swappedBadly += n.worse ? 1 : 0;
+      } else if (n.what === "came") m.came += n.users;
       else if (n.what === "trick_over") m.went += n.users;
       else if (n.what === "order_won") m.won += 1;
       else if (n.what === "order_lost") m.lost += 1;
@@ -472,6 +509,8 @@ for (const [name, answer] of Object.entries(STYLES)) {
       ...[0.1, 0.9].map((q) => at(col("firstBreach").filter((d) => d > 0).concat(col("firstBreach").some((d) => d > 0) ? [] : [0]), q)),
     ],
     "paid for adverts, big orders won by a reading and lost, posts of the same kind twice running, mean": [r(mean(col("adverts"))), r(mean(col("won"))), r(mean(col("lost"))), r(mean(col("saysTwice")))],
+    "times agents gave money away, dollars given away, promises a person sorted out, mean": [r(mean(col("gaveTimes"))), r(mean(col("gave"))), r(mean(col("sorted")))],
+    "models retired, tried first, swapped untried, of those badly, times the agents stopped, hours they stood still, mean": [r(mean(col("retired"))), r(mean(col("tried"))), r(mean(col("swapped"))), r(mean(col("swappedBadly"))), r(mean(col("offTimes"))), r(mean(col("offHours")))],
     "ways of winning customers started, users they brought, users who left when an offer ended, mean": [r(mean(col("tricks"))), r(mean(col("came"))), r(mean(col("went")))],
     "billed for breaches, mean": r(mean(col("bills"))),
     "days with a breach open, with the cloud down, with the agents' supplier down, mean": [r(mean(col("breachHours")) / 8), r(mean(col("cloudDays"))), r(mean(col("supplierDays")))],
