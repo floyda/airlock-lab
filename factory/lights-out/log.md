@@ -1280,3 +1280,16 @@ airlock finding.
 - **The bots** (100 ways, 300 games x 90 days, main 061f8cc). Lost in 100, draft 29 then draft 30: six people with agents from $8,000, 1 then 16; four, 8 then 10.7; a junior, a senior and agents, all work read, 23.3 then 32.7. 47 ways did not move in any figure, as expected without agents.
   32 of 100 ways lose more than half. **Three ways still lose fewer than 10**: four juniors, no agents, who hold their prices 4.7; four with agents who wait until the model is off 7; the same four who always say sorry 8.3.
   Waiting costs only about ten hours a game of agents standing still; my reading is that this is cheaper than a day of a person's work. The biggest jump is four with agents who cut prices when the rival is ahead, 11.3 then 43.7: cheap customers, and an agent that promises them things.
+
+## 24 December 2026, night: draft 31, customers who make their own
+
+- **What Andy said yes to** (21:37, "Yes, build it"): some customers say that they can make their own version with AI over a weekend; the player gives a discount, builds what they are missing, or wishes them luck. Plan and sources: `draft-31-design.md` in the project's files.
+- **What it is for.** Four juniors without agents who hold their prices lose 4.7 games in 100, and Andy wants every way of playing to lose at least 10. On the simulator, 200 games of 90 days: 6 then 11 with a mix of answers, 12 always a discount, 12 always building, 20 always luck. Two careful people who hold their prices, 12 then 19. Six people, four and six with agents stay between 11 and 19.
+- **Two numbers moved from the plan**: a discount costs 3 dollars for each customer and not 2, and the chance is 5 in 100 a night and not 4. At 2 dollars a discount was always the right answer, and changed nothing (6 then 8).
+- **Losing customers hurts nobody by itself.** Fewer users also means fewer attacks, servers and chores. What hurts is that new requests fall by 40 in 100 for ten days. The other reading, that only the users go, made four juniors safer (7 then 3, 60 games).
+- **Holding prices doubles the chance**, because a dearer product is the one worth copying. It is a guess, and marked so in the game.
+- **The job goes to a person, never an agent**, like the two of draft 30: they have asked for somebody to listen. The other reading, any builder, would have made it free for a company with agents.
+- **The page does not say that they come back.** The view holds how many are away and not for how long, so the joke is a surprise.
+- Two sentences of the page in B7 are settled: a promise says what it cost that night, not so far, and honouring pays the sum on the button.
+- **No old answer changes**: all 1,873 older steps that can be played gave the same game and the same news with the new rules. The ten good new games moved from chunk 45 to chunk 47, so chunk 45 is read whole once.
+- Cases: chunks 47 and 48, 115 inputs, with a folder, a format and a lane of their own (`lights-out-agree-diy`). Tickets T-040 (rules, view) and T-041 (page). Nine more bot styles.

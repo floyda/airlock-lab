@@ -18,6 +18,7 @@ const HOURS = DAYS * 8;
 const HIRE_FEE = 1200;
 const LEVEL_FEE = 300; // what a hire costs more for each level of AI use the person comes with (draft 28)
 const feeOf = (card) => HIRE_FEE + LEVEL_FEE * (card.level ?? 0);
+const DIY_PRICE = 3; // what a discount costs for each customer who says they will make their own (draft 31)
 const AD_COST = 1000; // what an ad campaign costs to start (draft 29)
 const BONUS = 200;
 const STAFF_LIMIT = 8;
@@ -58,6 +59,9 @@ const { newGame, playHour } = await import(pathToFileURL(resolve(lib, "engine.js
 // and puts a person on any other; "honour", "sorry" and "person" always do that, but nobody honours what would leave less than 1,000.
 // `retire` is what is done when the agents' model is retired (draft 30): "try" (left out), "swap", or "late", which waits until
 // every agent has stopped and then swaps.
+// `own` is what customers who say they will make their own version are told (draft 31): "mixed" (left out) gives a discount that is a
+// sixth of the cash or less, has a person build what they are missing when fewer than four jobs wait, and else wishes them luck;
+// "discount" gives one whenever it leaves 1,000; "improve" and "luck" always do that.
 // `win` is how the style wins customers (draft 29): the ways it uses in turn, and `when`: "always", "spare" (4,000 in the bank,
 // a short queue and past the first week) or "behind" (the rival is ahead, and 1,500 in the bank). Left out, never. A bot knows
 // for certain when the rival is ahead, where a player has only the research desk's word for it.
@@ -65,7 +69,7 @@ const RUN = { model: "large", pace: "steady", budget: 100000 };
 const SAFE_PIECES = ["backups", "scanner", "failover", "spare_supplier", "guard"];
 const TEST_PIECES = ["test_selection", "build_cache", "quarantine"];
 
-function style({ hire, build, ship, focus, bonus, rent, agents, tidy, train = 1500, skipPieces = null, tokens = RUN, posts = "rival", keep = 0, wait = 0, crew = null, pieces = null, agentsAt = 0, patch = true, help = 6000, credit = 6000, switchAt = 20, prices = null, want: wanted = null, picky = false, finds = null, win = null, builder = agents ? (hire === "none" ? "now-and-then" : "stay") : null, promises = "mixed", retire = "try" }) {
+function style({ hire, build, ship, focus, bonus, rent, agents, tidy, train = 1500, skipPieces = null, tokens = RUN, posts = "rival", keep = 0, wait = 0, crew = null, pieces = null, agentsAt = 0, patch = true, help = 6000, credit = 6000, switchAt = 20, prices = null, want: wanted = null, picky = false, finds = null, win = null, builder = agents ? (hire === "none" ? "now-and-then" : "stay") : null, promises = "mixed", own = "mixed", retire = "try" }) {
   const answer = (game, card, spent) => {
     if (card.kind === "applicant") {
       const room = people(game) + spent.hired < STAFF_LIMIT && game.cash - spent.cash >= feeOf(card) + keep;
@@ -118,6 +122,16 @@ function style({ hire, build, ship, focus, bonus, rent, agents, tidy, train = 15
       return "honour";
     }
     if (card.kind === "model") return retire === "late" ? (game.bots.model.left === 0 ? "swap" : null) : retire;
+    if (card.kind === "diy") {
+      if (own === "improve" || own === "luck") return own;
+      const cost = game.diy.asking * DIY_PRICE;
+      const cash = game.cash - spent.cash;
+      if (own === "discount" ? cash >= cost + 1000 : cash >= 6 * cost) {
+        spent.cash += cost;
+        return "discount";
+      }
+      return own === "mixed" && game.jobs.filter((j) => j.stage === "queue").length < 4 ? "improve" : "luck";
+    }
     if (card.kind === "tidy") return tidy ? "tidy" : null;
     if (card.kind === "train") {
       if (train === false || game.cash - spent.cash < Math.max(train, TRAIN_COST)) return "skip";
@@ -323,6 +337,15 @@ const STYLES = {
   "patient, up to six, agents from 8,000, waits until the model is off": style({ ...PATIENT, crew: { max: 6, first: 500, next: 1500, seniors: true }, pieces: [1000, 500], train: 500, agents: true, agentsAt: 8000, wait: 8000, retire: "late" }),
   "patient, up to six, agents from 8,000, no security agent": style({ ...PATIENT, crew: { max: 6, first: 500, next: 1500, seniors: true }, pieces: [1000, 500], train: 500, agents: true, agentsAt: 8000, wait: 8000, skipPieces: ["guard"] }),
   "people read; always says sorry, swaps a retired model untried": style({ ...READ, promises: "sorry", retire: "swap" }),
+  "patient, up to four, juniors, no agents, holds its prices, always gives a discount": style({ ...PATIENT, crew: { max: 4, first: 1000, next: 1500 }, pieces: [1000, 500], prices: "hold", own: "discount" }),
+  "patient, up to four, agents from 8,000, always gives a discount": style({ ...PATIENT, crew: { max: 4, first: 1000, next: 1500 }, pieces: [1000, 500], agents: true, agentsAt: 8000, wait: 8000, own: "discount" }),
+  "patient, up to six, agents from 8,000, always gives a discount": style({ ...PATIENT, crew: { max: 6, first: 500, next: 1500, seniors: true }, pieces: [1000, 500], train: 500, agents: true, agentsAt: 8000, wait: 8000, own: "discount" }),
+  "patient, up to four, juniors, no agents, holds its prices, always builds what they are missing": style({ ...PATIENT, crew: { max: 4, first: 1000, next: 1500 }, pieces: [1000, 500], prices: "hold", own: "improve" }),
+  "patient, up to four, agents from 8,000, always builds what they are missing": style({ ...PATIENT, crew: { max: 4, first: 1000, next: 1500 }, pieces: [1000, 500], agents: true, agentsAt: 8000, wait: 8000, own: "improve" }),
+  "patient, up to six, agents from 8,000, always builds what they are missing": style({ ...PATIENT, crew: { max: 6, first: 500, next: 1500, seniors: true }, pieces: [1000, 500], train: 500, agents: true, agentsAt: 8000, wait: 8000, own: "improve" }),
+  "patient, up to four, juniors, no agents, holds its prices, always wishes them luck": style({ ...PATIENT, crew: { max: 4, first: 1000, next: 1500 }, pieces: [1000, 500], prices: "hold", own: "luck" }),
+  "patient, up to four, agents from 8,000, always wishes them luck": style({ ...PATIENT, crew: { max: 4, first: 1000, next: 1500 }, pieces: [1000, 500], agents: true, agentsAt: 8000, wait: 8000, own: "luck" }),
+  "patient, up to six, agents from 8,000, always wishes them luck": style({ ...PATIENT, crew: { max: 6, first: 500, next: 1500, seniors: true }, pieces: [1000, 500], train: 500, agents: true, agentsAt: 8000, wait: 8000, own: "luck" }),
 };
 
 function playOne(seed, { answer, settings, put, seek, lure, inOrder }) {
@@ -337,6 +360,7 @@ function playOne(seed, { answer, settings, put, seek, lure, inOrder }) {
     touched: 0, agentsDay: 0, botDay: 0, darkFocusHours: 0, levelEnd: 0, leadDay: 0, trained: 0, ciCost: 0, flaky: 0, woken: 0,
     burnt: 0, held: 0, runaways: 0, ideas: 0, posts: 0, acted: 0, worked: 0, behindDays: 0, behindEnd: 0, hireDay: 0, offerDay: 0, fourDay: 0, trainDay: 0, builderDay: 0, harnessSum: 0, agentHours: 0,
     gaveTimes: 0, gave: 0, sorted: 0, retired: 0, offTimes: 0, swapped: 0, swappedBadly: 0, tried: 0, offHours: 0,
+    asked: 0, askedUsers: 0, improvedStay: 0, improvedGo: 0, cameBack: 0, awayHours: 0,
     tricks: 0, came: 0, went: 0, firstScare: 0, firstBreach: 0, adverts: 0, quietDesk: 0, saysTwice: 0, lastSays: "", won: 0, lost: 0, breaches: 0, bills: 0, scares: 0, wiped: 0, recovered: 0, breachHours: 0, cloudDays: 0, supplierDays: 0, patched: 0, bustInBreach: 0, lateOver: 0,
   };
   while (game.status === "playing" && m.hours < HOURS) {
@@ -366,6 +390,7 @@ function playOne(seed, { answer, settings, put, seek, lure, inOrder }) {
       m.tricks += 1;
     }
     if (game.bots?.model?.left === 0) m.offHours += 1;
+    if (game.diy?.away) m.awayHours += 1;
     const played = playHour(game, moves);
     if ("refusal" in played) {
       throw new Error(`seed ${seed} hour ${game.hour}: ${JSON.stringify(played.refusal)} ${JSON.stringify(moves)}`);
@@ -413,7 +438,14 @@ function playOne(seed, { answer, settings, put, seek, lure, inOrder }) {
       else if (n.what === "swapped") {
         m.swapped += 1;
         m.swappedBadly += n.worse ? 1 : 0;
-      } else if (n.what === "came") m.came += n.users;
+      } else if (n.what === "diy_asked") {
+        m.asked += 1;
+        m.askedUsers += n.users;
+      } else if (n.what === "improved") {
+        if (n.stayed) m.improvedStay += 1;
+        else m.improvedGo += 1;
+      } else if (n.what === "came_back") m.cameBack += n.users;
+      else if (n.what === "came") m.came += n.users;
       else if (n.what === "trick_over") m.went += n.users;
       else if (n.what === "order_won") m.won += 1;
       else if (n.what === "order_lost") m.lost += 1;
@@ -511,6 +543,7 @@ for (const [name, answer] of Object.entries(STYLES)) {
     "paid for adverts, big orders won by a reading and lost, posts of the same kind twice running, mean": [r(mean(col("adverts"))), r(mean(col("won"))), r(mean(col("lost"))), r(mean(col("saysTwice")))],
     "times agents gave money away, dollars given away, promises a person sorted out, mean": [r(mean(col("gaveTimes"))), r(mean(col("gave"))), r(mean(col("sorted")))],
     "models retired, tried first, swapped untried, of those badly, times the agents stopped, hours they stood still, mean": [r(mean(col("retired"))), r(mean(col("tried"))), r(mean(col("swapped"))), r(mean(col("swappedBadly"))), r(mean(col("offTimes"))), r(mean(col("offHours")))],
+    "times customers said they would make their own, how many, kept by what was built, lost all the same, users who came back, days somebody was away, mean": [r(mean(col("asked"))), r(mean(col("askedUsers"))), r(mean(col("improvedStay"))), r(mean(col("improvedGo"))), r(mean(col("cameBack"))), r(mean(col("awayHours")) / 8)],
     "ways of winning customers started, users they brought, users who left when an offer ended, mean": [r(mean(col("tricks"))), r(mean(col("came"))), r(mean(col("went")))],
     "billed for breaches, mean": r(mean(col("bills"))),
     "days with a breach open, with the cloud down, with the agents' supplier down, mean": [r(mean(col("breachHours")) / 8), r(mean(col("cloudDays"))), r(mean(col("supplierDays")))],
