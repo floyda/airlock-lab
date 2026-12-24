@@ -1203,3 +1203,11 @@ airlock finding.
   5.19 is what is meant, because agents build patches with `guard`. Two ways to go on: mend rule 23 now, which has all 30 chunks checked again (about $14 and an hour, past the $30 Andy was told);
   or settle the meaning in T-032, take that one case out until the next draft, and mend the sentence there. Chosen: the second. The case is in `notes/waiting/` of the holdouts.
 - **OWED in draft 28**: strike "a job whose `piece` is `patch` and whose stage is `bench` has a person on it" from rule 23, and put c38-060 back.
+- **All 30 chunks agreed by 01:59, $20.92.** chunk-38 the second time: 66 cases, no split, $3.58, 23 min 58 s. Compared with the simulator: no difference. Only 14 old answers changed,
+  eight for the bill and six for the $10 a day of `quarantine` (holdouts PR 63).
+- **T-032 (rules) passed first time**: 63 of 63, 16 min, $0.99 (lights-out PR 50, main ac518d2). **T-033 (page) passed first time**: 63 of 63, 26 min, $1.66 (PR 52, main 9fb302ec).
+  Both read and merged. T-033 changed `scripts/check-page.mjs`: quoted https addresses are no longer read as module syntax, and there are 120 links.
+- **Draft 27 cost $23.58 in all**, against $20.26 for draft 26; $3.58 of it was my contradiction.
+- **The bots** (61 ways, 300 games x 90 days, main ac518d2). 58 of 61 lose at least 1 game in 10. The others: juniors only 5.7; four juniors who hold their prices 9.3; a careful junior and senior who
+  keep $500 9.7. 26 of 61 lose more than half (draft 26: 40 of 60). Four patient people with agents from $8,000 lose 10.7, 29 without the security agent, 45.7 with draft 26.
+- **Speed.** Andy asked whether agreements are getting quicker, and wants every idea in one list before anything in airlock changes. The list is with Andy: 65 of the 141 minutes were tests that use no model.
