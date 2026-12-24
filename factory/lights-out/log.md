@@ -1255,3 +1255,9 @@ airlock finding.
 - No old case changes its answer: all 1,560 steps of draft 28 were replayed with the new rules on the simulator. So any old answer that moves in the agreement is a mistake.
 - Cases: chunk 44, 115 inputs, with a folder, a format and a lane of their own. Ten good new games left chunk 41, which is read whole once more. Tickets T-036 (rules, view) and T-037 (page).
 - It runs on the same standing OK, inside $200 a day and $1,000 a week. The meter stays at $150 a day.
+- **The agreement**: 34 parts, all in the first round, 15:02 to 15:46, $18.03. None of the 2,151 old answers changed, as the simulator said, and the 115 new ones match it. Draft 28 took two hours and $44.24: new rules that replace nothing are cheap to agree.
+- **T-036 (rules) passed first time**: 68 of 68, 10 min, $0.70 (lights-out PR 66, main 0df1887). **T-037 (page) passed first time**: 68 of 68, 13 min, $0.94 (PR 67, main 48c5788). Both read and merged. 2,266 hidden tests in about 2 minutes, none tried twice.
+- **Draft 29 cost $19.68 in all.**
+- **The bots** (90 ways, 300 games x 90 days, main 0df1887). 30 of the 66 older ways lose more than half (draft 28: 45), and none does worse: that is the limit on a day of a breach. A junior, a senior and agents, all work read, 23.3 (77.7).
+  **It went too far for the best**: six people with agents from $8,000 lose 1 in 100 (43), four with agents 8, and four juniors who hold their prices still 4.7. Andy wants at least 10. Next draft.
+  The tricks: 21 of 24 ways of using them lose a little more than not using them. Price cuts bring the most users and the most trouble (14.3 to 29.7 for four juniors). Teams with agents end with more money whichever they use.
