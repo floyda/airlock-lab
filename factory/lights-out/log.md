@@ -1225,7 +1225,7 @@ airlock finding.
 - **Attacks.** From day 16, after a quiet time that is drawn. The first is always a warning. A breach waits until the company could pay for its first days, or has been warned three times. Speed, unread work, a junior's reading of larger work, old holes
   and more users bring one sooner. Sources: Tenable on Verizon's 2026 report, 19 May 2026; Coalition, 5 March 2026; Faros, 18 September 2026. Other reading of "ensure the player has enough money": never a breach without it.
   Left out: staying poor would then be the safe way to play.
-- **The simulator**, exact rules, lost of 100 over 90 days, 100 games: careful 13, four people 17, juniors only 31 and 40, six 41, four with agents 26 and 32, six with agents 46, a pair with agents 52, always rushing with agents 38, no factory 56. Nearly nobody is lost before day 20.
+- **The simulator**, exact rules, lost of 100 over 90 days, 100 games: careful 13, four people 17, juniors only 31 and 40, six 41, four with agents 26 and 32, six with agents 46, a pair with agents 52, four with agents who spend at once 38, no factory 56. Nearly nobody is lost before day 20.
   In the middle game the first incident comes about day 33 and the first breach about day 43, but anywhere from day 20 to 53. Not patching loses 30 to 58, against 5 to 10 for the same people who do.
 - **A slip of mine, mended.** Draft 27's paragraphs on the bill for a breach went into section 5.15, and draft 26's old one was left in 5.19, so the specification said two things. The readers and the workers all built what was meant,
   and the simulator agrees with the agreed answers, so the game was never wrong.
