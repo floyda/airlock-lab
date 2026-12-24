@@ -16,6 +16,8 @@ const SEEDS = Number(seedsArg ?? 200);
 const DAYS = Number(daysArg ?? 30);
 const HOURS = DAYS * 8;
 const HIRE_FEE = 1200;
+const LEVEL_FEE = 300; // what a hire costs more for each level of AI use the person comes with (draft 28)
+const feeOf = (card) => HIRE_FEE + LEVEL_FEE * (card.level ?? 0);
 const BONUS = 200;
 const STAFF_LIMIT = 8;
 const AGENT_LIMIT = 8;
@@ -47,22 +49,26 @@ const { newGame, playHour } = await import(pathToFileURL(resolve(lib, "engine.js
 // `crew` hires by the cash in the bank and not by kind (draft 25): up to `max` people, the founder counted, the first with `first`
 // left after the fee and the others with `next`; after the first only juniors, unless `seniors`. `pieces` is the cash in the
 // bank before one of the first two pieces, and before any later one. `agentsAt` is the cash before somebody is put on the agents.
+// `want` says whom the company looks for (draft 28): a function of the game that gives "junior", "senior" or "nobody"; left out,
+// what `hire` and `crew` would take, and nobody while a hire could not be paid for. With several people on the board the cheapest
+// come first, or with `picky` those who come able to use AI. `finds` is which of the desk's new finds are acted on (draft 28): left
+// out, a poisoned part always, and the rival's customers and big orders as `posts` says; a list of kinds acts on those alone.
 const RUN = { model: "large", pace: "steady", budget: 100000 };
 const SAFE_PIECES = ["backups", "scanner", "failover", "spare_supplier", "guard"];
 const TEST_PIECES = ["test_selection", "build_cache", "quarantine"];
 
-function style({ hire, build, ship, focus, bonus, rent, agents, tidy, train = 1500, skipPieces = null, tokens = RUN, posts = "rival", keep = 0, wait = 0, crew = null, pieces = null, agentsAt = 0, patch = true, help = 6000, credit = 6000, switchAt = 20, prices = null, builder = agents ? (hire === "none" ? "now-and-then" : "stay") : null }) {
+function style({ hire, build, ship, focus, bonus, rent, agents, tidy, train = 1500, skipPieces = null, tokens = RUN, posts = "rival", keep = 0, wait = 0, crew = null, pieces = null, agentsAt = 0, patch = true, help = 6000, credit = 6000, switchAt = 20, prices = null, want: wanted = null, picky = false, finds = null, builder = agents ? (hire === "none" ? "now-and-then" : "stay") : null }) {
   const answer = (game, card, spent) => {
     if (card.kind === "applicant") {
-      const room = people(game) + spent.hired < STAFF_LIMIT && game.cash - spent.cash >= HIRE_FEE + keep;
+      const room = people(game) + spent.hired < STAFF_LIMIT && game.cash - spent.cash >= feeOf(card) + keep;
       if (hire === "leave") return null;
       if (crew) {
         const now = people(game) + spent.hired;
-        const left = game.cash - spent.cash - HIRE_FEE;
-        const wanted = now < crew.max && (card.staff_kind === "junior" || crew.seniors || now < 2);
-        if (!wanted || left < (now < 2 ? crew.first : crew.next)) return "pass";
+        const left = game.cash - spent.cash - feeOf(card);
+        const fits = now < crew.max && (card.staff_kind === "junior" || crew.seniors || now < 2);
+        if (!fits || left < (now < 2 ? crew.first : crew.next)) return "pass";
         spent.hired += 1;
-        spent.cash += HIRE_FEE;
+        spent.cash += feeOf(card);
         return "hire";
       }
       const queue = game.jobs.filter((j) => j.stage === "queue").length;
@@ -75,7 +81,7 @@ function style({ hire, build, ship, focus, bonus, rent, agents, tidy, train = 15
         (hire === "one-senior" && card.staff_kind === "senior" && !game.staff.some((s) => s.kind === "senior") && !spent.kinds.has("senior"));
       if (want && room) {
         spent.hired += 1;
-        spent.cash += HIRE_FEE;
+        spent.cash += feeOf(card);
         spent.kinds.add(card.staff_kind);
         return "hire";
       }
@@ -124,6 +130,8 @@ function style({ hire, build, ship, focus, bonus, rent, agents, tidy, train = 15
     if (card.kind === "server") return rent === "leave" ? null : rent ? "rent" : "skip";
     if (card.kind === "post") {
       const short = game.jobs.filter((j) => j.stage === "queue").length < 4;
+      if (finds && ["win_over", "big_order", "check_parts"].includes(card.piece)) return finds.includes(card.piece) ? "act" : "ignore";
+      if (card.piece === "check_parts") return patch ? "act" : "ignore";
       return short && (posts === "all" || (posts === "rival" && card.piece === "catch_up")) ? "act" : "ignore";
     }
     return null;
@@ -148,7 +156,34 @@ function style({ hire, build, ship, focus, bonus, rent, agents, tidy, train = 15
     }
     return null;
   };
-  return { answer, settings, put };
+  // Whom to look for, as a move when it changes. A game of an older draft has no `hiring`, and applicants come by themselves.
+  const seek = (game) => {
+    if (game.hiring === undefined) return null;
+    const count = (kind) => game.staff.filter((s) => s.kind === kind).length;
+    const now = people(game);
+    const next = () => {
+      if (wanted) return wanted(game);
+      if (now >= STAFF_LIMIT || hire === "none" || hire === "leave") return "nobody";
+      if (crew) {
+        if (now >= crew.max || game.cash < HIRE_FEE + (now < 2 ? crew.first : crew.next)) return "nobody";
+        return crew.seniors && now >= 2 && count("senior") < count("junior") ? "senior" : "junior";
+      }
+      if (game.cash < HIRE_FEE + keep) return "nobody";
+      const either = count("senior") < count("junior") ? "senior" : "junior";
+      if (hire === "all") return either;
+      if (hire === "when-busy") return game.jobs.filter((j) => j.stage === "queue").length >= 4 ? either : "nobody";
+      if (hire === "one-each") return count("junior") === 0 ? "junior" : count("senior") === 0 ? "senior" : "nobody";
+      if (hire === "seniors") return "senior";
+      if (hire === "juniors") return count("junior") < 3 ? "junior" : "nobody";
+      if (hire === "one-senior") return count("senior") === 0 ? "senior" : "nobody";
+      return "nobody";
+    };
+    const who = next();
+    return who === game.hiring ? null : { do: "hiring", want: who };
+  };
+  const inOrder = (cards) =>
+    [...cards].sort((a, b) => (a.kind === "applicant" && b.kind === "applicant" ? (picky ? feeOf(b) - feeOf(a) : feeOf(a) - feeOf(b)) : 0));
+  return { answer, settings, put, seek, inOrder };
 }
 
 const FLAT = { model: "large", pace: "flat_out", budget: 100000 };
@@ -217,10 +252,15 @@ const STYLES = {
   "patient, up to four, agents from 8,000, no security agent": style({ ...PATIENT, crew: { max: 4, first: 1000, next: 1500 }, pieces: [1000, 500], agents: true, agentsAt: 8000, wait: 8000, skipPieces: ["guard"] }),
   "people read; holds its prices": style({ ...READ, prices: "hold" }),
   "lights out; holds its prices": style({ ...DARK, prices: "hold" }),
+  "patient, up to four, juniors, no agents, takes those who use AI": style({ ...PATIENT, crew: { max: 4, first: 1000, next: 1500 }, pieces: [1000, 500], picky: true }),
+  "patient, up to four, juniors, no agents, never a big order": style({ ...PATIENT, crew: { max: 4, first: 1000, next: 1500 }, pieces: [1000, 500], finds: ["win_over", "check_parts"] }),
+  "patient, up to four, juniors, no agents, speed": style({ ...PATIENT, crew: { max: 4, first: 1000, next: 1500 }, pieces: [1000, 500], focus: "speed" }),
+  "patient, up to four, juniors, no agents, ships unread": style({ ...PATIENT, crew: { max: 4, first: 1000, next: 1500 }, pieces: [1000, 500], ship: "ship" }),
+  "always looking for a senior, hires every one": style({ hire: "seniors", build: true, ship: "wait", focus: "care", bonus: true, rent: true, tidy: true, want: () => "senior" }),
   "lights out from the first week, no agents": style({ hire: "one-each", build: true, ship: "wait", focus: "lights_out", bonus: true, rent: true, tidy: true }),
 };
 
-function playOne(seed, { answer, settings, put }) {
+function playOne(seed, { answer, settings, put, seek, inOrder }) {
   const game = newGame(seed);
   if (cashArg !== undefined) game.cash = Number(cashArg);
   if (usersArg !== undefined) game.users = Number(usersArg);
@@ -231,7 +271,7 @@ function playOne(seed, { answer, settings, put }) {
     wages: 0, upkeep: 0, serverBill: 0, faultsFound: 0, moves: 0, repSum: 0, repEnd: 0, agents: 0, people: 0, driftSum: 0, driftEnd: 0, tidied: 0, chores: 0, cleared: 0, usersEnd: 0, usersMax: 0, subs: 0,
     touched: 0, agentsDay: 0, botDay: 0, darkFocusHours: 0, levelEnd: 0, leadDay: 0, trained: 0, ciCost: 0, flaky: 0, woken: 0,
     burnt: 0, held: 0, runaways: 0, ideas: 0, posts: 0, acted: 0, worked: 0, behindDays: 0, behindEnd: 0, hireDay: 0, offerDay: 0, fourDay: 0, trainDay: 0, builderDay: 0, harnessSum: 0, agentHours: 0,
-    breaches: 0, bills: 0, scares: 0, wiped: 0, recovered: 0, breachHours: 0, cloudDays: 0, supplierDays: 0, patched: 0, bustInBreach: 0, lateOver: 0,
+    firstScare: 0, firstBreach: 0, adverts: 0, quietDesk: 0, saysTwice: 0, lastSays: "", won: 0, lost: 0, breaches: 0, bills: 0, scares: 0, wiped: 0, recovered: 0, breachHours: 0, cloudDays: 0, supplierDays: 0, patched: 0, bustInBreach: 0, lateOver: 0,
   };
   while (game.status === "playing" && m.hours < HOURS) {
     const spent = { hired: 0, added: 0, cash: 0, kinds: new Set() };
@@ -243,7 +283,9 @@ function playOne(seed, { answer, settings, put }) {
     }
     const who = put(game);
     if (who) moves.push(who);
-    for (const card of game.cards) {
+    const looking = seek(game);
+    if (looking) moves.push(looking);
+    for (const card of inOrder(game.cards)) {
       const option = answer(game, card, spent);
       if (option === null || moves.length === 20) continue;
       moves.push({ do: "answer", card: card.id, option });
@@ -281,16 +323,27 @@ function playOne(seed, { answer, settings, put }) {
       else if (n.what === "runaway") m.runaways += 1;
       else if (n.what === "breach") {
         m.breaches += 1;
+        m.firstBreach ||= Math.ceil(m.hours / 8);
         m.wiped += n.wiped ? 1 : 0;
       }
       else if (n.what === "bill") m.bills += n.cost;
-      else if (n.what === "scare") m.scares += 1;
+      else if (n.what === "scare") {
+        m.scares += 1;
+        m.firstScare ||= Math.ceil(m.hours / 8);
+      } else if (n.what === "advert") m.adverts += n.cost;
+      else if (n.what === "order_won") m.won += 1;
+      else if (n.what === "order_lost") m.lost += 1;
       else if (n.what === "recovered") m.recovered += 1;
       else if (n.what === "cloud_down") m.cloudDays += n.days;
       else if (n.what === "supplier_down") m.supplierDays += 1;
       else if (n.what === "patched") m.patched += 1;
       else if (n.what === "idea") m.ideas += 1;
-      else if (n.what === "post") m.posts += 1;
+      else if (n.what === "post") {
+        m.posts += 1;
+        const kind = n.says.startsWith("rival") ? "rival" : n.says;
+        m.saysTwice += kind === m.lastSays ? 1 : 0;
+        m.lastSays = kind;
+      }
       else if (n.what === "followed") m.worked += n.worked ? 1 : 0;
       else if (n.what === "flaky") {
         m.ciCost += n.cost;
@@ -367,6 +420,11 @@ for (const [name, answer] of Object.entries(STYLES)) {
     "games over before the end, of 100": r(mean(col("over")) * 100),
     "games over after day 25, and with a breach open, of 100": [r(mean(col("lateOver")) * 100), r(mean(col("bustInBreach")) * 100)],
     "breaches, scares, data wiped, breaches mended, patches done, mean": [r(mean(col("breaches"))), r(mean(col("scares"))), r(mean(col("wiped"))), r(mean(col("recovered"))), r(mean(col("patched")))],
+    "first security incident, first breach, middle day of the games that had one, and tenth and ninetieth for the breach": [
+      ...["firstScare", "firstBreach"].map((k) => at(col(k).filter((d) => d > 0).concat(col(k).some((d) => d > 0) ? [] : [0]), 0.5)),
+      ...[0.1, 0.9].map((q) => at(col("firstBreach").filter((d) => d > 0).concat(col("firstBreach").some((d) => d > 0) ? [] : [0]), q)),
+    ],
+    "paid for adverts, big orders won by a reading and lost, posts of the same kind twice running, mean": [r(mean(col("adverts"))), r(mean(col("won"))), r(mean(col("lost"))), r(mean(col("saysTwice")))],
     "billed for breaches, mean": r(mean(col("bills"))),
     "days with a breach open, with the cloud down, with the agents' supplier down, mean": [r(mean(col("breachHours")) / 8), r(mean(col("cloudDays"))), r(mean(col("supplierDays")))],
     "days lasted, mean": r(mean(col("hours")) / 8),

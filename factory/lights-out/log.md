@@ -1211,3 +1211,27 @@ airlock finding.
 - **The bots** (61 ways, 300 games x 90 days, main ac518d2). 58 of 61 lose at least 1 game in 10. The others: juniors only 5.7; four juniors who hold their prices 9.3; a careful junior and senior who
   keep $500 9.7. 26 of 61 lose more than half (draft 26: 40 of 60). Four patient people with agents from $8,000 lose 10.7, 29 without the security agent, 45.7 with draft 26.
 - **Speed.** Andy asked whether agreements are getting quicker, and wants every idea in one list before anything in airlock changes. The list is with Andy: 65 of the 141 minutes were tests that use no model.
+
+## 24 December: draft 28, hiring when you want to, a research desk worth reading, and attacks that vary
+
+- **Why.** Andy, 11:37: the research bot "just tells me the same thing each day about playing catch up with the competitor, its quite boring"; "can i ask to say i am hiring and say when
+  i am not? or maybe choose the hires from a hiring board?"; "can we vary when the data breach happens, ensure the player at least has enough money, then vary the time after which it happens?
+  maybe use some other factors like speed vs quality, and if things are reviewed". The look, the people and the word "runway" are the UI thread's.
+- **Hiring.** Both of Andy's ideas: say whom you look for (nobody, a junior, a senior), and choose from a board of up to three who wait three days. $20 a day for the advert; a senior is found half as
+  often; four in ten come able to use AI and cost $300 more a level. Sources: Ashby 2026 (about 300 applicants for each one hired; 42 to 62 days), Pin, 16 December 2026 ($150 to $300 a month for a small firm's advert),
+  PwC, 15 June 2026 (62% more pay for people with AI skills). Other reading: a senior and a junior advert at once. Left out: one choice is simpler to play.
+- **The desk.** Five kinds of find for two, never one of the last two, silent on half the days: the rival's customers to win over after it was down, a big order with a day it is due, a poisoned part. Sources: Rework, 29 June 2026
+  (alerts that do not matter teach people to ignore them all), Xurrent, 4 August 2026, BriefGlance on incident.io, 13 May 2026, MentorCruise, 14 September 2026, BleepingComputer, 4 August 2026 (a worm in 868 packages).
+- **Attacks.** From day 16, after a quiet time that is drawn. The first is always a warning. A breach waits until the company could pay for its first days, or has been warned three times. Speed, unread work, a junior's reading of larger work, old holes
+  and more users bring one sooner. Sources: Tenable on Verizon's 2026 report, 19 May 2026; Coalition, 5 March 2026; Faros, 18 September 2026. Other reading of "ensure the player has enough money": never a breach without it.
+  Left out: staying poor would then be the safe way to play.
+- **The simulator**, exact rules, lost of 100 over 90 days, 100 games: careful 13, four people 17, juniors only 31 and 40, six 41, four with agents 26 and 32, six with agents 46, a pair with agents 52, always rushing with agents 38, no factory 56. Nearly nobody is lost before day 20.
+  In the middle game the first incident comes about day 33 and the first breach about day 43, but anywhere from day 20 to 53. Not patching loses 30 to 58, against 5 to 10 for the same people who do.
+- **A slip of mine, mended.** Draft 27's paragraphs on the bill for a breach went into section 5.15, and draft 26's old one was left in 5.19, so the specification said two things. The readers and the workers all built what was meant,
+  and the simulator agrees with the agreed answers, so the game was never wrong.
+- `write_ups` and `house_rules` cost nothing a day (one-off work, as Andy said of the unreliable tests). 40 old answers change by $10 or $20, and nothing else in them does: every old case was replayed on the simulator.
+- The first try at the edit was 161,248 bytes, and the recheck carries at most 65,536: every chunk would have been read whole. The new rules now stand in sections of their own, which say what they replace: 57,894 bytes.
+- **Cases**: chunks 41 to 43, 241 inputs, a folder, a format and a lane (`lights-out-agree-hiring`) of their own. The 15 good new games moved there from chunks 11, 21 and 28, because the old format has no room for the new members;
+  those three chunks (193 cases left) are read whole once more. c38-060 is back as c43-063.
+- Tickets: T-034 (rules and view), T-035 (page; the "Why it works like this" rows lose their code names). Six more bot styles.
+- It runs on Andy's standing OK of 20 December, inside $100 a day; the job stops at $30. airlock is main f58530a, with the hidden tests side by side.
