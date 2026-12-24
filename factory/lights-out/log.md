@@ -1235,3 +1235,23 @@ airlock finding.
   those three chunks (193 cases left) are read whole once more. c38-060 is back as c43-063.
 - Tickets: T-034 (rules and view), T-035 (page; the "Why it works like this" rows lose their code names). Six more bot styles.
 - It runs on Andy's standing OK of 20 December, inside $100 a day; the job stops at $30. airlock is main f58530a, with the hidden tests side by side.
+- **The agreement**: 33 parts, no split, 12:15 to 14:09, $44.24. Twice my own stop was too low ($30, then $38, $43 and $48): new rules that replace old ones cost $30 or more to agree.
+  **The recheck missed ten changed answers.** Two rows of the upkeep table went from $10 to $0; the checker, run twice on one chunk, listed 2 cases and then 38. A comparison of every upkeep, and my simulator, found them;
+  five chunks were read whole ($11.28) and exactly those ten changed. No answer was edited by hand. An airlock finding: a comparison with no model could run after every agreement.
+- **T-034 (rules) passed first time**: 66 of 66, 16 min, $2.12 (lights-out PR 62, main 7be8122). **T-035 (page) passed first time**: 66 of 66, 19 min, $2.26 (PR 64, main 70e7eec). Both read and merged. The page's checks changed with it:
+  the desk is silent on half the days, so the check plays on until it posts, and there are 131 links. 2,161 hidden tests, four at a time, took 2 minutes, against 6 for 1,935 last night; none was tried twice.
+- **Draft 28 cost $48.62 in all**, against $23.58 for draft 27. The drawn page is PR 63 (main 5f22473), merged by Andy.
+- **The bots** (66 ways, 300 games x 90 days, main 7be8122). 65 of 66 lose at least 1 game in 10; four juniors who hold their prices lose 4.7. But 45 of 66 lose more than half (draft 27: 26 of 61). Careful people 11 to 24;
+  a junior, a senior and agents, all work read, 77.7 (26.7), and 68.7 of those went under with a breach open; four with agents and no security agent 87 (29). A company with agents grows fast, and a day of a breach costs $2 a user without limit.
+  My last trial used only careful styles, so it did not show this: try the plain styles too. "Takes those who use AI" is the same as its base in every figure: that style's bot needs a look.
+
+## 24 December: draft 29, winning customers
+
+- **Why.** Andy, 12:29: "Could we run advertising campaigns when behind rival or drop prices or introduction pricing all the usual tricks to win customers". 12:36: "we are only really looking at cause and effect and hopefully some comic
+  effect for enjoyment". 12:48: a tap on "Yes, all four tricks". 13:41 and 13:42: "Nah just extend the budget to 1000" (the week) and "Nah just go up to 200 a day, I want it built".
+- **The rules.** One menu, four tricks, one at a time, then five days' rest: an ad campaign, an introductory price, a price cut, refer a friend. Each has one catch. Sources are in SCREEN.md, C25.
+- **A day of a breach costs at most $14,000**, which answers the bots above. On the simulator, 120 to 160 games: a junior, a senior and agents, played plainly, go from 94 lost in 100 to 60; six with agents from 46 to 13; careful people stay as they were.
+  At $11,000 the plain ones lose 24, but four and six people with agents nearly never lose, and Andy wants every way of playing to lose 1 in 10. At $17,000 the plain ones lose 84. One rich, slow style (six, agents only with $15,000 in hand) loses none at $14,000: watch it in the bots.
+- No old case changes its answer: all 1,560 steps of draft 28 were replayed with the new rules on the simulator. So any old answer that moves in the agreement is a mistake.
+- Cases: chunk 44, 115 inputs, with a folder, a format and a lane of their own. Ten good new games left chunk 41, which is read whole once more. Tickets T-036 (rules, view) and T-037 (page).
+- It runs on the same standing OK, inside $200 a day and $1,000 a week. The meter stays at $150 a day.
