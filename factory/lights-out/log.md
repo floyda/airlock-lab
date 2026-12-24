@@ -1197,3 +1197,9 @@ airlock finding.
 - Cases: chunk-40, 70 inputs. Of 1,474 old cases played on the simulator 10 change: two of chunk-31 and eight of chunk-39. chunk-39 is read again whole, because its format has changed.
 - Tickets: T-032 (rules and view), T-033 (page, with seven faults of draft 26's page).
 - **Andy said yes on the card on 23 December, 23:01**, to about $20 to $25; the run stops at $30.
+- **The agreement, 24 December, 00:25 to 01:30.** Chunks 39 and 40 (144 cases, read whole) $4.21, 18 min 40 s; chunks 11 to 36 $8.83, 27 min 19 s, 220 of 1,655 old cases read again;
+  chunks 37 and 38 $4.30, 17 min 59 s. No case split but one, c38-060. The second look (`relook`) was used once and did not save the hand-back, rightly: the specification contradicts itself.
+- **The contradiction**: rule 23 says that only a person may have a patch on the bench; section 5.19, new in this draft, says that an agent may. My mistake: the rule was not changed with the section.
+  5.19 is what is meant, because agents build patches with `guard`. Two ways to go on: mend rule 23 now, which has all 30 chunks checked again (about $14 and an hour, past the $30 Andy was told);
+  or settle the meaning in T-032, take that one case out until the next draft, and mend the sentence there. Chosen: the second. The case is in `notes/waiting/` of the holdouts.
+- **OWED in draft 28**: strike "a job whose `piece` is `patch` and whose stage is `bench` has a person on it" from rule 23, and put c38-060 back.
