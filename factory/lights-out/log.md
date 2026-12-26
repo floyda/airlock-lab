@@ -1354,3 +1354,17 @@ airlock finding.
 - **Cases**: chunks 54 to 56, 254 inputs, in `cases-offers`, with a lane of their own (`lights-out-agree-offers`). The ten good new games moved from chunk 50 to chunk 54. Criteria AC-84 and AC-85.
 - **Tickets**: T-045 is the rules and the view, with the words of the letter and the marks, because the other page finds the letter by the mark that has no words. T-046 is the rest of the page.
 - **Bots**: seven new ways (yes and no to every offer, and one that presses the first answer on everything). "Hands off" now answers nothing at all: since draft 31 it had been answering the newer cards.
+
+## 26 December 2026: draft 34, a door that locks, four kinds of company, starting again
+
+- **What a player said**, passed on by Andy (19:30): "it would be interesting if you got to choose the type of software company, and also if you get an offer to sell your company you can then start all over again with that money and keep increasing yr wealth", and "the data breaches and the fact you can't do anything to avoid them and that was what eventually ended the game for him". Andy chose all three together (19:33) and "Just build it As soon as possible" (20:02).
+- **The player was right about the breaches.** In the simulator every game had one, even with no holes at all, and nearly every lost game was lost after one. Now a scanner and fewer than ten holes lock the door, holes come every day, and one time in five somebody clicks the link. The other reading, a door that never opens, was not taken: people let attackers in too (SCREEN.md, C33).
+- **A careful first company can be won.** That is outside the target that every way of playing loses one game in ten. Andy was told so before the go. The difficulty moves to the companies after it: the rival is quicker each time.
+- **One difference for each kind.** A bank: users pay half as much again, a breach costs twice. A games studio: four times the crowd, gone twice as fast. Office software: jobs pay half as much again, and every third paid job brings back a small one for nothing. An app: none of these.
+- **The fortune is the score, and safe.** What a company ends with goes in when it is sold, or when the agents let the founder go. At most 25,000 of it can go into the next company. The other reading, that all of it must go in, makes one bad company the end of everything.
+- **`new` with a seed alone is as it was**, so that no older answer changes. The page always gives a kind.
+- **The simulator** (90 days, 24 games, lost of 100: four people; four with agents; six with agents). First company: app 0, 0, 0; bank 0, 0, 0; games studio 12, 50, 4; office software 4, 8, 0. Later ones: the second app 0, 0, 0; the fourth 0, 29, 79; the third bank 4, 0, 4; the fourth 4, 4, 38; the third studio 8, 50, 0; the third office company 4, 4, 0. With no defences 88 to 100. A careful company has about five who try the door, one click and half a breach in a game.
+- **Cases**: chunks 57 to 59, 248 inputs, in `cases-company`, with a lane of their own (`lights-out-agree-company`). No older case changes on purpose. Criteria AC-86 to AC-90.
+- **Tickets**: T-047 is the rules, `new` and the view. T-048 is the page.
+- **Bots**: with an engine that knows the kinds, every way of playing is an app, the first company, and there are 22 more: three careful crews in each kind, first, third and with no defences, and one with 25,000 put in.
+- **Budget**: Andy raised the day to $400 (20:04). The agreement runs beside T-046, in folders of its own.
