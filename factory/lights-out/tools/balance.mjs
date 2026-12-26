@@ -346,6 +346,10 @@ const STYLES = {
   "patient, up to four, juniors, no agents, holds its prices, always wishes them luck": style({ ...PATIENT, crew: { max: 4, first: 1000, next: 1500 }, pieces: [1000, 500], prices: "hold", own: "luck" }),
   "patient, up to four, agents from 8,000, always wishes them luck": style({ ...PATIENT, crew: { max: 4, first: 1000, next: 1500 }, pieces: [1000, 500], agents: true, agentsAt: 8000, wait: 8000, own: "luck" }),
   "patient, up to six, agents from 8,000, always wishes them luck": style({ ...PATIENT, crew: { max: 6, first: 500, next: 1500, seniors: true }, pieces: [1000, 500], train: 500, agents: true, agentsAt: 8000, wait: 8000, own: "luck" }),
+  "patient, up to four, agents from 8,000, always goes after the rival's customers": style({ ...PATIENT, crew: { max: 4, first: 1000, next: 1500 }, pieces: [1000, 500], agents: true, agentsAt: 8000, wait: 8000, finds: ["win_over", "big_order", "check_parts"] }),
+  "patient, up to four, agents from 8,000, never goes after the rival's customers": style({ ...PATIENT, crew: { max: 4, first: 1000, next: 1500 }, pieces: [1000, 500], agents: true, agentsAt: 8000, wait: 8000, finds: ["big_order", "check_parts"] }),
+  "patient, up to six, agents from 8,000, always goes after the rival's customers": style({ ...PATIENT, crew: { max: 6, first: 500, next: 1500, seniors: true }, pieces: [1000, 500], train: 500, agents: true, agentsAt: 8000, wait: 8000, finds: ["win_over", "big_order", "check_parts"] }),
+  "patient, up to six, agents from 8,000, never goes after the rival's customers": style({ ...PATIENT, crew: { max: 6, first: 500, next: 1500, seniors: true }, pieces: [1000, 500], train: 500, agents: true, agentsAt: 8000, wait: 8000, finds: ["big_order", "check_parts"] }),
 };
 
 function playOne(seed, { answer, settings, put, seek, lure, inOrder }) {
@@ -360,7 +364,7 @@ function playOne(seed, { answer, settings, put, seek, lure, inOrder }) {
     touched: 0, agentsDay: 0, botDay: 0, darkFocusHours: 0, levelEnd: 0, leadDay: 0, trained: 0, ciCost: 0, flaky: 0, woken: 0,
     burnt: 0, held: 0, runaways: 0, ideas: 0, posts: 0, acted: 0, worked: 0, behindDays: 0, behindEnd: 0, hireDay: 0, offerDay: 0, fourDay: 0, trainDay: 0, builderDay: 0, harnessSum: 0, agentHours: 0,
     gaveTimes: 0, gave: 0, sorted: 0, retired: 0, offTimes: 0, swapped: 0, swappedBadly: 0, tried: 0, offHours: 0,
-    asked: 0, askedUsers: 0, improvedStay: 0, improvedGo: 0, cameBack: 0, awayHours: 0,
+    asked: 0, askedUsers: 0, improvedStay: 0, improvedGo: 0, cameBack: 0, awayHours: 0, hitBack: 0, feudHours: 0,
     tricks: 0, came: 0, went: 0, firstScare: 0, firstBreach: 0, adverts: 0, quietDesk: 0, saysTwice: 0, lastSays: "", won: 0, lost: 0, breaches: 0, bills: 0, scares: 0, wiped: 0, recovered: 0, breachHours: 0, cloudDays: 0, supplierDays: 0, patched: 0, bustInBreach: 0, lateOver: 0,
   };
   while (game.status === "playing" && m.hours < HOURS) {
@@ -391,6 +395,7 @@ function playOne(seed, { answer, settings, put, seek, lure, inOrder }) {
     }
     if (game.bots?.model?.left === 0) m.offHours += 1;
     if (game.diy?.away) m.awayHours += 1;
+    if (game.feud > 0) m.feudHours += 1;
     const played = playHour(game, moves);
     if ("refusal" in played) {
       throw new Error(`seed ${seed} hour ${game.hour}: ${JSON.stringify(played.refusal)} ${JSON.stringify(moves)}`);
@@ -445,6 +450,7 @@ function playOne(seed, { answer, settings, put, seek, lure, inOrder }) {
         if (n.stayed) m.improvedStay += 1;
         else m.improvedGo += 1;
       } else if (n.what === "came_back") m.cameBack += n.users;
+      else if (n.what === "hit_back") m.hitBack += 1;
       else if (n.what === "came") m.came += n.users;
       else if (n.what === "trick_over") m.went += n.users;
       else if (n.what === "order_won") m.won += 1;
@@ -544,6 +550,7 @@ for (const [name, answer] of Object.entries(STYLES)) {
     "times agents gave money away, dollars given away, promises a person sorted out, mean": [r(mean(col("gaveTimes"))), r(mean(col("gave"))), r(mean(col("sorted")))],
     "models retired, tried first, swapped untried, of those badly, times the agents stopped, hours they stood still, mean": [r(mean(col("retired"))), r(mean(col("tried"))), r(mean(col("swapped"))), r(mean(col("swappedBadly"))), r(mean(col("offTimes"))), r(mean(col("offHours")))],
     "times customers said they would make their own, how many, kept by what was built, lost all the same, users who came back, days somebody was away, mean": [r(mean(col("asked"))), r(mean(col("askedUsers"))), r(mean(col("improvedStay"))), r(mean(col("improvedGo"))), r(mean(col("cameBack"))), r(mean(col("awayHours")) / 8)],
+    "times the rival hit back, days it undercut, mean": [r(mean(col("hitBack"))), r(mean(col("feudHours")) / 8)],
     "ways of winning customers started, users they brought, users who left when an offer ended, mean": [r(mean(col("tricks"))), r(mean(col("came"))), r(mean(col("went")))],
     "billed for breaches, mean": r(mean(col("bills"))),
     "days with a breach open, with the cloud down, with the agents' supplier down, mean": [r(mean(col("breachHours")) / 8), r(mean(col("cloudDays"))), r(mean(col("supplierDays")))],

@@ -1293,3 +1293,13 @@ airlock finding.
 - Two sentences of the page in B7 are settled: a promise says what it cost that night, not so far, and honouring pays the sum on the button.
 - **No old answer changes**: all 1,873 older steps that can be played gave the same game and the same news with the new rules. The ten good new games moved from chunk 45 to chunk 47, so chunk 45 is read whole once.
 - Cases: chunks 47 and 48, 115 inputs, with a folder, a format and a lane of their own (`lights-out-agree-diy`). Tickets T-040 (rules, view) and T-041 (page). Nine more bot styles.
+
+## 26 December 2026: draft 31 grows, the rival hits back
+
+- **The paid run of the night of 24 December did not start.** Andy took the Mac travelling. Nothing was spent, so there was room to add to the draft before its answers are agreed.
+- **What Andy said** (08:27, playing at day 64): "There doesn't seem to be enough consequence for "going after the rival"". I read that as the research desk's card, whose button says "Go after them", and not as the four tricks of draft 29, which have their catches.
+- **The rule** (`SPEC.md`, section 5.27): it wins one user for every ten, not every twenty, about three times in four; and either way the rival undercuts the company for five days, so that new work pays a fifth less. A member of its own, `feud`, so no old answer changes.
+- **The simulator** (90 days, 100 games): four people with agents who always go after them lose 22 in 100, 17 before and 13 if they never do; six 19, 14 before and 15 if never. They end richer when they last (51,000 dollars at six, 37,000 if never). So it is a gamble, and not one that is always right or always wrong. At three tenths off, or for ten days, it sank a pair with agents (73 in 100) and was always wrong.
+- **It hits back even when nobody came over.** The other reading, only when it worked, made it a free try one time in four.
+- **Replay**: 1,877 older steps, 0 different. New cases: chunk 49, 53 inputs, in `cases-diy`. New criterion AC-79. Four more bot styles.
+- **Also on 26 December**: Andy chose an ending for 30 lights-out days in a row, "The agents let you go". It hangs on what the view shows already, so it is drawn on the other page and is no rule here.
