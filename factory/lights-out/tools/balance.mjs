@@ -28,7 +28,11 @@ const people = (game) => game.staff.filter((s) => s.kind !== "agent").length;
 const agentsOn = (game) => game.staff.filter((s) => s.kind === "agent").length;
 const AGENT_FEE = 100;
 const TRAIN_COST = 150;
+// `company` is the kind of company played and what came before it (draft 34): left out, an app, the first, with nothing put in. An
+// engine that has no companies yet plays the same styles without.
 const { newGame, playHour } = await import(pathToFileURL(resolve(lib, "engine.js")).href);
+// An engine that knows no kinds makes the same game whatever is asked for.
+const KINDS_KNOWN = newGame(1, { kind: "app" }).company !== undefined;
 
 // A style of play: what to answer to each card. null leaves the card to run out.
 // `focus` is a name, or "dark-when-ready": lights out once the reading bot is built and an agent is on the
@@ -404,8 +408,32 @@ const STYLES = {
   "presses the first answer on everything it can pay for, up to four": style({ ...PATIENT, crew: { max: 4, first: 1500, next: 1500 }, pieces: null, agents: true, bonus: true, credit: 1500, help: 3500, switchAt: 0, prices: "cut", posts: "all", promises: "honour", own: "discount", offers: "yes" }),
 };
 
-function playOne(seed, { answer, settings, put, seek, lure, inOrder }) {
+// The four kinds of company, first and third, each played by three careful crews; and each kind with no defences (draft 34).
+const CAREFUL = {
+  "patient, up to four, juniors, no agents": { ...PATIENT, crew: { max: 4, first: 1000, next: 1500 }, pieces: [1000, 500], prices: "hold" },
+  "patient, up to four, agents from 8,000": { ...PATIENT, crew: { max: 4, first: 1000, next: 1500 }, pieces: [1000, 500], agents: true, agentsAt: 8000, wait: 8000 },
+  "patient, up to six, agents from 8,000": { ...PATIENT, crew: { max: 6, first: 500, next: 1500, seniors: true }, pieces: [1000, 500], train: 500, agents: true, agentsAt: 8000, wait: 8000 },
+};
+if (KINDS_KNOWN) {
+  for (const kind of ["app", "bank", "games", "office"]) {
+    for (const [name, how] of Object.entries(CAREFUL)) {
+      if (kind !== "app") STYLES[`${kind}: ${name}`] = { ...style(how), company: { kind } };
+      STYLES[`${kind}, the third company: ${name}`] = { ...style(how), company: { kind, before: 2 } };
+      STYLES[`${kind}, no defences: ${name}`] = { ...style({ ...how, patch: false, skipPieces: SAFE_PIECES }), company: { kind } };
+    }
+  }
+  STYLES["app, the third company, 25,000 put in: patient, up to four, agents from 8,000"] = {
+    ...style(CAREFUL["patient, up to four, agents from 8,000"]),
+    company: { before: 2, stake: 25000 },
+  };
+}
+
+function playOne(seed, { answer, settings, put, seek, lure, inOrder, company = {} }) {
   const game = newGame(seed);
+  if (KINDS_KNOWN) {
+    game.company = { kind: company.kind ?? "app", before: company.before ?? 0, fortune: 0, paid: 0 };
+    game.cash += company.stake ?? 0;
+  }
   if (cashArg !== undefined) game.cash = Number(cashArg);
   if (usersArg !== undefined) game.users = Number(usersArg);
   const m = {
@@ -418,7 +446,7 @@ function playOne(seed, { answer, settings, put, seek, lure, inOrder }) {
     gaveTimes: 0, gave: 0, sorted: 0, retired: 0, offTimes: 0, swapped: 0, swappedBadly: 0, tried: 0, offHours: 0,
     asked: 0, askedUsers: 0, improvedStay: 0, improvedGo: 0, cameBack: 0, awayHours: 0, hitBack: 0, feudHours: 0,
     sold: 0, price: 0, handed: 0, buyouts: 0, bosses: 0, visits: 0, fooled: 0, poached: 0, letters: 0, tipHours: 0,
-    asks: 0, bad: 0, changes: 0, carried: 0, fell: 0, trials: 0, dearHours: 0,
+    knocks: 0, clicked: 0, small: 0, asks: 0, bad: 0, changes: 0, carried: 0, fell: 0, trials: 0, dearHours: 0,
     tricks: 0, came: 0, went: 0, firstScare: 0, firstBreach: 0, adverts: 0, quietDesk: 0, saysTwice: 0, lastSays: "", won: 0, lost: 0, breaches: 0, bills: 0, scares: 0, wiped: 0, recovered: 0, breachHours: 0, cloudDays: 0, supplierDays: 0, patched: 0, bustInBreach: 0, lateOver: 0,
   };
   while (game.status === "playing" && m.hours < HOURS) {
@@ -485,6 +513,9 @@ function playOne(seed, { answer, settings, put, seek, lure, inOrder }) {
         m.wiped += n.wiped ? 1 : 0;
       }
       else if (n.what === "bill") m.bills += n.cost;
+      else if (n.what === "knock") m.knocks += 1;
+      else if (n.what === "clicked") m.clicked += 1;
+      else if (n.what === "small_change") m.small += 1;
       else if (n.what === "scare") {
         m.scares += 1;
         m.firstScare ||= Math.ceil(m.hours / 8);
@@ -631,6 +662,7 @@ for (const [name, answer] of Object.entries(STYLES)) {
     "things agents were allowed, of those bad, changes built for a big customer, famous posts the servers carried and did not, free AI that ran out, days at double price, mean": [...["asks", "bad", "changes", "carried", "fell", "trials"].map((x) => r(mean(col(x)))), r(mean(col("dearHours")) / 8)],
     "days the ways of winning customers were open, mean": r(mean(col("tipHours")) / 8),
     "ways of winning customers started, users they brought, users who left when an offer ended, mean": [r(mean(col("tricks"))), r(mean(col("came"))), r(mean(col("went")))],
+    "times the door held, times somebody clicked the link, small changes for nothing, mean": [r(mean(col("knocks"))), r(mean(col("clicked"))), r(mean(col("small")))],
     "billed for breaches, mean": r(mean(col("bills"))),
     "days with a breach open, with the cloud down, with the agents' supplier down, mean": [r(mean(col("breachHours")) / 8), r(mean(col("cloudDays"))), r(mean(col("supplierDays")))],
     "days lasted, mean": r(mean(col("hours")) / 8),
