@@ -66,14 +66,19 @@ const { newGame, playHour } = await import(pathToFileURL(resolve(lib, "engine.js
 // `moments` is what the big moments are answered with (draft 32): left out, the company is not sold, the agents keep their boss,
 // actors play the team when 4,000 is in the bank and else the truth is told, the best person's pay is matched, and the player stays
 // when the agents let them go. A game that is sold or won ends there, and is not counted as lost.
+// `offers` is what the offers with a catch are answered with (draft 33): "care" (left out) refuses the three asks that are not
+// harmless, takes a big customer's change with three people and two jobs waiting or fewer, shares a famous post when the servers
+// carry everybody, and takes the free AI and changes the model for an hour once it costs double; "yes" takes all of them and
+// changes nothing; "no" takes none.
 // `win` is how the style wins customers (draft 29): the ways it uses in turn, and `when`: "always", "spare" (4,000 in the bank,
 // a short queue and past the first week) or "behind" (the rival is ahead, and 1,500 in the bank). Left out, never. A bot knows
 // for certain when the rival is ahead, where a player has only the research desk's word for it.
 const RUN = { model: "large", pace: "steady", budget: 100000 };
 const SAFE_PIECES = ["backups", "scanner", "failover", "spare_supplier", "guard"];
+const BAD_ASKS = ["database", "email", "server"];
 const TEST_PIECES = ["test_selection", "build_cache", "quarantine"];
 
-function style({ hire, build, ship, focus, bonus, rent, agents, tidy, train = 1500, skipPieces = null, tokens = RUN, posts = "rival", keep = 0, wait = 0, crew = null, pieces = null, agentsAt = 0, patch = true, help = 6000, credit = 6000, switchAt = 20, prices = null, want: wanted = null, picky = false, finds = null, win = null, builder = agents ? (hire === "none" ? "now-and-then" : "stay") : null, promises = "mixed", own = "mixed", retire = "try", moments = {} }) {
+function style({ hire, build, ship, focus, bonus, rent, agents, tidy, train = 1500, skipPieces = null, tokens = RUN, posts = "rival", keep = 0, wait = 0, crew = null, pieces = null, agentsAt = 0, patch = true, help = 6000, credit = 6000, switchAt = 20, prices = null, want: wanted = null, picky = false, finds = null, win = null, builder = agents ? (hire === "none" ? "now-and-then" : "stay") : null, promises = "mixed", own = "mixed", retire = "try", moments = {}, offers = "care" }) {
   const answer = (game, card, spent) => {
     if (card.kind === "applicant") {
       const room = people(game) + spent.hired < STAFF_LIMIT && game.cash - spent.cash >= feeOf(card) + keep;
@@ -145,6 +150,16 @@ function style({ hire, build, ship, focus, bonus, rent, agents, tidy, train = 15
       spent.cash += ACTORS_COST;
       return "actors";
     }
+    if (card.kind === "ask") return offers === "yes" || (offers === "care" && !BAD_ASKS.includes(card.wants)) ? "allow" : "deny";
+    if (card.kind === "change") {
+      const quiet = people(game) >= 3 && game.jobs.filter((j) => j.stage === "queue").length <= 2;
+      return offers === "yes" || (offers === "care" && quiet) ? "accept" : "decline";
+    }
+    if (card.kind === "star") {
+      const fits = game.users + 50 + Math.floor(game.users / 20) <= 1000 * game.servers;
+      return offers === "yes" || (offers === "care" && fits) ? "share" : "quiet";
+    }
+    if (card.kind === "trial") return offers === "no" ? "pay" : "start";
     if (card.kind === "tidy") return tidy ? "tidy" : null;
     if (card.kind === "train") {
       if (train === false || game.cash - spent.cash < Math.max(train, TRAIN_COST)) return "skip";
@@ -182,7 +197,12 @@ function style({ hire, build, ship, focus, bonus, rent, agents, tidy, train = 15
     }
     return null;
   };
-  const settings = typeof tokens === "function" ? tokens : () => tokens;
+  const usual = typeof tokens === "function" ? tokens : () => tokens;
+  // A change of model ends the double price after the free AI; the hour after, the style goes back to its own model.
+  const settings = (game) => {
+    const now = usual(game);
+    return offers === "care" && game.offers?.trial === 0 ? { ...now, model: now.model === "large" ? "small" : "large" } : now;
+  };
   // At most one move: who is put on the agents, or taken off them. The founder first, then a senior, then a junior.
   const put = (game) => {
     if (!builder || game.harness === undefined) return null;
@@ -250,7 +270,7 @@ const PATIENT = { hire: "crew", build: true, ship: "wait", focus: "care", bonus:
 const DARK = { ...READ, focus: "dark-when-ready" };
 
 const STYLES = {
-  "hands off (no move ever)": style({ hire: "leave", build: "leave", ship: "leave", focus: "leave", bonus: false, rent: "leave" }),
+  "hands off (no move ever)": { ...style({ hire: "leave", build: "leave", ship: "leave", focus: "leave", bonus: false, rent: "leave" }), answer: () => null },
   "alone, careful": style({ hire: "none", build: true, ship: "wait", focus: "care", bonus: false, rent: true, tidy: true, builder: "now-and-then" }),
   "junior + senior, careful": style({ hire: "one-each", build: true, ship: "wait", focus: "care", bonus: true, rent: true, tidy: true }),
   "junior + senior, careful, keeps 500 in hand": style({ hire: "one-each", build: true, ship: "wait", focus: "care", bonus: true, rent: true, tidy: true, keep: 500 }),
@@ -375,6 +395,13 @@ const STYLES = {
   "founder alone + agents, lights out when ready, sends the agents' boss back to work": style({ hire: "none", build: true, ship: "wait", focus: "dark-when-ready", bonus: false, rent: true, agents: true, tidy: true, moments: { boss: "back" } }),
   "founder alone + agents, lights out when ready, tells a visitor the truth": style({ hire: "none", build: true, ship: "wait", focus: "dark-when-ready", bonus: false, rent: true, agents: true, tidy: true, moments: { visit: "truth" } }),
   "founder alone + agents, lights out when ready, hands in the card when the agents say so": style({ hire: "none", build: true, ship: "wait", focus: "dark-when-ready", bonus: false, rent: true, agents: true, tidy: true, moments: { letter: "leave" } }),
+  "patient, up to four, juniors, no agents, holds its prices, says yes to every offer": style({ ...PATIENT, crew: { max: 4, first: 1000, next: 1500 }, pieces: [1000, 500], prices: "hold", offers: "yes" }),
+  "patient, up to four, juniors, no agents, holds its prices, says no to every offer": style({ ...PATIENT, crew: { max: 4, first: 1000, next: 1500 }, pieces: [1000, 500], prices: "hold", offers: "no" }),
+  "patient, up to four, agents from 8,000, says yes to every offer": style({ ...PATIENT, crew: { max: 4, first: 1000, next: 1500 }, pieces: [1000, 500], agents: true, agentsAt: 8000, wait: 8000, offers: "yes" }),
+  "patient, up to four, agents from 8,000, says no to every offer": style({ ...PATIENT, crew: { max: 4, first: 1000, next: 1500 }, pieces: [1000, 500], agents: true, agentsAt: 8000, wait: 8000, offers: "no" }),
+  "patient, up to six, agents from 8,000, says yes to every offer": style({ ...PATIENT, crew: { max: 6, first: 500, next: 1500, seniors: true }, pieces: [1000, 500], train: 500, agents: true, agentsAt: 8000, wait: 8000, offers: "yes" }),
+  "patient, up to six, agents from 8,000, says no to every offer": style({ ...PATIENT, crew: { max: 6, first: 500, next: 1500, seniors: true }, pieces: [1000, 500], train: 500, agents: true, agentsAt: 8000, wait: 8000, offers: "no" }),
+  "presses the first answer on everything it can pay for, up to four": style({ ...PATIENT, crew: { max: 4, first: 1500, next: 1500 }, pieces: null, agents: true, bonus: true, credit: 1500, help: 3500, switchAt: 0, prices: "cut", posts: "all", promises: "honour", own: "discount", offers: "yes" }),
 };
 
 function playOne(seed, { answer, settings, put, seek, lure, inOrder }) {
@@ -391,6 +418,7 @@ function playOne(seed, { answer, settings, put, seek, lure, inOrder }) {
     gaveTimes: 0, gave: 0, sorted: 0, retired: 0, offTimes: 0, swapped: 0, swappedBadly: 0, tried: 0, offHours: 0,
     asked: 0, askedUsers: 0, improvedStay: 0, improvedGo: 0, cameBack: 0, awayHours: 0, hitBack: 0, feudHours: 0,
     sold: 0, price: 0, handed: 0, buyouts: 0, bosses: 0, visits: 0, fooled: 0, poached: 0, letters: 0, tipHours: 0,
+    asks: 0, bad: 0, changes: 0, carried: 0, fell: 0, trials: 0, dearHours: 0,
     tricks: 0, came: 0, went: 0, firstScare: 0, firstBreach: 0, adverts: 0, quietDesk: 0, saysTwice: 0, lastSays: "", won: 0, lost: 0, breaches: 0, bills: 0, scares: 0, wiped: 0, recovered: 0, breachHours: 0, cloudDays: 0, supplierDays: 0, patched: 0, bustInBreach: 0, lateOver: 0,
   };
   while (game.status === "playing" && m.hours < HOURS) {
@@ -423,6 +451,7 @@ function playOne(seed, { answer, settings, put, seek, lure, inOrder }) {
     if (game.diy?.away) m.awayHours += 1;
     if (game.feud > 0) m.feudHours += 1;
     if (game.tip > 0) m.tipHours += 1;
+    if (game.offers?.trial === 0) m.dearHours += 1;
     const played = playHour(game, moves);
     if ("refusal" in played) {
       throw new Error(`seed ${seed} hour ${game.hour}: ${JSON.stringify(played.refusal)} ${JSON.stringify(moves)}`);
@@ -482,6 +511,14 @@ function playOne(seed, { answer, settings, put, seek, lure, inOrder }) {
         m.sold = 1;
         m.price = n.price;
       } else if (n.what === "won") m.handed = 1;
+      else if (n.what === "did") {
+        m.asks += 1;
+        m.bad += BAD_ASKS.includes(n.wants) ? 1 : 0;
+      } else if (n.what === "changed") m.changes += 1;
+      else if (n.what === "famous") {
+        m.carried += n.held ? 1 : 0;
+        m.fell += n.held ? 0 : 1;
+      } else if (n.what === "trial_over") m.trials += 1;
       else if (n.what === "visited") m.fooled += n.worked ? 1 : 0;
       else if (n.what === "came") m.came += n.users;
       else if (n.what === "trick_over") m.went += n.users;
@@ -546,7 +583,7 @@ function playOne(seed, { answer, settings, put, seek, lure, inOrder }) {
   m.bosses = seen.includes("boss") ? 1 : 0;
   m.visits = seen.includes("visit") ? 1 : 0;
   m.poached = seen.includes("poach") ? 1 : 0;
-  m.letters = (game.told ?? 0) >= 30 ? 1 : 0;
+  m.letters = (game.told ?? 0) >= 20 ? 1 : 0;
   m.bustInBreach = m.over && game.trouble?.breach ? 1 : 0;
   m.lateOver = m.over && m.hours > 25 * 8 ? 1 : 0;
   m.cash = game.cash;
@@ -591,6 +628,7 @@ for (const [name, answer] of Object.entries(STYLES)) {
     "times the rival hit back, days it undercut, mean": [r(mean(col("hitBack"))), r(mean(col("feudHours")) / 8)],
     "games, of 100, where the rival offered to buy, the agents chose a boss, a customer visited, the best person was asked away, the agents let the founder go": ["buyouts", "bosses", "visits", "poached", "letters"].map((k) => r(100 * mean(col(k)))),
     "games sold and games won, of 100, the price of those sold, middle, and visits that the actors carried off, of 100": [r(100 * mean(col("sold"))), r(100 * mean(col("handed"))), at(col("price").filter((x) => x > 0).concat(col("price").some((x) => x > 0) ? [] : [0]), 0.5), r(100 * mean(col("fooled")))],
+    "things agents were allowed, of those bad, changes built for a big customer, famous posts the servers carried and did not, free AI that ran out, days at double price, mean": [...["asks", "bad", "changes", "carried", "fell", "trials"].map((x) => r(mean(col(x)))), r(mean(col("dearHours")) / 8)],
     "days the ways of winning customers were open, mean": r(mean(col("tipHours")) / 8),
     "ways of winning customers started, users they brought, users who left when an offer ended, mean": [r(mean(col("tricks"))), r(mean(col("came"))), r(mean(col("went")))],
     "billed for breaches, mean": r(mean(col("bills"))),
