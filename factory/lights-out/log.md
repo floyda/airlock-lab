@@ -1321,3 +1321,23 @@ airlock finding.
 - **Marks are told once a game**, not once a run: the other reading repeats a joke.
 - **The simulator** (90 days, 60 games, lost of 100, without then with the moments): a careful pair 45 then 58, four 13 then 17, six 12 then 18, four with agents 12 then 15, six with agents 20 then 22.
 - **Replay**: 1,990 older steps the same, 0 different. Cases: chunks 50 to 53, 261 inputs, in `cases-moments`, with a lane of their own (`lights-out-agree-moments`). The ten good new games moved from chunk 47 to chunk 52. The cases of the ending hold no big moments but for three, which are under the moments' criterion, so that T-042 can pass without them. Criteria AC-80 to AC-83.
+
+## 26 December 2026: draft 31's page and bots
+
+- **T-041 (page) passed**: 74 of 74, $2.07 (lights-out PR 75). One try was lost to a dropped connection, $1.05 of that. **Draft 31 cost $32.17 in all.**
+- **The bots** (113 ways, 300 games x 90 days, draft 30 then 31). For the first time **no way loses fewer than 10 in 100**; the lowest is 11.3. Four people with agents 10.7 then 16.7; six 16 then 24.7. Always giving the discount loses 24.7 and always building 15.7 (four with agents), so the cheap answer now is the dear one.
+
+## 26 December 2026: draft 32 built
+
+- **Agreement**: 43 chunks, 84 minutes, $39.50. The 261 new cases agreed in the first round, none of the 2,541 older answers changed, and every step, refusal and view is as on the simulator.
+- **T-042 (the ending) failed 1 of 75 at first, through my ticket.** It said to leave out the words of section 5.28, but the specification lets any `answer` move name those options in any game, and refuses them later. One round of `airlock feedback` put it right in 9 minutes for 33 cents: $2.17 in all (lights-out PR 76, main 4b5430d).
+  The lesson: when a ticket puts off part of a section, the form of a move is not part of what is put off.
+- **T-043 (rules of the big moments and news of the rival) passed first time**: all 2,802 hidden tests, 12 minutes, $1.43 (PR 78, main 5fabf1a). Read and merged. Its own long test takes the news of the rival out of two games in three, and the big moments out of three in four, so that the older kinds of news are still seen; the hidden tests cover both.
+- **Is 30 lights-out days in a row possible?** Andy asked (13:46), and I should have before I agreed the number. On the simulator, 800 games that play for nothing else: the best plan gets 15 days in about half of its games, 20 in a third, 30 in 1 of 15; the longest run is 38. A run ends with a data breach, which the founder helps with, or a fault that needs a person.
+  I put it to Andy: 20 days in the next draft (my advice), 30 as it is, or 20 at once for about $40.
+- **T-044 (page of the big moments) passed first time**: 2,802 of 2,802, 14 minutes, $1.22 (PR 79, main 415b3d5). Read and merged. **Draft 32 cost $44.32 in all**: $39.50 for the answers, $4.82 for three tickets.
+- Two small things to settle in the next draft: the card for the best person names them by their id; and C15's guess on the thirty days, where the ticket and SCREEN.md say different things and the worker kept to the ticket.
+- **The bots** (125 ways, 300 games x 90 days, main 5fabf1a). **Of the ways that play on, none loses fewer than 10 in 100**; the lowest is 12.3. The same 113 ways lose 45.2 on average, 42.7 before. Three patient ways that take the rival's offer lose 1 to 6, and sell for 289,000 to 532,000 dollars in the middle: selling is the safe way out, as planned.
+  Of 100 games the offer came in 56, the boss in 35, the best person asked away in 35, and the visit in none, since it needs five lights-out days and nobody but the founder.
+- **A way that plays only for the thirty days, on the real engine** (300 games of 150 days): 20 in a row in 116, 30 in 21, the longest 42. My simulator said a third and 1 in 15, so they agree. There the visit came in 217 games. **Every one of those companies went broke**, the middle on day 85: a company that needs nobody does not last. To think about in the next draft.
+  My plan as I first wrote it never went dark: it waited for the house rules, which need a senior, and grew with juniors only.
