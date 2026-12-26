@@ -195,7 +195,7 @@ The machinery (pieces 2 to 4) is finished on a **toy project** before the demo r
 
 | Decision | Needed by |
 |---|---|
-| A model that reviews error-message quality and API shape, and its model family (once called "the judge stage"; not `airlock judge`, which runs hidden tests with no model) | Piece 5, next slice |
+| A model that reviews code quality, error messages and API shape, and which model (once called "the judge stage"; not `airlock judge`, which runs hidden tests with no model) | Proposed in `specs/2026-12-26-airlock-code-quality-design.md`, with the project's guidelines; decided when it merges |
 | How the compiler cache is shared between sandboxes | Carried forward on 8 December 2026 with numbers: a cold Rust build of the issuer takes 12 to 14 seconds with nothing shared. Decide when a product's cold build passes a few minutes |
 | Whether a third reader, or an ambiguity planted on purpose, should check the readers | Parked by Andy on 13 December |
 | Whether the scratch repo `licence-verifier-thin`, its lanes and the ambiguous specification are kept as a regression example | Andy |
