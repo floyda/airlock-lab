@@ -1303,3 +1303,21 @@ airlock finding.
 - **It hits back even when nobody came over.** The other reading, only when it worked, made it a free try one time in four.
 - **Replay**: 1,877 older steps, 0 different. New cases: chunk 49, 53 inputs, in `cases-diy`. New criterion AC-79. Four more bot styles.
 - **Also on 26 December**: Andy chose an ending for 30 lights-out days in a row, "The agents let you go". It hangs on what the view shows already, so it is drawn on the other page and is no rule here.
+
+## 26 December 2026: draft 31 built
+
+- **Agreement**: 39 chunks, 2,551 cases, 64 minutes and three for the stubs, 29.10 dollars. The 168 new cases agreed in the first round; none of the 2,383 older answers changed; nothing was handed back. In six cases of chunk 44 the two readers first differed on the harness alone, and two fresh readers settled them on the old answers.
+- **T-040 (rules and view) passed first time**: 74 of 74, 12 min 39 s, $1.00 (lights-out PR 74, main a8e5e4f). Read and merged.
+- **On battery.** Andy had the Mac on their lap. The mains rule was a precaution of ours, so the short runs, and then the long one, may start on battery at 50 in 100 or more, and stop cleanly at 30.
+
+## 26 December 2026: draft 32, the ending, big moments, news of the rival
+
+- **What Andy said**: at day 64 the game "starts to get a bit repetitive" (08:28); "Yes, all four" to four big moments from day 45 (09:21); and of the ending, drawn that morning on the other page: "Is the ending work not part of the engine? Feels like we are starting to code a lot of the gameplay into the frontend" (09:48), "Yes get it moved" (09:50), "I would rather it never ships and maybe just becomes its own piece of work" (10:16), "I still want the piece of work as soon as we can" (10:17).
+- **The rule from this: a rule of the game goes into the engine, never only into a page.** So the ending (`SPEC.md`, 5.29) and "win customers only on news of the rival" (5.30) are rules now, with the big moments (5.28).
+- **Order**: the ending is a ticket of its own and goes first, T-042, rules and page together. T-043 is the rules of the rest, T-044 its page. All three share one agreement, since every new draft has all chunks agreed again.
+- **Four big moments**, each once a game and ten days apart: the rival offers to buy the company; the agents choose a boss; a customer wants to meet the team, which is agents (hire actors, or say so); the best person is asked away. A fifth, the law asking for a named human, was dropped: Andy was "not entirely convinced by the "fun"".
+- **Selling ends the game.** So the target, that every way of playing loses one game in ten, is measured on those who play on: a player who always sells is seldom broke.
+- **A won game ends only if the player leaves.** The other reading, that thirty days end it, would take a good company away from somebody who likes it.
+- **Marks are told once a game**, not once a run: the other reading repeats a joke.
+- **The simulator** (90 days, 60 games, lost of 100, without then with the moments): a careful pair 45 then 58, four 13 then 17, six 12 then 18, four with agents 12 then 15, six with agents 20 then 22.
+- **Replay**: 1,990 older steps the same, 0 different. Cases: chunks 50 to 53, 261 inputs, in `cases-moments`, with a lane of their own (`lights-out-agree-moments`). The ten good new games moved from chunk 47 to chunk 52. The cases of the ending hold no big moments but for three, which are under the moments' criterion, so that T-042 can pass without them. Criteria AC-80 to AC-83.
