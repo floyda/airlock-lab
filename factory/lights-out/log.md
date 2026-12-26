@@ -1354,6 +1354,9 @@ airlock finding.
 - **Cases**: chunks 54 to 56, 254 inputs, in `cases-offers`, with a lane of their own (`lights-out-agree-offers`). The ten good new games moved from chunk 50 to chunk 54. Criteria AC-84 and AC-85.
 - **Tickets**: T-045 is the rules and the view, with the words of the letter and the marks, because the other page finds the letter by the mark that has no words. T-046 is the rest of the page.
 - **Bots**: seven new ways (yes and no to every offer, and one that presses the first answer on everything). "Hands off" now answers nothing at all: since draft 31 it had been answering the newer cards.
+- **T-045 (rules) passed on its second try**: 3,048 of 3,048, 18 minutes, $1.41 (PR 85). The first try drew twice to pick an offer and missed 18 cases. **T-046 (page) passed first time**: 16 minutes, $1.35 (PR 86, main 22de303). **Draft 33 cost $56.54 in all.**
+- **Two runs at once**: T-046's hidden tests took 215 seconds beside draft 34's readers, against 214 and 217 for T-045 alone.
+- **Bots** (300 games of 90 days, 132 styles; lights-out-holdouts, `notes/bots-draft-33`), games lost of 100: four with agents 10 reading the cards, 72 saying yes to every offer, 22 saying no; six with agents 17, 17, 19; four juniors without agents 21, 19, 20; pressing the first answer on everything 81. So the catch bites a small company with agents and hardly touches the others. Saying yes means 34 days at double price; that this is the cause was not tested apart. Ten or so careful ways that play on lose fewer than 10 (the least 4.3), below the target. Two styles reach the letter at twenty, in 3 or 4 games of 100.
 
 ## 26 December 2026: draft 34, a door that locks, four kinds of company, starting again
 
