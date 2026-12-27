@@ -698,7 +698,7 @@ for (const [name, answer] of Object.entries(STYLES)) {
     "days the ways of winning customers were open, mean": r(mean(col("tipHours")) / 8),
     "ways of winning customers started, users they brought, users who left when an offer ended, mean": [r(mean(col("tricks"))), r(mean(col("came"))), r(mean(col("went")))],
     "times the door held, times somebody clicked the link, small changes for nothing, mean": [r(mean(col("knocks"))), r(mean(col("clicked"))), r(mean(col("small")))],
-    "how much harm a breach did, of 100, mean; days insured, what the insurance cost, breaches it paid for and would not, mean": [r(mean(games.map((g) => g.damage / Math.max(1, g.breaches)))), r(mean(col("coveredHours")) / 8), r(mean(col("premiums"))), r(mean(col("paidOut"))), r(mean(col("notPaid")))],
+    "how much harm a breach did, of 100, mean; days insured, what the insurance cost, breaches it paid for and would not, mean": [r(col("damage").reduce((x, y) => x + y, 0) / Math.max(1, col("breaches").reduce((x, y) => x + y, 0))), r(mean(col("coveredHours")) / 8), r(mean(col("premiums"))), r(mean(col("paidOut"))), r(mean(col("notPaid")))],
     "billed for breaches, mean": r(mean(col("bills"))),
     "days with a breach open, with the cloud down, with the agents' supplier down, mean": [r(mean(col("breachHours")) / 8), r(mean(col("cloudDays"))), r(mean(col("supplierDays")))],
     "days lasted, mean": r(mean(col("hours")) / 8),
