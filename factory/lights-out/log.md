@@ -1418,3 +1418,9 @@ airlock finding.
 - **Surprises**: eight in a game. A careful first company loses 0 to 6, much as before. Daring is a gamble: 57 to 67 in 100 go well. Always daring costs a games studio with agents 10,000 to 28,000 of the money at the end, against never; it is worth 2,000 to 12,000 to office software, and about nothing to an app or a bank. For a careful player who reads the card, office software and a studio gain the most.
 - **T-053 (the page's words) passed first time**: 3,835 of 3,835, 24 minutes, $2.90 (PR 96). It said that it had not read `ACS.md` or all of `SPEC.md`, and that it had seen the bad end of only five of the eight surprises on the page. I read every new sentence against the rules' tables. One small thing is wrong, and waits for the next version: when a bank asks for its money back and it goes well, the good name falls by 5 and the page's line gives no reason (`movesName` in `src/landedwords.ts` leaves that case out).
 - **Whole cost of draft 36: $103.30**: the agreement $99.08, the tickets $4.22. That is nearly half as much again as the $70 first said.
+
+## 27 December 2026: what the older chunks cost, looked at again
+
+- **The $12 limit cost about $15 in draft 36, not the $5 written above.** The lane `lights-out-agree` reached it twice and was started again each time: two pairs of readers cut short ($7.80), 17 checkers paid for twice ($1.98), and one more pair of readers than the cases needed. `airlock resume` could not carry it on, because `hard_usd` was the same as `ticket_usd`. It is now $20 (Andy, 27 December).
+- **The sentence about the harness (5.18) had most of the 1,300 or so listed cases read again.** The rule for the next draft is in `README.md`: change no words of an older rule unless its meaning changes.
+- **Every lane starts readers of its own**, if only for the 10% sample. Draft 35 had 19 cases to read again and cost $45. The proposal is `docs/specs/2026-12-27-airlock-one-pool-for-every-format-design.md`.
