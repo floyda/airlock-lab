@@ -35,6 +35,8 @@ const { newGame, playHour } = await import(pathToFileURL(resolve(lib, "engine.js
 const KINDS_KNOWN = newGame(1, { kind: "app" }).company !== undefined;
 // Nor does one that knows no insurance give a game a `cover` (draft 35).
 const COVER_KNOWN = newGame(1, { kind: "app" }).cover !== undefined;
+// Nor one that knows no surprises a game with `surprises` and `rescue` (draft 36).
+const SURPRISES_KNOWN = newGame(1, { kind: "app" }).surprises !== undefined;
 
 // A style of play: what to answer to each card. null leaves the card to run out.
 // `focus` is a name, or "dark-when-ready": lights out once the reading bot is built and an agent is on the
@@ -76,6 +78,8 @@ const COVER_KNOWN = newGame(1, { kind: "app" }).cover !== undefined;
 // harmless, takes a big customer's change with three people and two jobs waiting or fewer, shares a famous post when the servers
 // carry everybody, and takes the free AI and changes the model for an hour once it costs double; "yes" takes all of them and
 // changes nothing; "no" takes none.
+// `surprises` is how the surprises of its own kind are answered (draft 36): "care" (left out) dares what the view says will go well
+// and never what is luck; "first" always dares; "careful" never does. The founder's own money is always put in when it is asked for.
 // `win` is how the style wins customers (draft 29): the ways it uses in turn, and `when`: "always", "spare" (4,000 in the bank,
 // a short queue and past the first week) or "behind" (the rival is ahead, and 1,500 in the bank). Left out, never. A bot knows
 // for certain when the rival is ahead, where a player has only the research desk's word for it.
@@ -84,7 +88,15 @@ const SAFE_PIECES = ["backups", "scanner", "failover", "spare_supplier", "guard"
 const BAD_ASKS = ["database", "email", "server"];
 const TEST_PIECES = ["test_selection", "build_cache", "quarantine"];
 
-function style({ hire, build, ship, focus, bonus, rent, agents, tidy, train = 1500, skipPieces = null, tokens = RUN, posts = "rival", keep = 0, wait = 0, crew = null, pieces = null, agentsAt = 0, patch = true, help = 6000, credit = 6000, switchAt = 20, prices = null, want: wanted = null, picky = false, finds = null, win = null, builder = agents ? (hire === "none" ? "now-and-then" : "stay") : null, promises = "mixed", own = "mixed", retire = "try", moments = {}, offers = "care" }) {
+// Whether daring a surprise will go well, as far as a careful player can see; what is luck is never sure.
+function goesWell(game, which) {
+  if (which === "redesign" || which === "twice") return game.reputation >= 92;
+  if (which === "stream") return game.users + 100 + Math.floor(game.users / 8) <= 1000 * game.servers;
+  if (which === "form") return game.factory.includes("scanner") && game.trouble !== undefined && game.trouble.holes < 9;
+  return which === "sheet" && game.jobs.filter((j) => j.stage === "queue").length <= 1;
+}
+
+function style({ hire, build, ship, focus, bonus, rent, agents, tidy, train = 1500, skipPieces = null, tokens = RUN, posts = "rival", keep = 0, wait = 0, crew = null, pieces = null, agentsAt = 0, patch = true, help = 6000, credit = 6000, switchAt = 20, prices = null, want: wanted = null, picky = false, finds = null, win = null, builder = agents ? (hire === "none" ? "now-and-then" : "stay") : null, promises = "mixed", own = "mixed", retire = "try", moments = {}, offers = "care", surprises = "care" }) {
   const answer = (game, card, spent) => {
     if (card.kind === "applicant") {
       const room = people(game) + spent.hired < STAFF_LIMIT && game.cash - spent.cash >= feeOf(card) + keep;
@@ -166,6 +178,8 @@ function style({ hire, build, ship, focus, bonus, rent, agents, tidy, train = 15
       return offers === "yes" || (offers === "care" && fits) ? "share" : "quiet";
     }
     if (card.kind === "trial") return offers === "no" ? "pay" : "start";
+    if (card.kind === "rescue") return "put_in";
+    if (card.kind === "surprise") return surprises === "first" || (surprises === "care" && goesWell(game, card.which)) ? "dare" : "careful";
     if (card.kind === "tidy") return tidy ? "tidy" : null;
     if (card.kind === "train") {
       if (train === false || game.cash - spent.cash < Math.max(train, TRAIN_COST)) return "skip";
@@ -431,7 +445,7 @@ if (KINDS_KNOWN) {
 }
 // What draft 35 brought: insurance from the day there is 10,000 in the bank (or from day 1, or always once there has been a claim),
 // a company left to its agents from day 40, and the first answer on everything, in each kind, first and third.
-const FIRST = { ...PATIENT, crew: { max: 4, first: 1500, next: 1500 }, pieces: null, agents: true, credit: 1500, help: 3500, switchAt: 0, prices: "cut", promises: "honour", own: "discount", offers: "yes" };
+const FIRST = { ...PATIENT, crew: { max: 4, first: 1500, next: 1500 }, pieces: null, agents: true, credit: 1500, help: 3500, switchAt: 0, prices: "cut", promises: "honour", own: "discount", offers: "yes", surprises: "first" };
 if (COVER_KNOWN) {
   const rich = (game) => game.cash >= 10000;
   for (const kind of ["app", "bank", "games", "office"]) {
@@ -448,13 +462,29 @@ if (COVER_KNOWN) {
   STYLES["app, insured from day 1: patient, up to four, agents from 8,000"] = { ...style(CAREFUL["patient, up to four, agents from 8,000"]), insure: () => true };
 }
 
+// What draft 36 brought: every surprise dared, or none, by careful crews; and a third company whose founder has a fortune to put in.
+if (SURPRISES_KNOWN) {
+  for (const kind of ["app", "bank", "games", "office"]) {
+    for (const [name, how] of Object.entries(CAREFUL)) {
+      STYLES[`${kind}, every surprise dared: ${name}`] = { ...style({ ...how, surprises: "first" }), company: { kind } };
+      STYLES[`${kind}, no surprise dared: ${name}`] = { ...style({ ...how, surprises: "careful" }), company: { kind } };
+      STYLES[`${kind}, the third company, with a fortune: ${name}`] = { ...style(how), company: { kind, before: 2, fortune: 50000 } };
+    }
+    STYLES[`${kind}, the third company, with a fortune: presses the first answer on everything it can pay for, up to four`] = { ...style(FIRST), company: { kind, before: 2, fortune: 50000 } };
+  }
+}
+
 function playOne(seed, { answer, settings, put, seek, lure, inOrder, company = {}, insure = () => false, alone = 0 }) {
   const game = newGame(seed);
   if (KINDS_KNOWN) {
-    game.company = { kind: company.kind ?? "app", before: company.before ?? 0, fortune: 0, paid: 0 };
+    game.company = { kind: company.kind ?? "app", before: company.before ?? 0, fortune: company.fortune ?? 0, paid: 0 };
     game.cash += company.stake ?? 0;
   }
   if (COVER_KNOWN) game.cover = { on: false, claims: 0 };
+  if (SURPRISES_KNOWN) {
+    game.surprises = { rest: 0, last: null, tonight: null };
+    game.rescue = true;
+  }
   if (cashArg !== undefined) game.cash = Number(cashArg);
   if (usersArg !== undefined) game.users = Number(usersArg);
   const m = {
@@ -467,7 +497,7 @@ function playOne(seed, { answer, settings, put, seek, lure, inOrder, company = {
     gaveTimes: 0, gave: 0, sorted: 0, retired: 0, offTimes: 0, swapped: 0, swappedBadly: 0, tried: 0, offHours: 0,
     asked: 0, askedUsers: 0, improvedStay: 0, improvedGo: 0, cameBack: 0, awayHours: 0, hitBack: 0, feudHours: 0,
     sold: 0, price: 0, handed: 0, buyouts: 0, bosses: 0, visits: 0, fooled: 0, poached: 0, letters: 0, tipHours: 0,
-    premiums: 0, paidOut: 0, notPaid: 0, damage: 0, coveredHours: 0, knocks: 0, clicked: 0, small: 0, asks: 0, bad: 0, changes: 0, carried: 0, fell: 0, trials: 0, dearHours: 0,
+    premiums: 0, paidOut: 0, notPaid: 0, damage: 0, coveredHours: 0, knocks: 0, clicked: 0, small: 0, sprung: 0, dared: 0, landedWell: 0, cameOfUsers: 0, cameOfCash: 0, forms: 0, rescued: 0, asks: 0, bad: 0, changes: 0, carried: 0, fell: 0, trials: 0, dearHours: 0,
     tricks: 0, came: 0, went: 0, firstScare: 0, firstBreach: 0, adverts: 0, quietDesk: 0, saysTwice: 0, lastSays: "", won: 0, lost: 0, breaches: 0, bills: 0, scares: 0, wiped: 0, recovered: 0, breachHours: 0, cloudDays: 0, supplierDays: 0, patched: 0, bustInBreach: 0, lateOver: 0,
   };
   while (game.status === "playing" && m.hours < HOURS) {
@@ -491,13 +521,15 @@ function playOne(seed, { answer, settings, put, seek, lure, inOrder, company = {
       const looking = seek(game);
       if (looking) moves.push(looking);
     }
-    for (const card of inOrder(game.cards)) {
+    // The founder's money goes in first: until then there is nothing in the bank for any other answer.
+    for (const card of inOrder(game.cards).sort((a, b) => (b.kind === "rescue" ? 1 : 0) - (a.kind === "rescue" ? 1 : 0))) {
       const option = answer(game, card, spent);
       if (option === null || moves.length === 20 || (empty && (option === "hire" || (card.staff ?? founder.id) !== founder.id))) continue;
       moves.push({ do: "answer", card: card.id, option });
       // A job shipped by a move is not news, so its pay is counted here.
       if (option === "train") m.trained += 1;
       if (option === "act") m.acted += 1;
+      if (option === "put_in") m.rescued += 1;
       if (option === "ship") m.income += game.jobs.find((j) => j.id === card.job)?.pay ?? 0;
     }
     if (game.cover && game.cover.on !== insure(game) && moves.length < 20) moves.push({ do: "insure", want: insure(game) });
@@ -548,6 +580,16 @@ function playOne(seed, { answer, settings, put, seek, lure, inOrder, company = {
       else if (n.what === "premium") m.premiums += n.cost;
       else if (n.what === "insurer") m[n.pays ? "paidOut" : "notPaid"] += 1;
       else if (n.what === "knock") m.knocks += 1;
+      else if (n.what === "came_of") {
+        m.sprung += 1;
+        m.dared += n.dared ? 1 : 0;
+        m.landedWell += n.dared && n.well ? 1 : 0;
+        m.cameOfUsers += n.users;
+        m.cameOfCash += n.cash;
+      } else if (n.what === "filled") {
+        m.forms += 1;
+        m.income += n.pay;
+      }
       else if (n.what === "clicked") m.clicked += 1;
       else if (n.what === "small_change") m.small += 1;
       else if (n.what === "scare") {
@@ -698,6 +740,8 @@ for (const [name, answer] of Object.entries(STYLES)) {
     "days the ways of winning customers were open, mean": r(mean(col("tipHours")) / 8),
     "ways of winning customers started, users they brought, users who left when an offer ended, mean": [r(mean(col("tricks"))), r(mean(col("came"))), r(mean(col("went")))],
     "times the door held, times somebody clicked the link, small changes for nothing, mean": [r(mean(col("knocks"))), r(mean(col("clicked"))), r(mean(col("small")))],
+    "surprises, of those dared, of those that went well, users and cash they changed, forms filled in, mean": [...["sprung", "dared", "landedWell", "cameOfUsers", "cameOfCash", "forms"].map((x) => r(mean(col(x))))],
+    "games where the founder put money in, of 100, and of those still going at the end, of 100": [r(100 * mean(games.map((g) => (g.rescued > 0 ? 1 : 0)))), r((100 * games.filter((g) => g.rescued > 0 && !g.over).length) / Math.max(1, games.filter((g) => g.rescued > 0).length))],
     "how much harm a breach did, of 100, mean; days insured, what the insurance cost, breaches it paid for and would not, mean": [r(col("damage").reduce((x, y) => x + y, 0) / Math.max(1, col("breaches").reduce((x, y) => x + y, 0))), r(mean(col("coveredHours")) / 8), r(mean(col("premiums"))), r(mean(col("paidOut"))), r(mean(col("notPaid")))],
     "billed for breaches, mean": r(mean(col("bills"))),
     "days with a breach open, with the cloud down, with the agents' supplier down, mean": [r(mean(col("breachHours")) / 8), r(mean(col("cloudDays"))), r(mean(col("supplierDays")))],
