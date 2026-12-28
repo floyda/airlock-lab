@@ -1424,3 +1424,7 @@ airlock finding.
 - **The $12 limit cost about $15 in draft 36, not the $5 written above.** The lane `lights-out-agree` reached it twice and was started again each time: two pairs of readers cut short ($7.80), 17 checkers paid for twice ($1.98), and one more pair of readers than the cases needed. `airlock resume` could not carry it on, because `hard_usd` was the same as `ticket_usd`. It is now $20 (Andy, 27 December).
 - **The sentence about the harness (5.18) had most of the 1,300 or so listed cases read again.** The rule for the next draft is in `README.md`: change no words of an older rule unless its meaning changes.
 - **Every lane starts readers of its own**, if only for the 10% sample. Draft 35 had 19 cases to read again and cost $45. The proposal is `docs/specs/2026-12-27-airlock-one-pool-for-every-format-design.md`.
+
+## 28 December: two tickets that tidy the engine
+
+- **T-054** splits `src/bench.ts` (2,741 lines), makes a job in one place where 14 did it by hand, and takes out what nothing uses. **T-055** names the tests for what they test and cuts the README to about a third. Neither changes a rule or a word, so there is no new draft, no agreement and no stubs: the 3,835 hidden tests that are there check them. The page's words are not in the hidden tests, so T-054 has the worker compare them before and after. Andy tapped "Run both now" (14:54, about $3 to $6, $5 a ticket). The thread that wrote them reads each result before it is merged.
