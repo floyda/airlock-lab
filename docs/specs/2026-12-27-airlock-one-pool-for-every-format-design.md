@@ -128,6 +128,23 @@ If a checker misses one, we mend that and try again before any reader is paid fo
 
 I expect step B to cost $18 to $28. It is stopped at $35.
 
+### What the trial showed (28 December)
+
+**Step A** did not pass the first time: the checkers listed 72 of 75 changed cases. One had never been shown the line that mattered. The change is now handed over in small parts, and the host checks that every line was shown. Two new mistakes were planted, and the checkers then listed 99 of 100, for $9.58 over two runs.
+
+**Step B** was not finished. It reached its $35 stop, was carried on to $47 with Andy's agreement, and lost one reader when the Mac's lid was closed.
+
+| Check | Result |
+|---|---|
+| Wrong answers | None. 39 of the 49 chunks were agreed, 2,532 answers, all of them the engine's |
+| The planted changes | The checkers listed 124 of 125. The 10% sample caught the other one, which was partly luck |
+| Handed back | None. The readers never disagreed. 10 chunks were not agreed, because the second reader was cut off; the first had all of their cases right |
+| Cost | **Over the $28.** $47.09 was spent. A run with nothing cut off would cost about $37 to $40: $13 for the checkers and $4 to $12 for each of three pairs of readers |
+
+- **The estimate was low** because a pair of readers can cost three times what another does for as many cases. It depends on how much of a simulator they write.
+- **A sentence that changes no rule is dear.** The trial left out one that draft 36 had added about how the harness wears. With it, the checkers listed about 1,330 cases. Without it, 265.
+- **A checker needs more than the lanes' $0.30** on a large change. The trial allowed $0.60.
+
 After the game moves to one lane, its first version is run with `sample: 0.2`, and the usual 10% after that.
 
 ## What merging approves
