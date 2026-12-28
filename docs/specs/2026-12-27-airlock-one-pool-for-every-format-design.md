@@ -42,9 +42,21 @@ A change to the specification over 64 KB is never given to the checkers: every c
 - `airlock check` says how large the change is for the stale chunks, and warns above three quarters of the limit.
 - The limit goes from 64 KB to 128 KB. That is about 30,000 tokens, and a checker reads it in parts already.
 
+### 3. Show the checker what changed in the format
+
+*Added on 28 December, agreed by Andy that day ("Yes add step 1 to 79").*
+
+An old answer can fit the new format and still be out of date, when a new field is optional and that case should now have it. So when the format has changed, the checker is also handed:
+
+- the change to the format, as a unified diff;
+- the format as it is now, which readers are handed already;
+- one more fixed paragraph, which tells it to list every case whose result should now hold a new or changed field.
+
+It is still handed no answer. The older format is found by its hash in the git history of the folder that holds it. When it is in no commit, the chunk is read whole. All 56 of the game's chunks have theirs, and the largest change is 57 KB.
+
 ### What stays the same
 
-What a reader, a checker or a worker is told; how answers are compared; two different models; the 10% sample; a checker for each chunk; at most 300 cases to a session and two sandboxes at once. Nothing new crosses to any of them. A reader is handed the newest format where it is now handed its lane's own.
+What a reader or a worker is told, and what a checker is told when the format has not changed; how answers are compared; two different models; the 10% sample; a checker for each chunk; at most 300 cases to a session and two sandboxes at once. Nothing new crosses to any of them but what part 3 says. A reader is handed the newest format where it is now handed its lane's own.
 
 ## Moving the game to one lane
 
@@ -87,23 +99,41 @@ The saving is in sessions, so it is small when many cases must really be read. I
 
 Without a model: the tests below, and the move done on a copy of the game's folders, after which `airlock check` must name every chunk as stale and to be checked first, and none to be read whole.
 
-Then one real run on the Mac, in a copy with its own ledger. It replays the edit from draft 34 to draft 35 as one pool, with one rule changed on purpose. The game's engine of draft 35, with that one rule changed, gives the right answer to every case, at no cost. The rule is picked so that 20 to 60 cases in at least four features change, and it is written down before the run.
+Then two paid steps on the Mac, each asked for by itself. *Changed on 28 December: the checkers are now tried alone first, and mistakes are planted for them to find.* Both run from this branch, in a copy with its own ledger, **before the airlock pull request is merged**, so what they find is mended in the same pull request.
+
+Both replay the edit from draft 34 to draft 36 as one pool. That change is about 80 KB, more than the old limit let a checker see. Two mistakes are planted in the new specification, written down with the cases they change before anything runs:
+
+- **A new optional field** that some of the older answers should now have.
+- **A number changed in a table**, the kind of edit a checker has missed before.
+
+A copy of the game's engine with the same two changes gives the right answer to every case, at no cost. The two are picked so that together they change 20 to 60 cases, in at least four features.
+
+**Step A: the checkers alone.** No reader is started. About 50 checkers at about $0.12 to $0.15 each: about $7, stopped at $10.
+
+| Check | Passes when |
+|---|---|
+| Cases the two planted changes alter | Every one is on a checker's list |
+| Cases listed in all | Counted and reported. If over half, the saving is smaller than hoped, and Andy is told before step B |
+
+If a checker misses one, we mend that and try again before any reader is paid for.
+
+**Step B: the whole run**, with readers.
 
 | Check | Passes when |
 |---|---|
 | Wrong answers | Every answer the readers agree in the run is the engine's |
-| The changed rule | Every case it changes that was handed to the readers has its new answer |
+| The planted changes | Every case they alter has its new answer |
 | Handed back | No chunk, or only one where the wording is at fault |
 | Cost | Under $28 |
 
-Cases the checker leaves off its list are counted and reported apart. The checker is not changed by this note, and we know it can miss a number changed in a table.
+I expect step B to cost $18 to $28. It is stopped at $35.
 
-I expect the trial to cost $18 to $28. It is stopped at $35.
+After the game moves to one lane, its first version is run with `sample: 0.2`, and the usual 10% after that.
 
 ## What merging approves
 
-- Building changes 1 and 2 in airlock.
-- **Not** the trial: Andy is asked before it runs.
+- Building changes 1 and 2 in airlock. (Change 3 was agreed on 28 December.)
+- **Not** either step of the trial: Andy is asked before each.
 - **Not** moving the game's lanes: that waits for the trial to pass.
 
 ## Tests
@@ -116,3 +146,9 @@ I expect the trial to cost $18 to $28. It is stopped at $35.
 - The ledger and the report say how many answers were held to the new format, and never a case.
 - `check` says how large the change to the specification is, and warns near the limit.
 - A change between 64 KB and 128 KB is given to the checkers.
+- The checker is shown what changed in the format, and no answer; when the format has not changed, it is told nothing of it.
+- An older format is found after its chunk has moved to another folder, and a chunk whose older format is in no commit is read whole.
+
+## Left for later
+
+**A default value for older answers that do not fit** (Andy's question, 28 December). When every answer must hold a new field, no old one fits, and all are read again. airlock could instead fill in a value that the specification gives as the default. It is not needed for the game, whose new fields are optional. It would need three guards: the default is stated in the specification; the report says how many answers were filled in; and the sample includes some of them, with the whole chunk read again if one differs. No reader would have agreed those values, so it needs a note of its own.
