@@ -18,7 +18,8 @@ lanes:
         template: ../../lights-out-holdouts/cases/scenarios.yaml
         holdouts: ../../lights-out-holdouts/holdouts
       explain:   {model: claude-sonnet-5-5, usd: 0.50}         # a handed-back round is explained to the operator
-      recheck:   {model: claude-sonnet-5-5, usd: 0.30}         # after a spec edit, read again only the cases it touches
+      recheck:   {model: claude-sonnet-5-5, usd: 0.60}         # after a spec edit, read again only the cases it touches; 14 of 49 checkers
+                                                                # went over $0.30 on a large edit, and a checker cut off has its chunk read whole
       relook:    {max: 10}                                     # up to 10 split cases go to fresh readers before a hand-back
     credential: {kind: subscription, file: ~/.config/airlock/claude-token}
     budgets:    {ticket_usd: 12.00, stage_minutes: 45, cap: meter, hard_usd: 20.00}   # per run: every chunk's checker and every reader;
@@ -34,7 +35,7 @@ lanes:
         template: ../../lights-out-holdouts/cases/scenarios.yaml
         holdouts: ../../lights-out-holdouts/holdouts
       explain:   {model: claude-sonnet-5-5, usd: 0.50}
-      recheck:   {model: claude-sonnet-5-5, usd: 0.30}
+      recheck:   {model: claude-sonnet-5-5, usd: 0.60}
       relook:    {max: 10}
     credential: {kind: subscription, file: ~/.config/airlock/claude-token}
     budgets:    {ticket_usd: 12.00, stage_minutes: 45, cap: meter, hard_usd: 20.00}
@@ -49,7 +50,7 @@ lanes:
         template: ../../lights-out-holdouts/cases/scenarios.yaml
         holdouts: ../../lights-out-holdouts/holdouts
       explain:   {model: claude-sonnet-5-5, usd: 0.50}
-      recheck:   {model: claude-sonnet-5-5, usd: 0.30}
+      recheck:   {model: claude-sonnet-5-5, usd: 0.60}
       relook:    {max: 10}
     credential: {kind: subscription, file: ~/.config/airlock/claude-token}
     budgets:    {ticket_usd: 12.00, stage_minutes: 45, cap: meter, hard_usd: 20.00}
@@ -64,7 +65,7 @@ lanes:
         template: ../../lights-out-holdouts/cases/scenarios.yaml
         holdouts: ../../lights-out-holdouts/holdouts
       explain:   {model: claude-sonnet-5-5, usd: 0.50}
-      recheck:   {model: claude-sonnet-5-5, usd: 0.30}
+      recheck:   {model: claude-sonnet-5-5, usd: 0.60}
       relook:    {max: 10}
     credential: {kind: subscription, file: ~/.config/airlock/claude-token}
     budgets:    {ticket_usd: 12.00, stage_minutes: 45, cap: meter, hard_usd: 20.00}
@@ -79,7 +80,7 @@ lanes:
         template: ../../lights-out-holdouts/cases/scenarios.yaml
         holdouts: ../../lights-out-holdouts/holdouts
       explain:   {model: claude-sonnet-5-5, usd: 0.50}
-      recheck:   {model: claude-sonnet-5-5, usd: 0.30}
+      recheck:   {model: claude-sonnet-5-5, usd: 0.60}
       relook:    {max: 10}
     credential: {kind: subscription, file: ~/.config/airlock/claude-token}
     budgets:    {ticket_usd: 12.00, stage_minutes: 45, cap: meter, hard_usd: 20.00}
@@ -94,7 +95,7 @@ lanes:
         template: ../../lights-out-holdouts/cases/scenarios.yaml
         holdouts: ../../lights-out-holdouts/holdouts
       explain:   {model: claude-sonnet-5-5, usd: 0.50}
-      recheck:   {model: claude-sonnet-5-5, usd: 0.30}
+      recheck:   {model: claude-sonnet-5-5, usd: 0.60}
       relook:    {max: 10}
     credential: {kind: subscription, file: ~/.config/airlock/claude-token}
     budgets:    {ticket_usd: 12.00, stage_minutes: 45, cap: meter, hard_usd: 20.00}
@@ -109,7 +110,7 @@ lanes:
         template: ../../lights-out-holdouts/cases/scenarios.yaml
         holdouts: ../../lights-out-holdouts/holdouts
       explain:   {model: claude-sonnet-5-5, usd: 0.50}
-      recheck:   {model: claude-sonnet-5-5, usd: 0.30}
+      recheck:   {model: claude-sonnet-5-5, usd: 0.60}
       relook:    {max: 10}
     credential: {kind: subscription, file: ~/.config/airlock/claude-token}
     budgets:    {ticket_usd: 12.00, stage_minutes: 45, cap: meter, hard_usd: 20.00}
@@ -124,7 +125,7 @@ lanes:
         template: ../../lights-out-holdouts/cases/scenarios.yaml
         holdouts: ../../lights-out-holdouts/holdouts
       explain:   {model: claude-sonnet-5-5, usd: 0.50}
-      recheck:   {model: claude-sonnet-5-5, usd: 0.30}
+      recheck:   {model: claude-sonnet-5-5, usd: 0.60}
       relook:    {max: 10}
     credential: {kind: subscription, file: ~/.config/airlock/claude-token}
     budgets:    {ticket_usd: 12.00, stage_minutes: 45, cap: meter, hard_usd: 20.00}
@@ -139,7 +140,7 @@ lanes:
         template: ../../lights-out-holdouts/cases/scenarios.yaml
         holdouts: ../../lights-out-holdouts/holdouts
       explain:   {model: claude-sonnet-5-5, usd: 0.50}
-      recheck:   {model: claude-sonnet-5-5, usd: 0.30}
+      recheck:   {model: claude-sonnet-5-5, usd: 0.60}
       relook:    {max: 10}
     credential: {kind: subscription, file: ~/.config/airlock/claude-token}
     budgets:    {ticket_usd: 12.00, stage_minutes: 45, cap: meter, hard_usd: 20.00}
@@ -154,7 +155,7 @@ lanes:
         template: ../../lights-out-holdouts/cases/scenarios.yaml
         holdouts: ../../lights-out-holdouts/holdouts
       explain:   {model: claude-sonnet-5-5, usd: 0.50}
-      recheck:   {model: claude-sonnet-5-5, usd: 0.30}
+      recheck:   {model: claude-sonnet-5-5, usd: 0.60}
       relook:    {max: 10}
     credential: {kind: subscription, file: ~/.config/airlock/claude-token}
     budgets:    {ticket_usd: 12.00, stage_minutes: 45, cap: meter, hard_usd: 20.00}
@@ -169,7 +170,7 @@ lanes:
         template: ../../lights-out-holdouts/cases/scenarios.yaml
         holdouts: ../../lights-out-holdouts/holdouts
       explain:   {model: claude-sonnet-5-5, usd: 0.50}
-      recheck:   {model: claude-sonnet-5-5, usd: 0.30}
+      recheck:   {model: claude-sonnet-5-5, usd: 0.60}
       relook:    {max: 10}
     credential: {kind: subscription, file: ~/.config/airlock/claude-token}
     budgets:    {ticket_usd: 12.00, stage_minutes: 45, cap: meter, hard_usd: 20.00}
@@ -184,7 +185,7 @@ lanes:
         template: ../../lights-out-holdouts/cases/scenarios.yaml
         holdouts: ../../lights-out-holdouts/holdouts
       explain:   {model: claude-sonnet-5-5, usd: 0.50}
-      recheck:   {model: claude-sonnet-5-5, usd: 0.30}
+      recheck:   {model: claude-sonnet-5-5, usd: 0.60}
       relook:    {max: 10}
     credential: {kind: subscription, file: ~/.config/airlock/claude-token}
     budgets:    {ticket_usd: 12.00, stage_minutes: 45, cap: meter, hard_usd: 20.00}
