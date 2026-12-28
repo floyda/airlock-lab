@@ -19,9 +19,9 @@ private repositories on GitHub. The product will be `lights-out`.
 An operator, a Claude session, runs every step here. Andy gives ideas and says what he thinks after playing. The
 operator's limits, set by Andy on 13 December:
 
-- $50 a day and $300 a week for this game, inside the meter's $100 a day; $5 a ticket and $12 an agreement run
-  (Andy, 23 December: one run now holds every chunk; the replay of draft 25 cost $9.03). Since 27 December the
-  operator may let an agreement run go on to $20 when that will finish it (step 7 below). Andy raised the
+- $50 a day and $300 a week for this game, inside the meter's $100 a day; $5 a ticket and $50 an agreement run,
+  which since 28 December holds every chunk of every draft (one lane where there were twelve). The operator may let
+  a run go on to $65 when that will finish it (step 7 below). Andy raised the
   day to $100 on 17 December, to $150 for 18 December only, and the week of 14 December to $500.
 - The subscription token. One run at a time on the machine, and the parcel demo's runs go first.
 - The operator settles what the specification means and merges product pull requests that pass, and logs each
@@ -54,10 +54,11 @@ at a time on the Mac: a lane being followed starts its next run by itself, so st
 
 ## An agreement run, step by step
 
-Run from `../airlock`.
+Run from `../airlock`. Keep the Mac's lid open: closing it puts the Mac to sleep, and a reader is lost.
 
-1. `uv run airlock run --lanes ../factory/lights-out/lanes.yaml --lane lights-out-agree --once` takes every chunk
-   not yet agreed, as one run. Without `--once`, airlock reads any chunk still not agreed when that run ends, waits
+1. **One new chunk first, by name**: `uv run airlock run --lanes ../factory/lights-out/lanes.yaml --lane
+   lights-out-agree --once chunk-NN`. A mistake in the new rules then costs one chunk and not a whole run. Then the
+   same line with no chunk named takes every chunk not yet agreed, new and old, as one run. Without `--once`, airlock reads any chunk still not agreed when that run ends, waits
    out the usage limit and the daily limit, and ends when a chunk is handed back. Two readers side by
    side, then `compare`, then, once a chunk is agreed, `scenarios`. When 1 to 10 cases split, fresh readers read
    those cases once more before anything is handed back (`relook`).
@@ -73,10 +74,10 @@ Run from `../airlock`.
 6. Then `uv run airlock-harness validate ../lights-out-holdouts/holdouts` and
    `uv run airlock-harness stubs --holdouts ../lights-out-holdouts/holdouts`. A scenario that passes a stub is a
    weak test: fix the template and agree the chunk again, or list it under `may_pass` with a reason.
-7. **Near the limit.** At 80% of $12 the run says so (`limit_near`), with how many cases are left. When $20 will
+7. **Near the limit.** At 80% of $50 the run says so (`limit_near`), with how many cases are left. When $65 will
    finish it, allow it while it goes:
-   `uv run airlock allow <run id> --usd 20 --lanes ../factory/lights-out/lanes.yaml`. When it has already stopped,
-   carry it on: `uv run airlock resume <run id> --usd 20 --lanes ../factory/lights-out/lanes.yaml`. Never start it
+   `uv run airlock allow <run id> --usd 65 --lanes ../factory/lights-out/lanes.yaml`. When it has already stopped,
+   carry it on: `uv run airlock resume <run id> --usd 65 --lanes ../factory/lights-out/lanes.yaml`. Never start it
    again: a new run pays for its checkers and readers a second time. In draft 36 that cost about $15.
 
 ## Before paying to agree a new draft
@@ -84,5 +85,8 @@ Run from `../airlock`.
 - **Change no words of an older rule unless its meaning changes.** One clearer sentence about the harness in draft 36
   had about 4 in 10 of the older cases read again, and changed no answer. A sentence that readers split on is worth
   mending, but put it in a draft that changes that rule anyway, or say in `log.md` what it is expected to cost.
-- **Keep the change to the specification under 64 KB.** `git diff` of the spec folder is close enough to measure it.
-  Over that, airlock does not ask the checkers and reads every older case. Draft 36's was 57 KB.
+- **Keep the change to the specification under 128 KB.** `airlock check` says how large it is. Over that, airlock does
+  not ask the checkers and reads every older case. Draft 36's was 57 KB.
+- **Add to the one answer format, and commit it before a chunk is agreed on it.** A new member goes into
+  `cases/answer.schema.json` as an optional one, so that every older answer still fits. airlock finds an older format
+  in the repository's history. One it cannot find has its chunk read whole.
