@@ -83,6 +83,15 @@ It is counted from the ledger and runs in the graph, so nobody has to remember i
 
 A lane may name `guidelines`, a file in the repository. The worker is told to follow it, and the reviewer is told to hold the change to it. It is read at the base commit and is protected, as if it were listed under `protected`. Without it, the reviewer uses the five questions alone.
 
+**Where the rules come from.** The owner decides every one, and no model adds a rule by itself.
+
+- **The first draft** is written by a Claude session from the project's code and its past reviews. It is short, and each rule says which real problem it would have prevented. The owner approves it by merging its pull request.
+- **Later rules** come from the reviewer's findings. When the owner has acted on the same kind of finding twice, it is worth a rule, added in a pull request like the first.
+- **A rule a tool can check** goes in the project's check script instead, where it cannot be missed. The file holds only what needs judgement.
+- **A number**, such as the size limit, is tried on the project's past tickets before it is set.
+
+The rules live in the repository because a worker in its sandbox can read nothing else of the owner's, and because their history is kept with the code they govern. They are not the `lessons` file: lessons say how to go about the work, and guidelines say what the finished code should look like.
+
 ## Settings
 
 ```yaml
