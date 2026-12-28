@@ -199,7 +199,7 @@ lanes:
         template: ../../lights-out-holdouts/cases/scenarios.yaml
         holdouts: ../../lights-out-holdouts/holdouts
       explain:   {model: claude-sonnet-5-5, usd: 0.50}
-      recheck:   {model: claude-sonnet-5-5, usd: 0.30}
+      recheck:   {model: claude-sonnet-5-5, usd: 0.60}
       relook:    {max: 10}
     credential: {kind: subscription, file: ~/.config/airlock/claude-token}
     budgets:    {ticket_usd: 12.00, stage_minutes: 45, cap: meter, hard_usd: 20.00}
