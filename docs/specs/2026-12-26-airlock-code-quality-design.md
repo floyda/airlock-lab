@@ -32,7 +32,7 @@ So three different things are needed: the project's own tools, a limit on size, 
 
 Measured on the 26 ticket merges, on the engine's source without its tests:
 
-- **File size.** With a limit of 800 lines, 15 of the 26 tickets made a file that was over the limit longer, or took one over it. The first was the eleventh ticket, when the big file went from 716 to 848 lines. That was the moment to split it.
+- **File size.** With a limit of 800 lines, 15 of the 26 tickets made a file that was over the limit longer, or took one over it. The first was the eleventh ticket, when the big file went from 715 to 847 lines. That was the moment to split it.
 - **Copied blocks.** A check for blocks of eight or more repeated lines fired on none of the 26. It would have cost work to build and caught nothing.
 
 So this note builds the first and leaves out the second.
