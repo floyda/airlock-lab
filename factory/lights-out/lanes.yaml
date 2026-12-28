@@ -10,200 +10,22 @@ lanes:
   lights-out-agree:
     agree:
       spec:    ../../lights-out-spec                          # the same folder the build worker will be given
-      cases:   ../../lights-out-holdouts/cases                # one chunk for each piece of work; host only
+      cases:   ../../lights-out-holdouts/cases                # every chunk, whatever its draft; host only
       answers: ../../lights-out-holdouts/answers              # agreed answers and disagreement reports; host only
-      format:  ../../lights-out-holdouts/cases/answer.schema.json
+      format:  ../../lights-out-holdouts/cases/answer.schema.json   # one format: a new member is optional, and committed first
       readers: [{model: claude-sonnet-5-5}, {model: claude-opus-5-5}]
       scenarios:                                              # each agreed chunk writes its hidden tests
         template: ../../lights-out-holdouts/cases/scenarios.yaml
         holdouts: ../../lights-out-holdouts/holdouts
       explain:   {model: claude-sonnet-5-5, usd: 0.50}         # a handed-back round is explained to the operator
-      recheck:   {model: claude-sonnet-5-5, usd: 0.60}         # after a spec edit, read again only the cases it touches; 14 of 49 checkers
-                                                                # went over $0.30 on a large edit, and a checker cut off has its chunk read whole
+      recheck:   {model: claude-sonnet-5-5, usd: 0.60, sample: 0.2}   # after a spec edit, read again only the cases it touches; 14 of 49 checkers
+                                                                # went over $0.30 on a large edit, and a checker cut off has its chunk read whole.
+                                                                # sample: 0.2 for draft 37, the first version in one lane; then take it out (0.1)
       relook:    {max: 10}                                     # up to 10 split cases go to fresh readers before a hand-back
     credential: {kind: subscription, file: ~/.config/airlock/claude-token}
-    budgets:    {ticket_usd: 12.00, stage_minutes: 45, cap: meter, hard_usd: 20.00}   # per run: every chunk's checker and every reader;
+    budgets:    {ticket_usd: 50.00, stage_minutes: 45, cap: meter, hard_usd: 65.00}   # per run, which now takes every older chunk: about $15 for
+                                                              # checkers and $4 to $12 for each of 4 or 5 pairs of readers;
                                                               # `airlock allow` or `resume` may raise a run to hard_usd
-  lights-out-agree-trouble:                                   # the chunks of draft 25 on whose games may hold `trouble`
-    agree:                                                    # (an answer format of its own: the old one then never changes,
-      spec:    ../../lights-out-spec                          #  so the old chunks are checked and carried, not read again)
-      cases:   ../../lights-out-holdouts/cases-trouble
-      answers: ../../lights-out-holdouts/answers-trouble
-      format:  ../../lights-out-holdouts/cases-trouble/answer.schema.json
-      readers: [{model: claude-sonnet-5-5}, {model: claude-opus-5-5}]
-      scenarios:
-        template: ../../lights-out-holdouts/cases/scenarios.yaml
-        holdouts: ../../lights-out-holdouts/holdouts
-      explain:   {model: claude-sonnet-5-5, usd: 0.50}
-      recheck:   {model: claude-sonnet-5-5, usd: 0.60}
-      relook:    {max: 10}
-    credential: {kind: subscription, file: ~/.config/airlock/claude-token}
-    budgets:    {ticket_usd: 12.00, stage_minutes: 45, cap: meter, hard_usd: 20.00}
-  lights-out-agree-prices:                                    # the chunks of drafts 26 and 27, whose games may hold `prices` and `owed`
-    agree:                                                    # (a format of its own, for the same reason)
-      spec:    ../../lights-out-spec
-      cases:   ../../lights-out-holdouts/cases-prices
-      answers: ../../lights-out-holdouts/answers-prices
-      format:  ../../lights-out-holdouts/cases-prices/answer.schema.json
-      readers: [{model: claude-sonnet-5-5}, {model: claude-opus-5-5}]
-      scenarios:
-        template: ../../lights-out-holdouts/cases/scenarios.yaml
-        holdouts: ../../lights-out-holdouts/holdouts
-      explain:   {model: claude-sonnet-5-5, usd: 0.50}
-      recheck:   {model: claude-sonnet-5-5, usd: 0.60}
-      relook:    {max: 10}
-    credential: {kind: subscription, file: ~/.config/airlock/claude-token}
-    budgets:    {ticket_usd: 12.00, stage_minutes: 45, cap: meter, hard_usd: 20.00}
-  lights-out-agree-hiring:                                    # the chunks of draft 28, whose games may hold `hiring`, `desk` and `threat`
-    agree:                                                    # (a format of its own, for the same reason)
-      spec:    ../../lights-out-spec
-      cases:   ../../lights-out-holdouts/cases-hiring
-      answers: ../../lights-out-holdouts/answers-hiring
-      format:  ../../lights-out-holdouts/cases-hiring/answer.schema.json
-      readers: [{model: claude-sonnet-5-5}, {model: claude-opus-5-5}]
-      scenarios:
-        template: ../../lights-out-holdouts/cases/scenarios.yaml
-        holdouts: ../../lights-out-holdouts/holdouts
-      explain:   {model: claude-sonnet-5-5, usd: 0.50}
-      recheck:   {model: claude-sonnet-5-5, usd: 0.60}
-      relook:    {max: 10}
-    credential: {kind: subscription, file: ~/.config/airlock/claude-token}
-    budgets:    {ticket_usd: 12.00, stage_minutes: 45, cap: meter, hard_usd: 20.00}
-  lights-out-agree-growth:                                    # the chunks of draft 29, whose games may hold `growth`
-    agree:                                                    # (a format of its own, for the same reason)
-      spec:    ../../lights-out-spec
-      cases:   ../../lights-out-holdouts/cases-growth
-      answers: ../../lights-out-holdouts/answers-growth
-      format:  ../../lights-out-holdouts/cases-growth/answer.schema.json
-      readers: [{model: claude-sonnet-5-5}, {model: claude-opus-5-5}]
-      scenarios:
-        template: ../../lights-out-holdouts/cases/scenarios.yaml
-        holdouts: ../../lights-out-holdouts/holdouts
-      explain:   {model: claude-sonnet-5-5, usd: 0.50}
-      recheck:   {model: claude-sonnet-5-5, usd: 0.60}
-      relook:    {max: 10}
-    credential: {kind: subscription, file: ~/.config/airlock/claude-token}
-    budgets:    {ticket_usd: 12.00, stage_minutes: 45, cap: meter, hard_usd: 20.00}
-  lights-out-agree-bots:                                      # the chunks of draft 30, whose games may hold `bots`
-    agree:                                                    # (a format of its own, for the same reason)
-      spec:    ../../lights-out-spec
-      cases:   ../../lights-out-holdouts/cases-bots
-      answers: ../../lights-out-holdouts/answers-bots
-      format:  ../../lights-out-holdouts/cases-bots/answer.schema.json
-      readers: [{model: claude-sonnet-5-5}, {model: claude-opus-5-5}]
-      scenarios:
-        template: ../../lights-out-holdouts/cases/scenarios.yaml
-        holdouts: ../../lights-out-holdouts/holdouts
-      explain:   {model: claude-sonnet-5-5, usd: 0.50}
-      recheck:   {model: claude-sonnet-5-5, usd: 0.60}
-      relook:    {max: 10}
-    credential: {kind: subscription, file: ~/.config/airlock/claude-token}
-    budgets:    {ticket_usd: 12.00, stage_minutes: 45, cap: meter, hard_usd: 20.00}
-  lights-out-agree-diy:                                       # the chunks of draft 31, whose games may hold `diy`
-    agree:                                                    # (a format of its own, for the same reason)
-      spec:    ../../lights-out-spec
-      cases:   ../../lights-out-holdouts/cases-diy
-      answers: ../../lights-out-holdouts/answers-diy
-      format:  ../../lights-out-holdouts/cases-diy/answer.schema.json
-      readers: [{model: claude-sonnet-5-5}, {model: claude-opus-5-5}]
-      scenarios:
-        template: ../../lights-out-holdouts/cases/scenarios.yaml
-        holdouts: ../../lights-out-holdouts/holdouts
-      explain:   {model: claude-sonnet-5-5, usd: 0.50}
-      recheck:   {model: claude-sonnet-5-5, usd: 0.60}
-      relook:    {max: 10}
-    credential: {kind: subscription, file: ~/.config/airlock/claude-token}
-    budgets:    {ticket_usd: 12.00, stage_minutes: 45, cap: meter, hard_usd: 20.00}
-  lights-out-agree-moments:                                       # the chunks of draft 32, whose games may hold `moments`
-    agree:                                                    # (a format of its own, for the same reason)
-      spec:    ../../lights-out-spec
-      cases:   ../../lights-out-holdouts/cases-moments
-      answers: ../../lights-out-holdouts/answers-moments
-      format:  ../../lights-out-holdouts/cases-moments/answer.schema.json
-      readers: [{model: claude-sonnet-5-5}, {model: claude-opus-5-5}]
-      scenarios:
-        template: ../../lights-out-holdouts/cases/scenarios.yaml
-        holdouts: ../../lights-out-holdouts/holdouts
-      explain:   {model: claude-sonnet-5-5, usd: 0.50}
-      recheck:   {model: claude-sonnet-5-5, usd: 0.60}
-      relook:    {max: 10}
-    credential: {kind: subscription, file: ~/.config/airlock/claude-token}
-    budgets:    {ticket_usd: 12.00, stage_minutes: 45, cap: meter, hard_usd: 20.00}
-  lights-out-agree-offers:                                        # the chunks of draft 33, whose games may hold `offers`
-    agree:                                                    # (a format of its own, for the same reason)
-      spec:    ../../lights-out-spec
-      cases:   ../../lights-out-holdouts/cases-offers
-      answers: ../../lights-out-holdouts/answers-offers
-      format:  ../../lights-out-holdouts/cases-offers/answer.schema.json
-      readers: [{model: claude-sonnet-5-5}, {model: claude-opus-5-5}]
-      scenarios:
-        template: ../../lights-out-holdouts/cases/scenarios.yaml
-        holdouts: ../../lights-out-holdouts/holdouts
-      explain:   {model: claude-sonnet-5-5, usd: 0.50}
-      recheck:   {model: claude-sonnet-5-5, usd: 0.60}
-      relook:    {max: 10}
-    credential: {kind: subscription, file: ~/.config/airlock/claude-token}
-    budgets:    {ticket_usd: 12.00, stage_minutes: 45, cap: meter, hard_usd: 20.00}
-  lights-out-agree-company:                                       # the chunks of draft 34, whose games may hold `company`
-    agree:                                                    # (a format of its own, for the same reason)
-      spec:    ../../lights-out-spec
-      cases:   ../../lights-out-holdouts/cases-company
-      answers: ../../lights-out-holdouts/answers-company
-      format:  ../../lights-out-holdouts/cases-company/answer.schema.json
-      readers: [{model: claude-sonnet-5-5}, {model: claude-opus-5-5}]
-      scenarios:
-        template: ../../lights-out-holdouts/cases/scenarios.yaml
-        holdouts: ../../lights-out-holdouts/holdouts
-      explain:   {model: claude-sonnet-5-5, usd: 0.50}
-      recheck:   {model: claude-sonnet-5-5, usd: 0.60}
-      relook:    {max: 10}
-    credential: {kind: subscription, file: ~/.config/airlock/claude-token}
-    budgets:    {ticket_usd: 12.00, stage_minutes: 45, cap: meter, hard_usd: 20.00}
-  lights-out-agree-cover:                                       # the chunks of draft 35, whose games may hold `cover`
-    agree:                                                    # (a format of its own, for the same reason)
-      spec:    ../../lights-out-spec
-      cases:   ../../lights-out-holdouts/cases-cover
-      answers: ../../lights-out-holdouts/answers-cover
-      format:  ../../lights-out-holdouts/cases-cover/answer.schema.json
-      readers: [{model: claude-sonnet-5-5}, {model: claude-opus-5-5}]
-      scenarios:
-        template: ../../lights-out-holdouts/cases/scenarios.yaml
-        holdouts: ../../lights-out-holdouts/holdouts
-      explain:   {model: claude-sonnet-5-5, usd: 0.50}
-      recheck:   {model: claude-sonnet-5-5, usd: 0.60}
-      relook:    {max: 10}
-    credential: {kind: subscription, file: ~/.config/airlock/claude-token}
-    budgets:    {ticket_usd: 12.00, stage_minutes: 45, cap: meter, hard_usd: 20.00}
-  lights-out-agree-surprises:                                       # the chunks of draft 36, whose games may hold `surprises` and `rescue`
-    agree:                                                    # (a format of its own, for the same reason)
-      spec:    ../../lights-out-spec
-      cases:   ../../lights-out-holdouts/cases-surprises
-      answers: ../../lights-out-holdouts/answers-surprises
-      format:  ../../lights-out-holdouts/cases-surprises/answer.schema.json
-      readers: [{model: claude-sonnet-5-5}, {model: claude-opus-5-5}]
-      scenarios:
-        template: ../../lights-out-holdouts/cases/scenarios.yaml
-        holdouts: ../../lights-out-holdouts/holdouts
-      explain:   {model: claude-sonnet-5-5, usd: 0.50}
-      recheck:   {model: claude-sonnet-5-5, usd: 0.60}
-      relook:    {max: 10}
-    credential: {kind: subscription, file: ~/.config/airlock/claude-token}
-    budgets:    {ticket_usd: 12.00, stage_minutes: 45, cap: meter, hard_usd: 20.00}
-  lights-out-agree-toll:                                            # the chunks of draft 37, whose games may hold `toll`
-    agree:                                                    # (a format of its own, for the same reason)
-      spec:    ../../lights-out-spec
-      cases:   ../../lights-out-holdouts/cases-toll
-      answers: ../../lights-out-holdouts/answers-toll
-      format:  ../../lights-out-holdouts/cases-toll/answer.schema.json
-      readers: [{model: claude-sonnet-5-5}, {model: claude-opus-5-5}]
-      scenarios:
-        template: ../../lights-out-holdouts/cases/scenarios.yaml
-        holdouts: ../../lights-out-holdouts/holdouts
-      explain:   {model: claude-sonnet-5-5, usd: 0.50}
-      recheck:   {model: claude-sonnet-5-5, usd: 0.60}
-      relook:    {max: 10}
-    credential: {kind: subscription, file: ~/.config/airlock/claude-token}
-    budgets:    {ticket_usd: 12.00, stage_minutes: 45, cap: meter, hard_usd: 20.00}
   lights-out:
     repo:       {forge: github, name: floyda/lights-out, base: main, pipelines: gate}   # the project's own checks are in the repair loop
     commit:     {name: airlock worker, email: 2824846+floyda@users.noreply.github.com}
@@ -224,6 +46,10 @@ lanes:
       - .githooks/*
     packages:   []                                            # no dependencies: the build downloads nothing
     web_search: false                                         # a similar game is on the web: the worker builds from the spec alone
+    quality:                                                  # what the hidden tests cannot see; airlock 0.7.0
+      guidelines: docs/guidelines.md
+      size:   {files: ["src/**", "game/**"], skip: ["**/*.test.ts", "src/sources.ts"], file_lines: 800}   # sources.ts is a table
+      review: {model: claude-opus-5-5, usd: 0.50, whole_every: 5, whole_usd: 1.50}
     review:     {max_added_lines: 4000}                      # version 2 rewrites the engine and its tests in one ticket
     credential: {kind: subscription, file: ~/.config/airlock/claude-token}
     budgets:    {iterations: 6, ticket_usd: 5.00, stage_minutes: 45, cap: meter, hard_usd: 7.50, pipeline_minutes: 15}
