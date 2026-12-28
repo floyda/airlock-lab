@@ -46,6 +46,10 @@ lanes:
       - .githooks/*
     packages:   []                                            # no dependencies: the build downloads nothing
     web_search: false                                         # a similar game is on the web: the worker builds from the spec alone
+    quality:                                                  # what the hidden tests cannot see; airlock 0.7.0
+      guidelines: docs/guidelines.md
+      size:   {files: ["src/**", "game/**"], skip: ["**/*.test.ts", "src/sources.ts"], file_lines: 800}   # sources.ts is a table
+      review: {model: claude-opus-5-5, usd: 0.50, whole_every: 5, whole_usd: 1.50}
     review:     {max_added_lines: 4000}                      # version 2 rewrites the engine and its tests in one ticket
     credential: {kind: subscription, file: ~/.config/airlock/claude-token}
     budgets:    {iterations: 6, ticket_usd: 5.00, stage_minutes: 45, cap: meter, hard_usd: 7.50, pipeline_minutes: 15}

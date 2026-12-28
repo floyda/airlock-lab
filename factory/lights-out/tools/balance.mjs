@@ -37,6 +37,8 @@ const KINDS_KNOWN = newGame(1, { kind: "app" }).company !== undefined;
 const COVER_KNOWN = newGame(1, { kind: "app" }).cover !== undefined;
 // Nor one that knows no surprises a game with `surprises` and `rescue` (draft 36).
 const SURPRISES_KNOWN = newGame(1, { kind: "app" }).surprises !== undefined;
+// Nor one that counts nothing a game with a `toll` (draft 37).
+const TOLL_KNOWN = newGame(1, { kind: "app" }).toll !== undefined;
 
 // A style of play: what to answer to each card. null leaves the card to run out.
 // `focus` is a name, or "dark-when-ready": lights out once the reading bot is built and an agent is on the
@@ -474,6 +476,21 @@ if (SURPRISES_KNOWN) {
   }
 }
 
+// What draft 37 brought: the same good managers in a second, a third and a fourth company with a fortune, who read the cards that
+// can go wrong, or press the first answer on them, or the second.
+if (TOLL_KNOWN) {
+  const READS = { "reads the cards": {}, "always the first answer": { offers: "yes", surprises: "first" }, "always the second answer": { offers: "no", surprises: "careful" } };
+  for (const kind of ["app", "bank", "games", "office"]) {
+    for (const [before, which] of [[1, "second"], [2, "third"], [3, "fourth"]]) {
+      for (const [name, how] of Object.entries(CAREFUL)) {
+        for (const [reads, says] of Object.entries(READS)) {
+          STYLES[`${kind}, the ${which} company, with a fortune, ${reads}: ${name}`] = { ...style({ ...how, ...says }), company: { kind, before, fortune: 50000 } };
+        }
+      }
+    }
+  }
+}
+
 function playOne(seed, { answer, settings, put, seek, lure, inOrder, company = {}, insure = () => false, alone = 0 }) {
   const game = newGame(seed);
   if (KINDS_KNOWN) {
@@ -485,6 +502,7 @@ function playOne(seed, { answer, settings, put, seek, lure, inOrder, company = {
     game.surprises = { rest: 0, last: null, tonight: null };
     game.rescue = true;
   }
+  if (TOLL_KNOWN) game.toll = { breach: 0, wrong: 0, promised: 0 };
   if (cashArg !== undefined) game.cash = Number(cashArg);
   if (usersArg !== undefined) game.users = Number(usersArg);
   const m = {
@@ -497,7 +515,7 @@ function playOne(seed, { answer, settings, put, seek, lure, inOrder, company = {
     gaveTimes: 0, gave: 0, sorted: 0, retired: 0, offTimes: 0, swapped: 0, swappedBadly: 0, tried: 0, offHours: 0,
     asked: 0, askedUsers: 0, improvedStay: 0, improvedGo: 0, cameBack: 0, awayHours: 0, hitBack: 0, feudHours: 0,
     sold: 0, price: 0, handed: 0, buyouts: 0, bosses: 0, visits: 0, fooled: 0, poached: 0, letters: 0, tipHours: 0,
-    premiums: 0, paidOut: 0, notPaid: 0, damage: 0, coveredHours: 0, knocks: 0, clicked: 0, small: 0, sprung: 0, dared: 0, landedWell: 0, cameOfUsers: 0, cameOfCash: 0, forms: 0, rescued: 0, asks: 0, bad: 0, changes: 0, carried: 0, fell: 0, trials: 0, dearHours: 0,
+    premiums: 0, paidOut: 0, notPaid: 0, damage: 0, coveredHours: 0, knocks: 0, clicked: 0, small: 0, sprung: 0, dared: 0, landedWell: 0, cameOfUsers: 0, cameOfCash: 0, forms: 0, rescued: 0, wrong: 0, wrongCash: 0, tollBreach: 0, tollPromised: 0, asks: 0, bad: 0, changes: 0, carried: 0, fell: 0, trials: 0, dearHours: 0,
     tricks: 0, came: 0, went: 0, firstScare: 0, firstBreach: 0, adverts: 0, quietDesk: 0, saysTwice: 0, lastSays: "", won: 0, lost: 0, breaches: 0, bills: 0, scares: 0, wiped: 0, recovered: 0, breachHours: 0, cloudDays: 0, supplierDays: 0, patched: 0, bustInBreach: 0, lateOver: 0,
   };
   while (game.status === "playing" && m.hours < HOURS) {
@@ -586,6 +604,9 @@ function playOne(seed, { answer, settings, put, seek, lure, inOrder, company = {
         m.landedWell += n.dared && n.well ? 1 : 0;
         m.cameOfUsers += n.users;
         m.cameOfCash += n.cash;
+      } else if (n.what === "wrong") {
+        m.wrong += 1;
+        m.wrongCash -= Math.min(0, n.cash);
       } else if (n.what === "filled") {
         m.forms += 1;
         m.income += n.pay;
@@ -686,6 +707,8 @@ function playOne(seed, { answer, settings, put, seek, lure, inOrder, company = {
     m.usersMax = Math.max(m.usersMax, game.users ?? 0);
   }
   m.over = game.status === "over" ? 1 : 0;
+  m.tollBreach = game.toll?.breach ?? 0;
+  m.tollPromised = game.toll?.promised ?? 0;
   const seen = game.moments?.seen ?? [];
   m.buyouts = seen.includes("buyout") ? 1 : 0;
   m.bosses = seen.includes("boss") ? 1 : 0;
@@ -742,6 +765,7 @@ for (const [name, answer] of Object.entries(STYLES)) {
     "times the door held, times somebody clicked the link, small changes for nothing, mean": [r(mean(col("knocks"))), r(mean(col("clicked"))), r(mean(col("small")))],
     "surprises, of those dared, of those that went well, users and cash they changed, forms filled in, mean": [...["sprung", "dared", "landedWell", "cameOfUsers", "cameOfCash", "forms"].map((x) => r(mean(col(x))))],
     "games where the founder put money in, of 100, and of those still going at the end, of 100": [r(100 * mean(games.map((g) => (g.rescued > 0 ? 1 : 0)))), r((100 * games.filter((g) => g.rescued > 0 && !g.over).length) / Math.max(1, games.filter((g) => g.rescued > 0).length))],
+    "answers that went wrong, what they cost, what thieves cost, what promises cost, mean": ["wrong", "wrongCash", "tollBreach", "tollPromised"].map((x) => r(mean(col(x)))),
     "how much harm a breach did, of 100, mean; days insured, what the insurance cost, breaches it paid for and would not, mean": [r(col("damage").reduce((x, y) => x + y, 0) / Math.max(1, col("breaches").reduce((x, y) => x + y, 0))), r(mean(col("coveredHours")) / 8), r(mean(col("premiums"))), r(mean(col("paidOut"))), r(mean(col("notPaid")))],
     "billed for breaches, mean": r(mean(col("bills"))),
     "days with a breach open, with the cloud down, with the agents' supplier down, mean": [r(mean(col("breachHours")) / 8), r(mean(col("cloudDays"))), r(mean(col("supplierDays")))],
