@@ -1,6 +1,6 @@
 # airlock: a map picks the older tests, before the checker
 
-Proposed on 29 December 2026, after a free spike that Andy asked for. **Approved when merged**, as [What merging approves](#what-merging-approves) says: the plan and three choices, not a paid run and not a build.
+Proposed on 29 December 2026, after a free spike that Andy asked for. **Approved when merged**, as [What merging approves](#what-merging-approves) says: the plan and three choices, not a paid run and not a build. **Dropped the same day:** its trial failed twice, as [What the trial showed](#what-the-trial-showed-29-december) says.
 
 After an edit to the specification, airlock asks a cheap model, the *checker*, which older tests the edit could alter. It shows the checker every older test, so the bill grows with the product. This note puts a sieve in front. A map of which code each test uses picks the tests the edit could reach, and the checker looks only at those.
 
@@ -129,7 +129,23 @@ Draft 37 is no test of the map. It adds a feature that older games do not have, 
 - **Where a version added a feature, it picked nearly everything.** It marked the places a new feature joins, such as the code that reads the game file, and nearly every test uses those.
 - **So the spike's good result came partly from its author.** Those marks picked 15,153 tests (40%). They left out places where a new feature joins, on the judgement that older tests do not have the feature.
 
-The sieve is not built. Any other try needs Andy's go.
+### The second try (29 December)
+
+Andy approved one more try, at most $8, with the sieve dropped if it failed. The marker was also told that older tests cannot hold anything the change adds, so a feature that only happens for something new touches no older test. Nothing else changed but the cost stops. **It did not pass either.** It cost $4.26 for the same 19 versions.
+
+| | First try | Second try |
+|---|---|---|
+| Changed answers the map did not pick | None of 1,025 | None of 1,025 |
+| Tests picked | 35,858 of 38,057 (94.2%) | 35,698 of 38,057 (93.8%) |
+| Versions under half | 2 of 19 | 2 of 19 |
+| Average cost | $0.29 a version | $0.22 a version |
+
+- **The added fact changed little.** 15 of the 19 versions picked exactly as many tests as before.
+- **It picked 99% or 100% in the seven versions where no older answer had changed.**
+- **Tests of refused inputs are not the main cause.** Scored again as if the marker had left them out, it still picks 91%.
+- This try was less blind than the first: it used the same versions, and its added fact came from the first try's result.
+
+**The sieve is dropped.** airlock keeps its checkers and its random sample as they are. The idea works on paper, since marks by someone who knows the game picked 40% and missed nothing, but a model that does not know the product marks too widely.
 
 ## Turned down
 
