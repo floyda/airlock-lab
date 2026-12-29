@@ -90,3 +90,23 @@ Run from `../airlock`. Keep the Mac's lid open: closing it puts the Mac to sleep
 - **Add to the one answer format, and commit it before a chunk is agreed on it.** A new member goes into
   `cases/answer.schema.json` as an optional one, so that every older answer still fits. airlock finds an older format
   in the repository's history. One it cannot find has its chunk read whole.
+
+## Marks for the map, a report only
+
+For the next two drafts after 37 (Andy, 29 December; `docs/specs/2026-12-29-airlock-map-sieve-design.md`). A *mark* says
+"this rule change touches this function of the game". The session that writes the change to the specification writes
+them. Nothing is skipped because of them, and no reader, checker or worker is told of them.
+
+1. **When the change is final and before the agreement run**, write `notes/marks-draft-NN.json` in `lights-out-holdouts`:
+   `{"places": [{"place": "hour.ts:pay", "because": "<the edited sentence>"}], "refused_inputs": true, "no_place": [{"item": "...", "why": "..."}]}`.
+   - Go through every edited sentence, reworded ones too. Each gets a place, or a line in `no_place` saying why not.
+   - Mark the narrowest functions whose result could change **for an older test**. Something that only happens for a new
+     field or a new answer touches no older test. A place that only joins the new code to the old is not a mark.
+   - `refused_inputs` is true when the change lets in an input that was refused before.
+2. In a cloud container, never on the Mac, see what they pick:
+   `node tools/marks.mjs <lights-out> <commit> <lights-out-holdouts> <commit> <marks file>`. With `-` for the marks file
+   it lists the functions that can be marked. A mark that nearly every test runs is worth a second look, but never
+   take one out only to make the count smaller.
+3. **Commit the marks before the run starts**, and do not change them afterwards.
+4. Once the new answers are merged, run the same line with the new holdouts commit at the end. Write in `log.md` how many
+   were picked, how many answers changed and how many of those the marks missed. Tell Andy.

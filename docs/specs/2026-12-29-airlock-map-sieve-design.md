@@ -1,6 +1,6 @@
 # airlock: a map picks the older tests, before the checker
 
-Proposed on 29 December 2026, after a free spike that Andy asked for. **Approved when merged**, as [What merging approves](#what-merging-approves) says: the plan and three choices, not a paid run and not a build. **Dropped the same day:** its trial failed twice, as [What the trial showed](#what-the-trial-showed-29-december) says.
+Proposed on 29 December 2026, after a free spike that Andy asked for. **Approved when merged**, as [What merging approves](#what-merging-approves) says: the plan and three choices, not a paid run and not a build. **Not being built:** its trial failed twice, as [What the trial showed](#what-the-trial-showed-29-december) says. Marks by whoever writes the change are tried next, as a report only.
 
 After an edit to the specification, airlock asks a cheap model, the *checker*, which older tests the edit could alter. It shows the checker every older test, so the bill grows with the product. This note puts a sieve in front. A map of which code each test uses picks the tests the edit could reach, and the checker looks only at those.
 
@@ -145,14 +145,23 @@ Andy approved one more try, at most $8, with the sieve dropped if it failed. The
 - **Tests of refused inputs are not the main cause.** Scored again as if the marker had left them out, it still picks 91%.
 - This try was less blind than the first: it used the same versions, and its added fact came from the first try's result.
 
-**The sieve is dropped.** airlock keeps its checkers and its random sample as they are. The idea works on paper, since marks by someone who knows the game picked 40% and missed nothing, but a model that does not know the product marks too widely.
+**The sieve with a model for a marker is dropped.** airlock keeps its checkers and its random sample as they are. The idea works on paper, since marks by someone who knows the game picked 40% and missed nothing, but a model that does not know the product marks too widely.
+
+### What is tried next: marks by whoever writes the change
+
+Andy agreed this on 29 December. On the game's next version, the Claude session that writes the rule change also writes its marks, since it knows the change best. **It is a report only.** No test is skipped, airlock is told nothing about it, and there is no paid run. The steps are in `factory/lights-out/README.md`, and `factory/lights-out/tools/marks.mjs` does the counting.
+
+- The marks are committed before the agreement run, so they cannot be fitted to its result.
+- Afterwards they are held against the answers that really changed. The pass marks are the same: none missed, and under half of the tests picked.
+- The checkers and readers stay as they are, and know nothing of the marks. The session that writes a rule must not be the only one to say what it touches.
+- After two versions Andy decides whether airlock gets the sieve, with these marks in place of the marker's. One missed answer ends it.
 
 ## Turned down
 
 - **The map in place of the checker.** It would have read 11,854 tests where airlock read 7,520.
 - **"Only when" conditions.** They missed 15 changed answers.
 - **Leaving a reworded sentence unmarked.** See the correction above.
-- **The owner writes the marks by hand.** It would be one more step to forget, and it asks the owner to know the code.
+- **Andy writes the marks by hand.** It would be one more step to forget, and it asks the owner to know the code.
 - **Labels in the specification as the only map.** They are still worth having. But by shared names, a rule that changes `cash` reaches 2,696 tests where the trace reaches 67.
 
 ## Limits
