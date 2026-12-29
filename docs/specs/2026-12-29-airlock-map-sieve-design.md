@@ -115,6 +115,22 @@ One missed answer stops it. We look at why before anything else is paid for.
 
 Draft 37 is no test of the map. It adds a feature that older games do not have, and I already know that the answers it changes are those for new games.
 
+### What the trial showed (29 December)
+
+**It did not pass.** The marker missed nothing, but it marked too much for the sieve to save anything. All 19 versions were run, not only the 11 above, because the money allowed it and the newer versions were needed for a fair second check. It cost $5.43.
+
+| Check | Passes when | Result |
+|---|---|---|
+| Changed answers the map did not pick | None | None of 1,025. In 12 versions every test was picked, so a miss was impossible there |
+| Tests picked | Under half, for at least half of the versions | **Failed.** Under half in 2 of 19. 35,858 of 38,057 tests in all (94%) |
+| The marker's cost | Under $1.50 a version | $0.06 to $0.68, $0.29 on average |
+
+- **Where a version changed numbers in old rules, it did about as well as the spike.** Drafts 15, 17, 19, 20 and 23 picked 46% to 82%, and missed none of their 881 changed answers.
+- **Where a version added a feature, it picked nearly everything.** It marked the places a new feature joins, such as the code that reads the game file, and nearly every test uses those.
+- **So the spike's good result came partly from its author.** Those marks picked 15,153 tests (40%). They left out places where a new feature joins, on the judgement that older tests do not have the feature.
+
+The sieve is not built. Any other try needs Andy's go.
+
 ## Turned down
 
 - **The map in place of the checker.** It would have read 11,854 tests where airlock read 7,520.
