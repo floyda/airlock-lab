@@ -18,9 +18,8 @@ lanes:
         template: ../../lights-out-holdouts/cases/scenarios.yaml
         holdouts: ../../lights-out-holdouts/holdouts
       explain:   {model: claude-sonnet-5-5, usd: 0.50}         # a handed-back round is explained to the operator
-      recheck:   {model: claude-sonnet-5-5, usd: 0.60, sample: 0.2}   # after a spec edit, read again only the cases it touches; 14 of 49 checkers
+      recheck:   {model: claude-sonnet-5-5, usd: 0.60}   # after a spec edit, read again only the cases it touches; 14 of 49 checkers
                                                                 # went over $0.30 on a large edit, and a checker cut off has its chunk read whole.
-                                                                # sample: 0.2 for draft 37, the first version in one lane; then take it out (0.1)
       relook:    {max: 10}                                     # up to 10 split cases go to fresh readers before a hand-back
     credential: {kind: subscription, file: ~/.config/airlock/claude-token}
     budgets:    {ticket_usd: 50.00, stage_minutes: 45, cap: meter, hard_usd: 65.00}   # per run, which now takes every older chunk: about $15 for
