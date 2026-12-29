@@ -1464,3 +1464,9 @@ airlock finding.
 - **The bots** (354 styles, 300 games of 90 days each, $0; `notes/bots-draft-37` in the hidden tests' repository). Lost of 100, three careful crews, over the four kinds: second company, reads the cards 1 to 4, always the first answer 31 to 47, always the second 3 to 7; third, 17 to 30, 56 to 80, 29 to 42; fourth, 42 to 55, 70 to 94, 54 to 84. A first company with no kind is the same to the last number in all 132 styles. Reading the cards is best in all 12 places, though not for every crew: four juniors without agents do up to 4 in 100 better with another answer in six places.
 - **The whole version**: $54.56 (the agreement $48.67, the tickets $5.89), 3 hours 20 minutes, against $60 said and a stop at $80. airlock 0.7.0 ran the agreement and three tickets with nothing handed back.
 - `sample: 0.2` is out of `lanes.yaml` again.
+
+## 29 December: shorter cards
+
+- **From play**: "My only issue is that these cards now say quite a lot. Maybe too much to read" (Andy, 09:00, on the drawn page of draft 37). The page's own notices were cut the same morning. The cards' words are the engine's, so **T-059** cuts those: 40 words at most for a card, 14 for an answer. The words are written in the ticket, because they are what a player judges.
+- **No new draft and no agreement**: no rule and no view changes, and the hidden tests do not see the page's words. The two limits go into `SCREEN.md` with the next draft, since a change of the specification has the older answers looked at again.
+- **"Reputation"** everywhere, as at the top of the screen, and no longer "the good name" in half of the sentences.
