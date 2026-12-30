@@ -22,12 +22,23 @@ So sending back only the change review's findings would not have caught this one
 
 ## What it does
 
-### 1. The reviewer marks a fault
+### 1. The reviewer marks a fault, and rates each finding's risk
 
-Each finding gains one field, `kind`:
+Each finding gains two fields, `kind` and `risk`. The first is:
 
 - **`fault`**: the code does, or would do, the wrong thing against the specification or the ticket. A fault must also say **when it shows**: an input, a step or a state, in one sentence (`shows`). A finding marked `fault` without it is kept as an ordinary finding.
 - **`care`**: what the five questions look for today. Code that works but costs the next person work.
+
+The second, `risk`, is the reviewer's view of what leaving it would cost (Andy, 30 December: "get the feedback prioritised and risked so once reaches low items they can be reported and not fixed"):
+
+- **`high`**: it will cause wrong behaviour, lost data or a security hole, or make the next change in that part likely to break something.
+- **`medium`**: it will cost the next person real work, or hide a mistake later.
+- **`low`**: worth knowing, but leaving it costs little.
+
+The prompt gives these three in fixed words, and asks for the findings in order of risk. Two rules are the host's, not the reviewer's:
+
+- **A `fault` is never `low`.** One marked `low` is taken as `medium`, because wrong behaviour is never cheap to leave.
+- **A finding with no `risk`, or one the host cannot read, is `low`.** So a sloppy answer is reported, not sent round.
 
 The prompt's "do not look for wrong behaviour" is replaced. The reviewer still does not hunt for bugs, and is told so: the hidden tests do that. But when it sees one while reading, it says so and marks it. The whole-project reading is asked the same.
 
@@ -88,23 +99,26 @@ So a fault found once is fixed in the ticket; a fault found twice becomes a less
 
 ```yaml
 quality:
-  review: {model: claude-opus-5-5, usd: 0.50, whole_every: 5, whole_usd: 1.50, send_back: all}
+  review: {model: claude-opus-5-5, usd: 0.50, whole_every: 5, whole_usd: 1.50, send_back: medium}
 ```
 
-`send_back` is new:
+`send_back` is new. It names the lowest risk that is sent back; anything below it is reported only, in the pull request, `airlock report` and the dashboard:
 
-- `all` (proposed default, Andy 30 December: "We want the self improvement"): every finding goes back, `care` as well as `fault`. The code is made better by the loop, not only made to work. A `care` finding the worker disputes is not sent again, so taste cannot keep a ticket going round.
-- `faults`: only findings marked `fault` go back.
+- `medium` (proposed default): `high` and `medium` findings go back, faults and `care` alike, for self improvement (Andy, 30 December). `low` ones are reported, not fixed.
+- `high`: only `high` findings go back.
+- `low`: every finding goes back.
 - `none`: report only, as in 0.7.0.
+
+A finding the worker disputes is not sent again, whatever its risk, so taste cannot keep a ticket going round.
 
 A lane without `quality.review` runs exactly as now.
 
 ## What crosses
 
-**To the ticket's worker, one new thing.** After each attempt whose review found something new to send back (every finding under `send_back: all`, faults only under `faults`):
+**To the ticket's worker, one new thing.** After each attempt whose review found something new to send back (each finding at or above `send_back`'s risk):
 
 - a fixed opening sentence (`REVIEW_FAULT`), saying that a reviewer who read the change thinks it does the wrong thing, and that the reviewer may be wrong;
-- for each fault, at most five: its file, its line, and the reviewer's own `what`, `why` and `shows`, as the host cleaned them (one line each, no link, no mention, no refused word, no credential, at most 500 characters);
+- for each finding sent back, at most five, highest risk first: its file, its line, its risk, and the reviewer's own `what`, `why` and, for a fault, `shows`, as the host cleaned them (one line each, no link, no mention, no refused word, no credential, at most 500 characters);
 - a fixed closing sentence (`REVIEW_ASK`): check it, put it right if it is real, and if it is not, say so in the summary and commit nothing.
 
 This is the widening: **one model's words reach a worker**. What makes it safe:
@@ -112,7 +126,7 @@ This is the widening: **one model's words reach a worker**. What makes it safe:
 - **No hidden test can be in them.** The reviewer is given the repository, the ticket, the specification and the guidelines, all of which the worker already has. It never gets a hidden test, a scenario, an answer, a scorecard, a sabotage result or the worker's conversation. That does not change.
 - **Nothing of the owner's is told that the worker did not have.** The reviewer read only what the worker can read.
 - **The code it read was the worker's own.** If that code tried to steer the reviewer, the worst that comes back to the worker is its own words, after the host's cleaning, and the hidden tests still judge what it does next.
-- **The worker is never told how many findings there were, or anything from the whole reading outside its own lines.** Under `send_back: faults` it is not told the `care` findings either.
+- **The worker is never told how many findings there were, or anything from the whole reading outside its own lines.** Nor is it told the findings below `send_back`'s risk.
 
 **To the reviewer:** from the second review of a ticket, the faults it raised before, each with whether the worker changed or disputed it, in fixed words. That is its own earlier output and the worker's commits, which it can already see. It is told to mark faults and say when they show.
 
@@ -120,13 +134,13 @@ This is the widening: **one model's words reach a worker**. What makes it safe:
 
 ## Cost
 
-Each round costs one more worker attempt and one more change review (at most `usd`, $0.50 by default). Under `send_back: faults` the trial would have gone round on one ticket in three. Under `send_back: all` nearly every ticket goes round at least once, since the reviewer gave 12 findings on 3 changes: about one extra round a ticket, so roughly $0.80 to $2.50 more a ticket on the game's figures. `ticket_usd` and the lane's attempts cap the whole loop, as they do for hidden-test repairs today. The game's rounds cost $0.28 to $1.99. The whole reading costs what it costs today. Both count towards `ticket_usd`, and a round that does not fit is not started.
+Each round costs one more worker attempt and one more change review (at most `usd`, $0.50 by default). Sending back only faults, the trial would have gone round on one ticket in three. Sending back every finding, nearly every ticket would go round, since the reviewer gave 12 findings on 3 changes. With `send_back: medium` it will be in between; the trial's findings were not rated, so the first step of the trial below rates them. At most about one extra round a ticket, so up to roughly $0.80 to $2.50 more a ticket on the game's figures. `ticket_usd` and the lane's attempts cap the whole loop, as they do for hidden-test repairs today. The game's rounds cost $0.28 to $1.99. The whole reading costs what it costs today. Both count towards `ticket_usd`, and a round that does not fit is not started.
 
 ## How we would know it works
 
 The trial's ticket is an answer key. Before `send_back` is on in any lane:
 
-1. The change review, with the new prompt, is run on that ticket's delivered commit. It should mark the fault the whole reading found as a `fault`, with a `shows` that names the kind of work it was wrong for.
+1. The change review, with the new prompt, is run on that ticket's delivered commit. It should mark the fault the whole reading found as a `fault`, with a `shows` that names the kind of work it was wrong for. The owner also rates the trial's 19 old findings by hand, and the reviewer's risks are compared with the owner's.
 2. The whole reading is run on the same commit, and should place that fault in a line the ticket changed.
 3. A real ticket on the toy is run with a planted fault the hidden tests cannot see, and should go round and come back fixed.
 
@@ -135,7 +149,7 @@ Steps 1 and 2 cost about $2 by the caps; step 3 about $1. This waits for Andy's 
 ## Questions for Andy
 
 1. **May a reviewer's words about a fault cross to the worker?** Proposed: yes, as set out above. This is the agreement the rules ask for.
-2. **Which findings go back by default?** Proposed: all of them (`send_back: all`), for self improvement, with disputed ones not sent again.
+2. **Which findings go back by default?** Proposed: `medium` and `high` risk (`send_back: medium`), faults and `care` alike; `low` ones are reported, not fixed.
 3. **Should the whole reading, when due, run before delivery?** Proposed: yes, so its faults in the ticket's own lines can go back, and the rest are in the pull request.
 4. **When the limits run out with a fault open, deliver or fail?** Proposed: deliver the last attempt that passed the hidden tests, with the open faults at the top of the pull request, since a reviewer can be wrong and a person decides at the merge. The other choice is to fail the ticket.
 
@@ -156,7 +170,9 @@ Merging takes the proposed answers unless the pull request says otherwise.
 - A fault the worker disputed by committing nothing is not sent again, and goes in the pull request under "Disputed".
 - The second review is told the faults raised before and whether each was changed or disputed.
 - A `fault` without `shows` is kept as a `care` finding.
-- `care` findings go back under `send_back: all`, and never reach a worker under `send_back: faults`.
+- Under `send_back: medium`, `high` and `medium` findings go back and `low` ones are only reported; under `high`, only `high` ones go back.
+- A `fault` marked `low` is sent back as `medium`; a finding with no readable `risk` is `low`.
+- Findings sent back are listed highest risk first.
 - A finding sent back and its end (changed or disputed) are in the ledger, and the lessons drafter is given them.
 - `airlock report` says a kind of finding is worth a guideline once it has been fixed on two tickets.
 - Under `send_back: none` nothing reaches a worker, as in 0.7.0.
