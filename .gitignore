@@ -8,3 +8,4 @@
 !/factory/
 factory/.airlock/
 .DS_Store
+__pycache__/
