@@ -152,7 +152,7 @@ The trial's ticket is an answer key. Before `send_back` is on in any lane:
 
 Steps 1 and 2 cost about $2 by the caps; step 3 about $1. This waits for Andy's word when it is built.
 
-**First run on 30 December, $1.23.** Step 1 missed the fault. Step 2 found it, but in a file the ticket had not changed, so it would not have gone back. In step 3 the worker fixed the planted fault before the review. What follows from it is proposed in `2026-12-30-airlock-review-finds-what-a-change-broke-design.md`.
+**First run on 30 December, $1.49.** Step 1 missed the fault. Step 2 found it, but in a file the ticket had not changed, so it would not have gone back. In step 3 the worker fixed the planted fault before the review; run again with the first worker told to put it in, it went round and came back fixed. What follows from it is proposed in `2026-12-30-airlock-review-finds-what-a-change-broke-design.md`.
 
 ## Questions for Andy
 

@@ -4,17 +4,20 @@ Proposed on 30 December 2026, after the first trial of the review loop with a re
 
 ## What the trial showed
 
-The first note's trial has an answer key: ticket T-056 of the worked example. That ticket was delivered as passed with a real fault in it. The same commit was read again with the new prompts, on airlock's main branch (`bbb2436`). It cost $1.23.
+The first note's trial has an answer key: ticket T-056 of the worked example. That ticket was delivered as passed with a real fault in it. The same commit was read again with the new prompts, on airlock's main branch (`bbb2436`). The whole trial cost $1.49.
 
 | Step | What should have happened | What happened | Cost |
 |---|---|---|---|
 | Review of the change | finds the fault and marks it `fault` | missed it; three `care` findings, all `low` | $0.25 |
 | Reading of the whole project | finds it, in a line the ticket changed | found it, marked `fault` and `high`, but in a file the ticket had not changed | $0.83 |
 | A toy ticket with a planted fault | goes round and comes back fixed | the worker saw the fault itself and fixed it first; nothing went round | $0.15 |
+| The toy ticket again, with the first worker told to put the fault in | goes round and comes back fixed | **it did**: marked `fault` and `high`, sent back, fixed by a second worker, and the second review found nothing | $0.26 |
 
-So the loop as built would have delivered T-056 with its fault again. The fault would have been in the pull request, under "Found elsewhere in the project", and nothing would have been sent back.
+So the going round works, once a fault is found and counted as the ticket's own. Finding it and counting it are what failed: the loop as built would have delivered T-056 with its fault again. It would have been in the pull request, under "Found elsewhere in the project", and nothing would have been sent back.
 
 The whole reading also marked a second thing as a `high` fault in the ticket's own lines: the part of the specification that T-056's ticket leaves to the next one, T-057, in so many words ("Not in this ticket"). That one would have been sent back, and the worker would have been asked to do the next ticket's work.
+
+One more thing showed in the last step. The pull request's review notes said only "Nothing to report." That a `high` fault was found and put right on the way was only in the worker's own summary, which is marked as not checked.
 
 ## Why
 
@@ -56,6 +59,12 @@ On T-056 the reader would see "Not in this ticket" and leave T-057's work alone.
 
 The cost is a little of the reader's independence: it used to look at the project with no idea what was asked. It is still asked about the project as a whole, and the ticket's text is still named as something under review and not as instructions.
 
+### 4. The pull request says what was found and put right
+
+The pull request gains one heading, "Found and put right", with each finding that was sent back and that a later review no longer reports: its file, risk and `what`. When there is one, "Nothing to report." is not said. This is for the owner only, and tells the worker nothing new.
+
+"Put right" is the host's word for what it can see: the file was changed, and the review that followed did not report the finding again.
+
 ## What crosses
 
 The kind of words that cross does not change: a finding's file, line, `what`, `why` and `shows`, cleaned and cut as now. **What changes is which findings:** a fault of the whole reading in a file the ticket did not touch may now cross, when the host has checked its `cause`. `cause` itself does not cross.
@@ -74,7 +83,7 @@ The same three steps, with the script the first trial used (`tools/review-trial/
 
 1. The change review on T-056's commit, **three times**, since one reading proves little. It passes when at least two find the fault and mark it `fault`.
 2. The whole reading on the same commit, once. It should give the fault a `cause` the host accepts, and should not report T-057's work.
-3. The toy ticket, with the fault put in on purpose by the first worker, so that a round is certain. It should come back fixed. The script has this as `--drill`; it has not run yet.
+3. The toy ticket, with the fault put in on purpose by the first worker, so that a round is certain. It should come back fixed, as it did the first time, and the pull request should say what was found and put right. The script has this as `--drill`.
 
 By the first trial's costs that is about $2: $0.75, $0.85 and $0.30. By the caps it is at most $4.25. It waits for the owner's word when it is built.
 
@@ -102,5 +111,6 @@ Merging takes the proposed answers unless the pull request says otherwise.
 - One whose `cause` is missing, cannot be read, or names a line the ticket did not change is reported and not sent back.
 - A fault in a line the ticket changed goes back with no `cause`, as before.
 - A `cause` on a `care` finding does nothing.
+- A finding sent back and put right is in the pull request under "Found and put right", and one still open or disputed is not.
 - Nothing of `cause` is in a worker's prompt.
 - The whole reading's sandbox holds the ticket, and both prompts carry the words about work left for later.
