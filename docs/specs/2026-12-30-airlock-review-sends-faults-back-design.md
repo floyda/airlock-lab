@@ -57,7 +57,7 @@ Proposed: the change review becomes the loop's last stage, after `size`, on an a
 
 So that a wrong reviewer cannot keep a ticket going round for ever:
 
-- **A disputed fault is not sent again.** If the worker says a fault is not real and commits nothing for it, the host marks that finding disputed. A later review that reports the same file and question again does not send it back; it goes in the pull request under "Disputed". Only a new fault sends the worker round.
+- **A disputed fault is not sent again.** If the worker says a fault is not real and commits nothing for it, the host marks that finding disputed. A later review that reports the same file and question again does not send it back; it goes in the pull request under "Disputed", or, when its risk is `high`, the ticket comes back to the owner (see 4). Only a new fault sends the worker round.
 - **The reviewer sees what was sent before.** From the second review on, the reviewer is also told which faults it raised earlier and whether the worker changed them or disputed them, so it checks the fix and does not repeat itself.
 
 ### 3. The whole-project reading, when due, comes before delivery
@@ -74,7 +74,8 @@ If a ticket is sent round, the whole reading is not run again. The change review
 
 The worker is told the reviewer may be wrong. If it checks and disagrees, it says so in its summary and commits nothing.
 
-- **No new commit:** the fault is disputed (see 2). If nothing else is open, the attempt passes and is delivered, with the fault under "Disputed".
+- **No new commit:** the finding is disputed (see 2). If its risk is `medium` or lower and nothing else is open, the attempt passes and is delivered, with the finding under "Disputed".
+- **A disputed finding of a `high` risk** comes back to the owner, as an open one does (Andy, 30 December: "I think that should come back to me"). When the worker committed nothing, that is at once. When it changed something else, the next review decides: the ticket is held if the reviewer reports the finding again as `high`, and not if it withdraws it or lowers its risk.
 - **A new attempt that fails** the hidden tests or CI: the loop goes on, as after any failed attempt.
 - **The attempts or the money run out** with a finding still open that `send_back` covers (`high` or `medium` by default, a fault or `care`): nothing is delivered. The ticket stops and comes back to the owner, as a draft pull request with every open finding at the top. A round is started only when what is left would pay for one like the last.
 - **No later attempt passes**, or a worker is stopped for its cost: the same. The branch stays at the last commit, and no earlier version is put back.
@@ -114,7 +115,7 @@ quality:
 - `low`: every finding goes back.
 - `none`: report only, as in 0.7.0.
 
-A finding the worker disputes is not sent again, whatever its risk, so taste cannot keep a ticket going round.
+A finding the worker disputes is not sent again, whatever its risk, so taste cannot keep a ticket going round. A disputed one of a `high` risk stops the ticket instead.
 
 A lane without `quality.review` runs exactly as now.
 
@@ -181,7 +182,8 @@ Merging takes the proposed answers unless the pull request says otherwise.
 - A finding sent back and its end (changed or disputed) are in the ledger, and the lessons drafter is given them.
 - `airlock report` says a kind of finding is worth a guideline once it has been fixed on two tickets.
 - Under `send_back: none` nothing reaches a worker, as in 0.7.0.
-- A worker that commits nothing after a fault round has its attempt delivered when nothing else is open, with the fault under "Disputed".
+- A worker that commits nothing after a fault round has its attempt delivered when nothing else is open, with the fault under "Disputed", unless its risk is `high`: then the ticket is handed back.
+- A `high` finding the worker left while it changed another file hands the ticket back when the reviewer reports it again as `high`, and not when it withdraws it or lowers its risk.
 - When the attempts or money run out with a finding open, nothing is delivered: the ticket is handed back as a draft with the open findings at the top.
 - When no attempt after a finding passes, the same, and no earlier version is put back.
 - When the review of a repair could not be done, the same.
