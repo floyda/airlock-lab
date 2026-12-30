@@ -1472,3 +1472,25 @@ airlock finding.
 - **"Reputation"** everywhere, as at the top of the screen, and no longer "the good name" in half of the sentences.
 - **T-059** passed first time on airlock 0.7.0 as released: $1.33, 16 minutes, all 4,048 hidden tests, lights-out PR 115. The longest card is 40 words, the longest answer 13. Three sentences differ from the ticket, for good reasons: the spreadsheet says "a small job if at most 2 wait", which is what the rule counts; the rescue's second answer has one "if"; and the door is said in fewer words.
 - **Left for the next ticket that touches these files**: the warning about keys on an `ask` was to be shorter, and lives in `src/companywords.ts`, which the ticket did not name; which asks do harm is written in `src/offers.ts`, `src/offerswords.ts`, `src/cover.ts` and `src/companywords.ts`; the two answers of a surprise still take "the first is the daring one" from their order; casts and fallbacks in `saidSurpriseCard`. And `src/tally.ts` now gives "an agent did harm" for the `server` ask too, which costs money and no reputation by itself, so in a first company it can stand beside the true reason for a fall.
+
+## 30 December: draft 38, more events of its own and four choices about the AI
+
+**From play and from reading the words**: "We need a bit more variation in random events for each type of company"; "random events involving agents would be fun, good if backed by research"; "I wonder if some of them can happen without a decision, or one decision then has a few more consequences after"; "We should also make the setting ai limit a decision at least once"; "surely it should be x amount per job". The words of all 17 events were read line by line before the rules were written: "I am happy with all of those now".
+
+**What is in it** (SPEC 5.37 and 5.38, SCREEN A25, A26, B18, B19, C46 to C51, AC-105 to AC-114): 17 new events, seven that just happen and ten decisions; none comes twice until all have come; twelve come back five days later. And four choices about the AI: the best with no limit, the best with a limit on each job, the AI picked by the job, the cheap one for everything.
+
+**Choices I made, with the other reading:**
+
+- **A limit on a job counts the work done on it**, not the hours an agent was paid for. The other way, a slow AI would hit the limit sooner on the same job, which nobody would guess.
+- **The reply to all costs $600 and the thank you brings $3,000**, as the agreed words say. The simulator had tried half of that; the words win.
+- **Two events need two agents** (the vows and the thank you), and the critic needs a person on the team. Otherwise the story has nobody to be about.
+- **An event comes back exactly five days after it landed.** The day it lands does not count as one of the five.
+- **A headline shortened** to five words: "Thank you from the shop".
+- **`new` with a kind gives the new members**, so every new game on the page plays draft 38. Games kept from before play on as they were.
+- **Five tickets, one after another**, not side by side: the events use the news and the end of the day that the ticket before them changes. The first gives new games an empty bag that nothing looks at until the second, so that the 23 older inputs that make a game with a kind change once.
+
+**The inputs**: chunks 71 to 77, 512 inputs. The answer format grew and lost nothing; it is committed before any chunk is agreed on it. Chunks 71 to 73 hold no `bag`, so the first ticket can be tested alone; chunk 74 lands none of the ten decisions.
+
+**Marks for the map**: two files, one for the events and one for the AI, written before the agreement run. By the rule for marks, both changes touch only games that have the new members, and no older input has them. So both files mark only the making of a new game, and the refused inputs: about 15 in 100 of the older tests. What to look at afterwards is how many older tests the checkers list against that.
+
+**Left out on purpose**: the tidying of older sentences in the specification (the sign of `users` in two tables, a breach's bill of 0 against `owed`, 2200 against 5000 in the introduction, "eighteen things" in 5.3, `level` on an applicant's card, the example in A9, four case titles). Rewording an older rule has every older answer it touches read again, and draft 36 showed what that costs.
