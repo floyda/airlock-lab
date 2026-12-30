@@ -165,7 +165,7 @@ def read(root: Path, which: str, sandboxes: object = None) -> dict:
     finally:
         ledger.close()
     said = {"signal": signal, **output}
-    (root / f"{which}.json").write_text(json.dumps(said, indent=2))
+    (root / f"{which}-{run_id}.json").write_text(json.dumps(said, indent=2))
     print(json.dumps(said, indent=2))
     return said
 
