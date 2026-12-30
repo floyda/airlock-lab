@@ -4,7 +4,7 @@
 # The ticket lane `lights-out` builds the game, one piece of work at a time, each judged on its own criteria.
 # Run from ../../airlock, with --lanes ../factory/lights-out/lanes.yaml (see README.md beside this file).
 version: 1
-reviewed: 0.6.0   # the airlock release whose settings we last went through (`airlock features`)
+reviewed: 0.7.0   # the airlock release whose settings we last went through (`airlock features`)
 notify: {command: [notify/to-log], events: [run_started, run_ended, run_refused, agreement_handed_back, limit_near]}
 lanes:
   lights-out-agree:
@@ -44,6 +44,10 @@ lanes:
       - images/*                                              #  those when the page gets new rows, links or source titles
       - .githooks/*
     packages:   []                                            # no dependencies: the build downloads nothing
+    sabotage:   {model: claude-sonnet-5-5, usd: 0.40, sample: 2}   # breaks two of the ticket's own criteria on purpose, to see whether the
+                                                              # hidden tests notice. Report only. Name only new criteria in a gate:
+                                                              # the older ones are carried from the ledger, and never drawn.
+    lessons:    {file: lessons.md, model: claude-sonnet-5-5, usd: 0.30}   # short advice for every ticket's worker; a model may draft more of it
     web_search: false                                         # a similar game is on the web: the worker builds from the spec alone
     quality:                                                  # what the hidden tests cannot see; airlock 0.7.0
       guidelines: docs/guidelines.md

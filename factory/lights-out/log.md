@@ -1472,3 +1472,38 @@ airlock finding.
 - **"Reputation"** everywhere, as at the top of the screen, and no longer "the good name" in half of the sentences.
 - **T-059** passed first time on airlock 0.7.0 as released: $1.33, 16 minutes, all 4,048 hidden tests, lights-out PR 115. The longest card is 40 words, the longest answer 13. Three sentences differ from the ticket, for good reasons: the spreadsheet says "a small job if at most 2 wait", which is what the rule counts; the rescue's second answer has one "if"; and the door is said in fewer words.
 - **Left for the next ticket that touches these files**: the warning about keys on an `ask` was to be shorter, and lives in `src/companywords.ts`, which the ticket did not name; which asks do harm is written in `src/offers.ts`, `src/offerswords.ts`, `src/cover.ts` and `src/companywords.ts`; the two answers of a surprise still take "the first is the daring one" from their order; casts and fallbacks in `saidSurpriseCard`. And `src/tally.ts` now gives "an agent did harm" for the `server` ask too, which costs money and no reputation by itself, so in a first company it can stand beside the true reason for a fall.
+
+## 30 December: draft 38, more events of its own and four choices about the AI
+
+**From play and from reading the words**: "We need a bit more variation in random events for each type of company"; "random events involving agents would be fun, good if backed by research"; "I wonder if some of them can happen without a decision, or one decision then has a few more consequences after"; "We should also make the setting ai limit a decision at least once"; "surely it should be x amount per job". The words of all 17 events were read line by line before the rules were written: "I am happy with all of those now".
+
+**What is in it** (SPEC 5.37 and 5.38, SCREEN A25, A26, B18, B19, C46 to C51, AC-105 to AC-114): 17 new events, seven that just happen and ten decisions; none comes twice until all have come; twelve come back five days later. And four choices about the AI: the best with no limit, the best with a limit on each job, the AI picked by the job, the cheap one for everything.
+
+**Choices I made, with the other reading:**
+
+- **A limit on a job counts the work done on it**, not the hours an agent was paid for. The other way, a slow AI would hit the limit sooner on the same job, which nobody would guess.
+- **The reply to all costs $600 and the thank you brings $3,000**, as the agreed words say. The simulator had tried half of that; the words win.
+- **Two events need two agents** (the vows and the thank you), and the critic needs a person on the team. Otherwise the story has nobody to be about.
+- **An event comes back exactly five days after it landed.** The day it lands does not count as one of the five.
+- **A headline shortened** to five words: "Thank you from the shop".
+- **`new` with a kind gives the new members**, so every new game on the page plays draft 38. Games kept from before play on as they were.
+- **Six tickets, one after another**, not side by side: the events use the news and the end of the day that the ticket before them changes. The first gives new games an empty bag that nothing looks at until the second, so that the 23 older inputs that make a game with a kind change once.
+
+**Added at midday: the rival asks again** (SPEC 5.39, SCREEN A27, B20, C52, AC-115, AC-116). From play: "if an offer to buy the company is rejected then another offer never comes in and then it eventually goes bust". Both halves were looked at. An offer comes once in a company: true. The refusal is what sinks it: not so; without the copying that follows, as many went bust in the simulator. A long game gets harder, and after a refusal the only good ending left was twenty lights-out days in a row. Asked, the answer was: the rival comes back about every 30 days, and the price moves with how well the company has kept up.
+
+- **The first offer pays what it did**, 90 dollars a customer. One that comes back pays 120 to a company level with the rival, down to 60. In the simulator a first company does better by waiting about half of the time, and a later one mostly worse, but it has a way out. The other reading, a price that follows the last one, would let the sum run away in a long game.
+- **It shares its draw with the other big moments**, so it comes at 30 days or a few more, never to the day.
+- **A second refusal copies nothing more**: the rival gains no faster than after the first.
+
+**The inputs**: chunks 71 to 78, 581 inputs. The answer format grew and lost nothing; it is committed before any chunk is agreed on it. Chunks 71 to 73 hold no `bag`, so the first ticket can be tested alone; chunk 74 lands none of the ten decisions.
+
+**Marks for the map**: three files, for the events, the AI and the offer, written before the agreement run. By the rule for marks, all three changes touch only games that have the new members, and no older input has them. So all three mark only the making of a new game, and the refused inputs: about 15 in 100 of the older tests. What to look at afterwards is how many older tests the checkers list against that.
+
+**Left out on purpose**: the tidying of older sentences in the specification (the sign of `users` in two tables, a breach's bill of 0 against `owed`, 2200 against 5000 in the introduction, "eighteen things" in 5.3, `level` on an applicant's card, the example in A9, four case titles). Rewording an older rule has every older answer it touches read again, and draft 36 showed what that costs.
+
+**The go, 30 December 20:53**: "Yes, build it tonight, about $85", with a stop to ask at $97, and "make sure airlock is fully up to date and we will be using all new features". airlock on the Mac is at `e3ffecf` (0.7.0 and the five changes after it: the reviewer's findings go back to the worker, a declined model is named). `airlock features` was read line by line for both lanes:
+
+- **`sabotage` is on for the ticket lane**, two criteria a ticket, at most $0.40 each. It only reports.
+- **`lessons` is on**, with `lessons.md`: the advice on small steps that every ticket repeated, and what the fault in T-056 taught (a new kind was left out of a list that names the others). The section is out of the tickets.
+- **A gate now names only the ticket's own criteria.** The 99 older ones are carried from the ledger, as T-059 delivered them, so nothing less is judged, and the saboteurs try what is new.
+- **Left off, with reasons**: `footprint` (the project does not hide airlock), `packages` and `lock` (no dependencies), `web_search` (a similar game is on the web), `allow_workflows` (a worker must not change the checks), `credential.command` and `agree.image` (not needed).
