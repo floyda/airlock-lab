@@ -2,7 +2,7 @@
 
 Proposed on 30 December 2026, from [floyda/airlock#84](https://github.com/floyda/airlock/issues/84). **Not yet approved.** Eight small things, none of which lost work or gave a wrong result. Nothing here changes what crosses to a worker, a reader or a reviewer.
 
-Each item says what is wrong and what is proposed. Most are one pull request together; item 6 has a choice in it.
+Each item says what is wrong and what is proposed. Most are one pull request together.
 
 ## `airlock check`
 
@@ -43,12 +43,12 @@ They are skipped when no Chromium is found. On one Mac this happened with Playwr
 
 `airlock judged` counts only for the lane it was given on, also when another lane builds the same product.
 
-**Choice for Andy:**
+**Settled by Andy on 30 December:** a verdict counts only in its own lane, unless the person recording it says it covers other lanes too.
 
-- **A. Say so** in the docs and in `airlock judged`'s own output. Small and safe.
-- **B. Share it** between lanes that build the same product repository from the same specification. More useful, but a verdict given under one lane's hidden tests and settings would then count under another's.
-
-**Proposed: A.** B is worth a note of its own if two lanes on one product becomes common.
+- `airlock judged` gains `--also-lane <name>`, which may be given more than once. The verdict is then recorded for each lane named as well as its own, as separate ledger events, each saying which lane it was first given on.
+- A lane named with `--also-lane` must exist in the same lane file and build the same product repository; otherwise it is refused, in fixed words.
+- Without `--also-lane`, nothing changes: the verdict counts in its own lane only. `airlock judged`'s output says which lanes it counts for, and the docs say so too.
+- Nothing is shared by itself. A verdict given under one lane's hidden tests and settings counts under another's only because a person said so.
 
 ### 7. The dashboard says "compare · comparing"
 
@@ -62,9 +62,7 @@ A file already over `quality.size`'s limit is sent back at the first ticket that
 
 ## Questions for Andy
 
-1. **Item 6: say so, or share verdicts between lanes?** Proposed: say so (A).
-
-Merging takes the proposed answer unless the pull request says otherwise.
+None left: item 6 was settled by Andy on 30 December (see above). Merging approves the rest as proposed.
 
 ## Tests
 
@@ -74,6 +72,9 @@ Merging takes the proposed answer unless the pull request says otherwise.
 - With an empty ledger, it names the first, as now.
 - `airlock --version` prints both versions and the harness hash.
 - With `-m browser` and no Chromium found, the browser tests fail with the places looked in.
-- `airlock judged`'s output says which lane the verdict counts for.
+- `airlock judged`'s output says which lanes the verdict counts for.
+- A verdict recorded without `--also-lane` counts in its own lane only.
+- A verdict recorded with `--also-lane` counts in each lane named, and says which lane it was first given on.
+- `--also-lane` naming a lane that does not exist, or that builds another product, is refused.
 - The dashboard shows the new words while answers are compared.
 - `airlock check` notes a file over the size limit that a protected file names.
