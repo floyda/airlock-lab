@@ -40,53 +40,68 @@ Today the order is: build loop (implement, gate, pipeline, size) â†’ sabotage â†
 Proposed: the change review becomes the loop's last stage, after `size`, on an attempt that met its gate, passed the project's CI and passed the size limit. So it reads the attempt that would otherwise be delivered.
 
 - **No fault:** the loop ends as it does today, and the review's findings go in the pull request as they do now.
-- **A fault, and no round used yet for one:** the worker is sent round once more, told the faults (see "What crosses"). The next attempt is built, judged by the hidden tests, put through CI and through the size limit like any other.
-- **After that round:** the change is reviewed once more, to fill the pull request's "Review notes" for what will really be delivered. **This second review can send nothing back.** Its faults go in the pull request under their own heading.
+- **A fault:** the worker is sent round again, told the faults (see "What crosses"). The next attempt is built, judged by the hidden tests, put through CI, the size limit and the review like any other.
 
-**Once only**, as for the size limit. A review never sends a ticket round twice.
+**Round until everything passes** (Andy, 30 December). The loop goes on until an attempt passes the hidden tests, CI, the size limit and the review with no fault left. A review is part of what "passed" means, as the hidden tests are. Only the lane's own limits end it sooner: its attempts and its money (see 4).
+
+So that a wrong reviewer cannot keep a ticket going round for ever:
+
+- **A disputed fault is not sent again.** If the worker says a fault is not real and commits nothing for it, the host marks that finding disputed. A later review that reports the same file and question again does not send it back; it goes in the pull request under "Disputed". Only a new fault sends the worker round.
+- **The reviewer sees what was sent before.** From the second review on, the reviewer is also told which faults it raised earlier and whether the worker changed them or disputed them, so it checks the fix and does not repeat itself.
 
 ### 3. The whole-project reading, when due, comes before delivery
 
 When `whole_every` says a whole reading is due, it runs in the same place as the change review, on the same attempt, before delivery. It is counted from the ledger, as now. It costs the same; it only happens earlier.
 
-- A fault it finds **in a line the ticket changed** (from `git diff` of the base commit and the attempt, read on the host as data) is treated as the change review's fault: it can send the worker round, under the same once-only rule.
+- A fault it finds **in a line the ticket changed** (from `git diff` of the base commit and the attempt, read on the host as data) is treated as the change review's fault: it sends the worker round in the same way.
 - **Any other fault** it finds goes in the pull request, under "Found elsewhere in the project", so whoever merges sees it. It sends nothing back, because the ticket did not make it.
 - Its findings of `care` stay where they are today: in `airlock report` and on the dashboard.
 
-If a ticket is sent round, the whole reading is not run again. The second change review stands for the new attempt.
+If a ticket is sent round, the whole reading is not run again. The change reviews that follow judge each new attempt.
 
 ### 4. A wrong reviewer cannot fail a ticket
 
 The worker is told the reviewer may be wrong. If it checks and disagrees, it says so in its summary and commits nothing.
 
-- **No new commit:** the passing attempt is delivered as it is. The pull request lists the fault under "Sent back, not changed".
-- **A new attempt that fails** the hidden tests or CI, and does not get back to passing in the attempts left: the passing attempt's files are put back, exactly as the size limit does today (the `restore` stage, one new commit, no forced push, CI run again on it). The pull request says so.
-- **No attempt or too little money left** for a round: nothing is sent back, and the fault goes in the pull request. A round is started only when what is left would pay for one like the last, as for the size limit.
+- **No new commit:** the fault is disputed (see 2). If nothing else is open, the attempt passes and is delivered, with the fault under "Disputed".
+- **A new attempt that fails** the hidden tests or CI: the loop goes on, as after any failed attempt.
+- **The attempts or the money run out** with a fault still open: the last attempt that passed the hidden tests and CI is delivered, its files put back if later attempts changed them, exactly as the size limit does today (the `restore` stage, one new commit, no forced push, CI run again on it). The pull request lists every fault still open, at the top, so whoever merges cannot miss it. A round is started only when what is left would pay for one like the last.
 
-The hidden tests judge every new attempt, so a "fix" that breaks a criterion is caught. In no case does a review turn passing work into a failed ticket.
+The hidden tests judge every new attempt, so a "fix" that breaks a criterion is caught. A review never turns work that passed the hidden tests into a failed ticket: the faults still open are shown, and the owner decides at the merge.
 
-### 5. Size and review in one round
+### 5. The size limit goes round until it passes too
 
-The size limit and a fault can both want a round on the same attempt. Then one round carries both: the size sentence and the faults. Each keeps its own once-only rule, so a ticket can be sent round at most twice in all: once for size and once for a fault, and only when they come on different attempts.
+For the same reason, the size limit loses its once-only rule: a file over the limit that the ticket made longer sends the worker round until it is within the limit, or the attempts or money run out, when the last passing attempt is delivered with a line saying so, as today.
+
+When the size limit and a fault both want a round on the same attempt, one round carries both: the size sentence and the faults.
+
+### 6. The factory learns from what was sent back
+
+Self improvement is more than one ticket. What the reviewer sends back, and how each finding ended (changed or disputed), is recorded in the ledger, and two things already in airlock use it:
+
+- **Lessons.** The lessons drafter (`lessons`) is already given the words a lane's workers were told. Findings sent back are among them, so when the same kind of finding comes back on two or more tickets, it can propose a lesson, which the owner approves as today. Later workers then avoid it before the reviewer has to say so.
+- **Guidelines.** `airlock report` counts findings sent back by question and file. When one kind has been fixed twice, the report says it is worth a rule in the project's guidelines, as the quality note planned. The owner adds the rule; no model adds one by itself.
+
+So a fault found once is fixed in the ticket; a fault found twice becomes a lesson or a rule, and should stop coming back.
 
 ## Settings
 
 ```yaml
 quality:
-  review: {model: claude-opus-5-5, usd: 0.50, whole_every: 5, whole_usd: 1.50, send_back: faults}
+  review: {model: claude-opus-5-5, usd: 0.50, whole_every: 5, whole_usd: 1.50, send_back: all}
 ```
 
 `send_back` is new:
 
-- `faults` (proposed default): only findings marked `fault` go back.
+- `all` (proposed default, Andy 30 December: "We want the self improvement"): every finding goes back, `care` as well as `fault`. The code is made better by the loop, not only made to work. A `care` finding the worker disputes is not sent again, so taste cannot keep a ticket going round.
+- `faults`: only findings marked `fault` go back.
 - `none`: report only, as in 0.7.0.
-- `all`: every finding goes back, `care` as well. For an owner who wants the reviewer's taste to count. It is not proposed as the default, because most `care` findings in the trial were worth knowing, not worth a round.
 
 A lane without `quality.review` runs exactly as now.
 
 ## What crosses
 
-**To the ticket's worker, one new thing.** After an attempt whose review found a fault, and once in a run:
+**To the ticket's worker, one new thing.** After each attempt whose review found something new to send back (every finding under `send_back: all`, faults only under `faults`):
 
 - a fixed opening sentence (`REVIEW_FAULT`), saying that a reviewer who read the change thinks it does the wrong thing, and that the reviewer may be wrong;
 - for each fault, at most five: its file, its line, and the reviewer's own `what`, `why` and `shows`, as the host cleaned them (one line each, no link, no mention, no refused word, no credential, at most 500 characters);
@@ -97,15 +112,15 @@ This is the widening: **one model's words reach a worker**. What makes it safe:
 - **No hidden test can be in them.** The reviewer is given the repository, the ticket, the specification and the guidelines, all of which the worker already has. It never gets a hidden test, a scenario, an answer, a scorecard, a sabotage result or the worker's conversation. That does not change.
 - **Nothing of the owner's is told that the worker did not have.** The reviewer read only what the worker can read.
 - **The code it read was the worker's own.** If that code tried to steer the reviewer, the worst that comes back to the worker is its own words, after the host's cleaning, and the hidden tests still judge what it does next.
-- **The worker is never told how many findings there were, the `care` findings, or anything from the whole reading outside its own lines** (unless `send_back: all`).
+- **The worker is never told how many findings there were, or anything from the whole reading outside its own lines.** Under `send_back: faults` it is not told the `care` findings either.
 
-**To the reviewer:** nothing new. It is told to mark faults and say when they show.
+**To the reviewer:** from the second review of a ticket, the faults it raised before, each with whether the worker changed or disputed it, in fixed words. That is its own earlier output and the worker's commits, which it can already see. It is told to mark faults and say when they show.
 
-**To the owner:** the pull request gains two headings, "Found elsewhere in the project" and "Sent back, not changed", both in the host's fixed words around the cleaned findings.
+**To the owner:** the pull request gains three headings, "Faults still open" (at the top), "Disputed" and "Found elsewhere in the project", both in the host's fixed words around the cleaned findings.
 
 ## Cost
 
-A fault costs one more worker round and one more change review (at most `usd`, $0.50 by default). In the trial that would have been one round in three tickets. The game's rounds cost $0.28 to $1.99. The whole reading costs what it costs today. Both count towards `ticket_usd`, and a round that does not fit is not started.
+Each round costs one more worker attempt and one more change review (at most `usd`, $0.50 by default). Under `send_back: faults` the trial would have gone round on one ticket in three. Under `send_back: all` nearly every ticket goes round at least once, since the reviewer gave 12 findings on 3 changes: about one extra round a ticket, so roughly $0.80 to $2.50 more a ticket on the game's figures. `ticket_usd` and the lane's attempts cap the whole loop, as they do for hidden-test repairs today. The game's rounds cost $0.28 to $1.99. The whole reading costs what it costs today. Both count towards `ticket_usd`, and a round that does not fit is not started.
 
 ## How we would know it works
 
@@ -113,15 +128,18 @@ The trial's ticket is an answer key. Before `send_back` is on in any lane:
 
 1. The change review, with the new prompt, is run on that ticket's delivered commit. It should mark the fault the whole reading found as a `fault`, with a `shows` that names the kind of work it was wrong for.
 2. The whole reading is run on the same commit, and should place that fault in a line the ticket changed.
-3. A real ticket on the toy is run with a planted fault the hidden tests cannot see, and should go round once and come back fixed.
+3. A real ticket on the toy is run with a planted fault the hidden tests cannot see, and should go round and come back fixed.
 
 Steps 1 and 2 cost about $2 by the caps; step 3 about $1. This waits for Andy's word when it is built.
 
 ## Questions for Andy
 
 1. **May a reviewer's words about a fault cross to the worker?** Proposed: yes, as set out above. This is the agreement the rules ask for.
-2. **Which findings go back by default?** Proposed: faults only (`send_back: faults`).
+2. **Which findings go back by default?** Proposed: all of them (`send_back: all`), for self improvement, with disputed ones not sent again.
 3. **Should the whole reading, when due, run before delivery?** Proposed: yes, so its faults in the ticket's own lines can go back, and the rest are in the pull request.
+4. **When the limits run out with a fault open, deliver or fail?** Proposed: deliver the last attempt that passed the hidden tests, with the open faults at the top of the pull request, since a reviewer can be wrong and a person decides at the merge. The other choice is to fail the ticket.
+
+Settled by Andy on 30 December: the worker goes round until everything has passed, not once only.
 
 Merging takes the proposed answers unless the pull request says otherwise.
 
@@ -133,13 +151,18 @@ Merging takes the proposed answers unless the pull request says otherwise.
 
 ## Tests
 
-- A review with a fault, on an attempt that met its gate and passed CI and the size limit, sends the worker round once, told the fixed words, each fault's file, line, `what`, `why` and `shows`, and nothing else of the review.
-- A second fault after that round sends nothing back, and goes in the pull request.
+- A review with a fault, on an attempt that met its gate and passed CI and the size limit, sends the worker round, told the fixed words, each fault's file, line, `what`, `why` and `shows`, and nothing else of the review.
+- A new fault found after that round sends the worker round again; the loop ends only when a review finds no fault left.
+- A fault the worker disputed by committing nothing is not sent again, and goes in the pull request under "Disputed".
+- The second review is told the faults raised before and whether each was changed or disputed.
 - A `fault` without `shows` is kept as a `care` finding.
-- `care` findings never reach a worker under `send_back: faults`.
+- `care` findings go back under `send_back: all`, and never reach a worker under `send_back: faults`.
+- A finding sent back and its end (changed or disputed) are in the ledger, and the lessons drafter is given them.
+- `airlock report` says a kind of finding is worth a guideline once it has been fixed on two tickets.
 - Under `send_back: none` nothing reaches a worker, as in 0.7.0.
-- A worker that commits nothing after a fault round has its passing attempt delivered, with the fault under "Sent back, not changed".
-- A round that never gets back to passing has the passing attempt's files put back in one new commit, with no forced push, and CI run on it.
+- A worker that commits nothing after a fault round has its attempt delivered when nothing else is open, with the fault under "Disputed".
+- When the attempts or money run out with a fault open, the last attempt that passed the hidden tests is delivered, its files put back in one new commit with no forced push and CI run on it, and the open faults are at the top of the pull request.
+- A file over the size limit sends the worker round until it is within it, or the limits run out.
 - No round is started when no attempt, or too little money, is left.
 - A size breach and a fault on the same attempt go back in one round.
 - A due whole reading runs before delivery, and a fault in a line the ticket changed can send the worker round.
