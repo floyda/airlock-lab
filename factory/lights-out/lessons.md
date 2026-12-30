@@ -1,0 +1,4 @@
+- Work in small steps. A run has a spending limit, and one that reaches it is cut off with nothing kept but what is committed. Commit as soon as `sh check.sh` first passes, and again after each further step that passes.
+- Keep what commands print short. Run the test file you are working on, not all of them, and look at the end of a long output (`| tail -40`). Read a file once, and after that only the part you need.
+- When you add a kind of something (a card, a job, a move, a news item), search `src/` for every list, table and `switch` that names the others of its kind, and add the new one wherever it belongs. One left out builds and passes the tests, and then shows the player the wrong words or none.
+- When you change what a function takes, gives back or means, search for everything that calls it before you commit.

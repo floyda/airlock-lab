@@ -1500,3 +1500,10 @@ airlock finding.
 **Marks for the map**: three files, for the events, the AI and the offer, written before the agreement run. By the rule for marks, all three changes touch only games that have the new members, and no older input has them. So all three mark only the making of a new game, and the refused inputs: about 15 in 100 of the older tests. What to look at afterwards is how many older tests the checkers list against that.
 
 **Left out on purpose**: the tidying of older sentences in the specification (the sign of `users` in two tables, a breach's bill of 0 against `owed`, 2200 against 5000 in the introduction, "eighteen things" in 5.3, `level` on an applicant's card, the example in A9, four case titles). Rewording an older rule has every older answer it touches read again, and draft 36 showed what that costs.
+
+**The go, 30 December 20:53**: "Yes, build it tonight, about $85", with a stop to ask at $97, and "make sure airlock is fully up to date and we will be using all new features". airlock on the Mac is at `e3ffecf` (0.7.0 and the five changes after it: the reviewer's findings go back to the worker, a declined model is named). `airlock features` was read line by line for both lanes:
+
+- **`sabotage` is on for the ticket lane**, two criteria a ticket, at most $0.40 each. It only reports.
+- **`lessons` is on**, with `lessons.md`: the advice on small steps that every ticket repeated, and what the fault in T-056 taught (a new kind was left out of a list that names the others). The section is out of the tickets.
+- **A gate now names only the ticket's own criteria.** The 99 older ones are carried from the ledger, as T-059 delivered them, so nothing less is judged, and the saboteurs try what is new.
+- **Left off, with reasons**: `footprint` (the project does not hide airlock), `packages` and `lock` (no dependencies), `web_search` (a similar game is on the web), `allow_workflows` (a worker must not change the checks), `credential.command` and `agree.image` (not needed).
