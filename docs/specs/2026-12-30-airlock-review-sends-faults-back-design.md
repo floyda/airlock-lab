@@ -1,6 +1,6 @@
 # airlock: a fault the reviewer finds goes back to the worker
 
-Proposed on 30 December 2026, from [floyda/airlock#82](https://github.com/floyda/airlock/issues/82). **Not yet approved.** It lets the reviewer's own words about a fault cross to the ticket's worker, which nothing does today, so it needs the owner's agreement by name. That is set out under "What crosses".
+Proposed on 30 December 2026, from [floyda/airlock#82](https://github.com/floyda/airlock/issues/82). **Agreed by the owner on 30 December 2026, when [PR 150](https://github.com/floyda/airlock-lab/pull/150) was merged.** The ending when the limits run out was changed by him the same day (see 4 and question 4). It lets the reviewer's own words about a fault cross to the ticket's worker, which nothing does today, so it needs the owner's agreement by name. That is set out under "What crosses".
 
 ## Why
 
@@ -70,19 +70,24 @@ When `whole_every` says a whole reading is due, it runs in the same place as the
 
 If a ticket is sent round, the whole reading is not run again. The change reviews that follow judge each new attempt.
 
-### 4. A wrong reviewer cannot fail a ticket
+### 4. Nothing is delivered over an open finding
 
 The worker is told the reviewer may be wrong. If it checks and disagrees, it says so in its summary and commits nothing.
 
 - **No new commit:** the fault is disputed (see 2). If nothing else is open, the attempt passes and is delivered, with the fault under "Disputed".
 - **A new attempt that fails** the hidden tests or CI: the loop goes on, as after any failed attempt.
-- **The attempts or the money run out** with a fault still open: the last attempt that passed the hidden tests and CI is delivered, its files put back if later attempts changed them, exactly as the size limit does today (the `restore` stage, one new commit, no forced push, CI run again on it). The pull request lists every fault still open, at the top, so whoever merges cannot miss it. A round is started only when what is left would pay for one like the last.
+- **The attempts or the money run out** with a finding still open that `send_back` covers (`high` or `medium` by default, a fault or `care`): nothing is delivered. The ticket stops and comes back to the owner, as a draft pull request with every open finding at the top. A round is started only when what is left would pay for one like the last.
+- **No later attempt passes**, or a worker is stopped for its cost: the same. The branch stays at the last commit, and no earlier version is put back.
+- **The review that was to check a repair could not be done:** the same, since nobody has seen the finding put right.
+- **Only findings below `send_back` are left:** the attempt is delivered, with them listed.
 
-The hidden tests judge every new attempt, so a "fix" that breaks a criterion is caught. A review never turns work that passed the hidden tests into a failed ticket: the faults still open are shown, and the owner decides at the merge.
+This replaces the first version of this note, which delivered the last attempt that had passed with the open faults at the top of its pull request. Andy, 30 December: "surely this could leak issues". The hidden tests passing does not make a known fault safe to deliver.
+
+The hidden tests judge every new attempt, so a "fix" that breaks a criterion is caught. The reviewer can still be wrong. The owner decides: merge the draft as it is, or give feedback, after which it stays a draft until a review finds nothing open. The cost is that more tickets stop and wait for a person.
 
 ### 5. The size limit goes round until it passes too
 
-For the same reason, the size limit loses its once-only rule: a file over the limit that the ticket made longer sends the worker round until it is within the limit, or the attempts or money run out, when the last passing attempt is delivered with a line saying so, as today.
+For the same reason, the size limit loses its once-only rule: a file over the limit that the ticket made longer sends the worker round until it is within the limit, or the attempts or money run out, when the last passing attempt is delivered with a line saying so, as today. A length alone never stops a delivery. A finding still open does, whatever the length.
 
 When the size limit and a fault both want a round on the same attempt, one round carries both: the size sentence and the faults.
 
@@ -130,7 +135,7 @@ This is the widening: **one model's words reach a worker**. What makes it safe:
 
 **To the reviewer:** from the second review of a ticket, the faults it raised before, each with whether the worker changed or disputed it, in fixed words. That is its own earlier output and the worker's commits, which it can already see. It is told to mark faults and say when they show.
 
-**To the owner:** the pull request gains three headings, "Faults still open" (at the top), "Disputed" and "Found elsewhere in the project", both in the host's fixed words around the cleaned findings.
+**To the owner:** the pull request gains three headings, "Findings still open" (at the top), "Disputed" and "Found elsewhere in the project", both in the host's fixed words around the cleaned findings.
 
 ## Cost
 
@@ -151,7 +156,7 @@ Steps 1 and 2 cost about $2 by the caps; step 3 about $1. This waits for Andy's 
 1. **May a reviewer's words about a fault cross to the worker?** Proposed: yes, as set out above. This is the agreement the rules ask for.
 2. **Which findings go back by default?** Proposed: `medium` and `high` risk (`send_back: medium`), faults and `care` alike; `low` ones are reported, not fixed.
 3. **Should the whole reading, when due, run before delivery?** Proposed: yes, so its faults in the ticket's own lines can go back, and the rest are in the pull request.
-4. **When the limits run out with a fault open, deliver or fail?** Proposed: deliver the last attempt that passed the hidden tests, with the open faults at the top of the pull request, since a reviewer can be wrong and a person decides at the merge. The other choice is to fail the ticket.
+4. **When the limits run out with a fault open, deliver or fail?** Settled by Andy on 30 December, after the merge: stop and hand the ticket back to him, with the open findings at the top of a draft. The note first proposed to deliver the last attempt that passed.
 
 Settled by Andy on 30 December: the worker goes round until everything has passed, not once only.
 
@@ -159,7 +164,7 @@ Merging takes the proposed answers unless the pull request says otherwise.
 
 ## Left out
 
-- **Failing a ticket on a fault.** A reviewer cannot be judged right by anything but a person or a test, so it never fails work.
+- **Dropping a ticket's work over a finding.** A reviewer cannot be judged right by anything but a person or a test, so a ticket with a finding open is handed to a person with its work on the branch.
 - **Turning a fault into a hidden test.** That would be the right end for a real fault, but it needs the agreement lane and the owner, and is a note of its own.
 - **A second model to confirm a fault before it goes back.** It halves the risk of a wrong round at twice the cost. Worth trying only if wrong rounds turn out to be common.
 
@@ -177,7 +182,11 @@ Merging takes the proposed answers unless the pull request says otherwise.
 - `airlock report` says a kind of finding is worth a guideline once it has been fixed on two tickets.
 - Under `send_back: none` nothing reaches a worker, as in 0.7.0.
 - A worker that commits nothing after a fault round has its attempt delivered when nothing else is open, with the fault under "Disputed".
-- When the attempts or money run out with a fault open, the last attempt that passed the hidden tests is delivered, its files put back in one new commit with no forced push and CI run on it, and the open faults are at the top of the pull request.
+- When the attempts or money run out with a finding open, nothing is delivered: the ticket is handed back as a draft with the open findings at the top.
+- When no attempt after a finding passes, the same, and no earlier version is put back.
+- When the review of a repair could not be done, the same.
+- When only findings below `send_back` are left, the attempt is delivered with them listed.
+- After feedback, a ticket with a finding open stays a draft until a review finds nothing open.
 - A file over the size limit sends the worker round until it is within it, or the limits run out.
 - No round is started when no attempt, or too little money, is left.
 - A size breach and a fault on the same attempt go back in one round.
