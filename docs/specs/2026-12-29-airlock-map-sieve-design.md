@@ -1,6 +1,6 @@
 # airlock: a map picks the older tests, before the checker
 
-Proposed on 29 December 2026, after a free spike that Andy asked for. **Approved when merged**, as [What merging approves](#what-merging-approves) says: the plan and three choices, not a paid run and not a build.
+Proposed on 29 December 2026, after a free spike that Andy asked for. **Approved when merged**, as [What merging approves](#what-merging-approves) says: the plan and three choices, not a paid run and not a build. **Not being built:** its trial failed twice, as [What the trial showed](#what-the-trial-showed-29-december) says. Marks by whoever writes the change are tried next, as a report only.
 
 After an edit to the specification, airlock asks a cheap model, the *checker*, which older tests the edit could alter. It shows the checker every older test, so the bill grows with the product. This note puts a sieve in front. A map of which code each test uses picks the tests the edit could reach, and the checker looks only at those.
 
@@ -115,12 +115,53 @@ One missed answer stops it. We look at why before anything else is paid for.
 
 Draft 37 is no test of the map. It adds a feature that older games do not have, and I already know that the answers it changes are those for new games.
 
+### What the trial showed (29 December)
+
+**It did not pass.** The marker missed nothing, but it marked too much for the sieve to save anything. All 19 versions were run, not only the 11 above, because the money allowed it and the newer versions were needed for a fair second check. It cost $5.43.
+
+| Check | Passes when | Result |
+|---|---|---|
+| Changed answers the map did not pick | None | None of 1,025. In 12 versions every test was picked, so a miss was impossible there |
+| Tests picked | Under half, for at least half of the versions | **Failed.** Under half in 2 of 19. 35,858 of 38,057 tests in all (94%) |
+| The marker's cost | Under $1.50 a version | $0.06 to $0.68, $0.29 on average |
+
+- **Where a version changed numbers in old rules, it did about as well as the spike.** Drafts 15, 17, 19, 20 and 23 picked 46% to 82%, and missed none of their 881 changed answers.
+- **Where a version added a feature, it picked nearly everything.** It marked the places a new feature joins, such as the code that reads the game file, and nearly every test uses those.
+- **So the spike's good result came partly from its author.** Those marks picked 15,153 tests (40%). They left out places where a new feature joins, on the judgement that older tests do not have the feature.
+
+### The second try (29 December)
+
+Andy approved one more try, at most $8, with the sieve dropped if it failed. The marker was also told that older tests cannot hold anything the change adds, so a feature that only happens for something new touches no older test. Nothing else changed but the cost stops. **It did not pass either.** It cost $4.26 for the same 19 versions.
+
+| | First try | Second try |
+|---|---|---|
+| Changed answers the map did not pick | None of 1,025 | None of 1,025 |
+| Tests picked | 35,858 of 38,057 (94.2%) | 35,698 of 38,057 (93.8%) |
+| Versions under half | 2 of 19 | 2 of 19 |
+| Average cost | $0.29 a version | $0.22 a version |
+
+- **The added fact changed little.** 15 of the 19 versions picked exactly as many tests as before.
+- **It picked 99% or 100% in the seven versions where no older answer had changed.**
+- **Tests of refused inputs are not the main cause.** Scored again as if the marker had left them out, it still picks 91%.
+- This try was less blind than the first: it used the same versions, and its added fact came from the first try's result.
+
+**The sieve with a model for a marker is dropped.** airlock keeps its checkers and its random sample as they are. The idea works on paper, since marks by someone who knows the game picked 40% and missed nothing, but a model that does not know the product marks too widely.
+
+### What is tried next: marks by whoever writes the change
+
+Andy agreed this on 29 December. On the game's next version, the Claude session that writes the rule change also writes its marks, since it knows the change best. **It is a report only.** No test is skipped, airlock is told nothing about it, and there is no paid run. The steps are in `factory/lights-out/README.md`, and `factory/lights-out/tools/marks.mjs` does the counting.
+
+- The marks are committed before the agreement run, so they cannot be fitted to its result.
+- Afterwards they are held against the answers that really changed. The pass marks are the same: none missed, and under half of the tests picked.
+- The checkers and readers stay as they are, and know nothing of the marks. The session that writes a rule must not be the only one to say what it touches.
+- After two versions Andy decides whether airlock gets the sieve, with these marks in place of the marker's. One missed answer ends it.
+
 ## Turned down
 
 - **The map in place of the checker.** It would have read 11,854 tests where airlock read 7,520.
 - **"Only when" conditions.** They missed 15 changed answers.
 - **Leaving a reworded sentence unmarked.** See the correction above.
-- **The owner writes the marks by hand.** It would be one more step to forget, and it asks the owner to know the code.
+- **Andy writes the marks by hand.** It would be one more step to forget, and it asks the owner to know the code.
 - **Labels in the specification as the only map.** They are still worth having. But by shared names, a rule that changes `cash` reaches 2,696 tests where the trace reaches 67.
 
 ## Limits
