@@ -1487,10 +1487,16 @@ airlock finding.
 - **An event comes back exactly five days after it landed.** The day it lands does not count as one of the five.
 - **A headline shortened** to five words: "Thank you from the shop".
 - **`new` with a kind gives the new members**, so every new game on the page plays draft 38. Games kept from before play on as they were.
-- **Five tickets, one after another**, not side by side: the events use the news and the end of the day that the ticket before them changes. The first gives new games an empty bag that nothing looks at until the second, so that the 23 older inputs that make a game with a kind change once.
+- **Six tickets, one after another**, not side by side: the events use the news and the end of the day that the ticket before them changes. The first gives new games an empty bag that nothing looks at until the second, so that the 23 older inputs that make a game with a kind change once.
 
-**The inputs**: chunks 71 to 77, 512 inputs. The answer format grew and lost nothing; it is committed before any chunk is agreed on it. Chunks 71 to 73 hold no `bag`, so the first ticket can be tested alone; chunk 74 lands none of the ten decisions.
+**Added at midday: the rival asks again** (SPEC 5.39, SCREEN A27, B20, C52, AC-115, AC-116). From play: "if an offer to buy the company is rejected then another offer never comes in and then it eventually goes bust". Both halves were looked at. An offer comes once in a company: true. The refusal is what sinks it: not so; without the copying that follows, as many went bust in the simulator. A long game gets harder, and after a refusal the only good ending left was twenty lights-out days in a row. Asked, the answer was: the rival comes back about every 30 days, and the price moves with how well the company has kept up.
 
-**Marks for the map**: two files, one for the events and one for the AI, written before the agreement run. By the rule for marks, both changes touch only games that have the new members, and no older input has them. So both files mark only the making of a new game, and the refused inputs: about 15 in 100 of the older tests. What to look at afterwards is how many older tests the checkers list against that.
+- **The first offer pays what it did**, 90 dollars a customer. One that comes back pays 120 to a company level with the rival, down to 60. In the simulator a first company does better by waiting about half of the time, and a later one mostly worse, but it has a way out. The other reading, a price that follows the last one, would let the sum run away in a long game.
+- **It shares its draw with the other big moments**, so it comes at 30 days or a few more, never to the day.
+- **A second refusal copies nothing more**: the rival gains no faster than after the first.
+
+**The inputs**: chunks 71 to 78, 581 inputs. The answer format grew and lost nothing; it is committed before any chunk is agreed on it. Chunks 71 to 73 hold no `bag`, so the first ticket can be tested alone; chunk 74 lands none of the ten decisions.
+
+**Marks for the map**: three files, for the events, the AI and the offer, written before the agreement run. By the rule for marks, all three changes touch only games that have the new members, and no older input has them. So all three mark only the making of a new game, and the refused inputs: about 15 in 100 of the older tests. What to look at afterwards is how many older tests the checkers list against that.
 
 **Left out on purpose**: the tidying of older sentences in the specification (the sign of `users` in two tables, a breach's bill of 0 against `owed`, 2200 against 5000 in the introduction, "eighteen things" in 5.3, `level` on an applicant's card, the example in A9, four case titles). Rewording an older rule has every older answer it touches read again, and draft 36 showed what that costs.
