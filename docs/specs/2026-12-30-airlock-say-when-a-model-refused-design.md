@@ -1,6 +1,6 @@
 # airlock: say when a model refused the work
 
-Proposed on 30 December 2026, from [floyda/airlock#83](https://github.com/floyda/airlock/issues/83). **Not yet approved.** It records a reason the host can already see and shows it to the owner. Nothing new crosses to a worker: a refused worker is told nothing it was not told before.
+Proposed on 30 December 2026, from [floyda/airlock#83](https://github.com/floyda/airlock/issues/83). **Not yet approved.** It records a reason the host can already see and shows it to the owner. Nothing new crosses to a worker: a refused worker is told nothing it was not told before. A refused review now stops the ticket rather than letting it through unreviewed.
 
 ## Why
 
@@ -29,9 +29,11 @@ The exact fields are to be read from the rehearsal's trajectory on the Mac befor
 | Ticket worker | no commit; the loop goes on, then `stuck` | new fault `model_refused`: the run stops, as for `usage_limit`, because a fresh attempt would meet the same refusal |
 | Reader (agreement) | no answer file, so its cases are undecided | the chunk is handed back with reason `refused`, and the explainer is not run |
 | Recheck's checker, explainer, lessons drafter | ends with nothing written | its stage records `refused` instead of its "nothing written" reason |
-| Reviewer | `nothing_written` | `refused`: "the model declined to review this" |
+| Reviewer | `nothing_written`, and the ticket goes on unreviewed | new fault `review_refused`: the ticket stops and is handed back to the owner, "the model declined to review this". Nothing is delivered unreviewed |
 
 In each case the words are airlock's, never the model's.
+
+**A refused review stops the ticket** (Andy, 30 December: "why would just ignore a review … surely the reviews are still just as important"). Since the note of 30 December on the reviewer's faults, a review is part of what "passed" means, so a ticket whose reviewer declined has not passed. It is not delivered. The run stops with `review_refused`, the attempt that passed everything else is kept on its branch, and the owner chooses: another reviewer model in the lane file and `airlock run` again, or `airlock feedback` to say what to do. This is only for a refusal. A reviewer that fails for any other reason (its sandbox, its money, its time) is out of this note and stays as it is today.
 
 ### 3. The owner sees it
 
@@ -47,6 +49,8 @@ Nothing new. A refused saboteur, reader or reviewer reaches no worker. A ticket 
 
 1. **Should a refused ticket worker stop the run?** Proposed: yes, as a usage limit does, so money is not spent asking again. The other choice is one more attempt, then stop.
 
+Settled by Andy on 30 December: a refused review stops the ticket and hands it back; it is never delivered unreviewed.
+
 Merging takes the proposed answer unless the pull request says otherwise.
 
 ## Left out
@@ -61,6 +65,7 @@ Merging takes the proposed answer unless the pull request says otherwise.
 - A declined call that the model later got past is not a refusal.
 - A ticket worker whose last call was declined stops the run with fault `model_refused`.
 - A refused reader hands the chunk back with reason `refused`, and no explainer runs.
-- A refused reviewer records `refused`, and the ticket goes on as before.
+- A refused reviewer stops the ticket with `review_refused`, hands it back to the owner and delivers nothing.
+- The attempt that passed everything but the review is kept on its branch after a refused review.
 - The report and the dashboard show the fixed words and never the model's own.
 - The refusal is read from fields only: a worker's reply that merely says "I can't help with that" is not a refusal.
