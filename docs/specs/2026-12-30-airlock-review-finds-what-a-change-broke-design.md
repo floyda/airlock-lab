@@ -91,6 +91,26 @@ T-056 is one fault, and the new words were written with it in mind. So passing s
 
 Until then airlock is not updated on a machine whose lane has `quality.review`, or that lane says `send_back: none`: the built loop could send a worker to do a later ticket's work.
 
+## What the second trial showed
+
+Run on 30 December 2026 on airlock PR 89, for $3.67.
+
+| What | Result | Cost |
+|---|---|---|
+| T-056's change, first wording | Stopped at its $0.50 cap, nothing reported | $0.51 |
+| T-056's change, told to check the callers first and by searching, twice | Found the fault once, as a high `fault` with its cause; missed it once | $0.35, $0.31 |
+| T-056's change, told also to write down a list of what it checked, three times | Found it once, missed it twice | $0.51, $0.52, $0.53 |
+| The whole project | Missed the fault. Reported T-058's words once, as `care` and not as a fault | $0.60 |
+| Toy drill | Stopped partway, then run again: the fault went back and came back fixed | $0.07, $0.28 |
+
+- **The bar was not met.** Two of three readings were to find the fault; two of the last five did.
+- The readings that missed it stopped at the first caller. `officePays` is called by `newJobPay`, which hands on the stand-in game it was given, and nobody asked who calls `newJobPay`. The wording now says that such a function's callers count too. That last wording has not been tried with a model.
+- The written list cost half as much again and helped nothing: it was written at the end, as a summary. It was taken out.
+- The drill's pull request did not say that the fault had been put right, because a low note had the same file and question. That is mended, with a test.
+- Whether the host accepts a `cause` from the whole reading was not seen with a real model, since that reading reported no fault. Tests cover it.
+
+So the loop does what it should with what the reviewer finds, and the reviewer does not find everything.
+
 ## Questions for Andy
 
 1. **May a fault that a ticket caused in another file cross to the worker**, when the host has checked that its `cause` is a line the ticket changed? Proposed: yes. This is the agreement the rules ask for.
