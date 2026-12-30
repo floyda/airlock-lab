@@ -3,7 +3,7 @@ sets it out ("How we would know it works"). Run it with the airlock that is on t
 
     uv run --project <airlock> python trial.py setup <folder> --game <lights-out> --spec <lights-out-spec> --toy <airlock>/examples/toy
     uv run --project <airlock> python trial.py read whole <folder>     # at most $1.50
-    uv run --project <airlock> python trial.py read change <folder>    # at most $0.50
+    uv run --project <airlock> python trial.py read change <folder>    # at most $0.75
     uv run --project <airlock> airlock stubs --lanes <folder>/toy/lanes.yaml --lane toy    # no model
     uv run --project <airlock> python trial.py toy <folder> [--drill]  # at most $1.25
 
@@ -39,7 +39,7 @@ lanes:
     web_search: false
     quality:
       guidelines: docs/guidelines.md
-      review: {{model: claude-opus-5-5, usd: 0.50, whole_every: 5, whole_usd: 1.50}}
+      review: {{model: claude-opus-5-5, usd: 0.75, whole_every: 5, whole_usd: 1.50}}
     credential: {CREDENTIAL}
     budgets:    {{iterations: 2, ticket_usd: 3.00, stage_minutes: 45, cap: meter, hard_usd: 3.00}}
     graph:      default
