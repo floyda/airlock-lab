@@ -110,3 +110,6 @@ them. Nothing is skipped because of them, and no reader, checker or worker is to
 3. **Commit the marks before the run starts**, and do not change them afterwards.
 4. Once the new answers are merged, run the same line with the new holdouts commit at the end. Write in `log.md` how many
    were picked, how many answers changed and how many of those the marks missed. Tell Andy.
+5. **After the second of the two drafts, put the decision to Andy**, with both drafts' counts: build the sieve in airlock
+   on these marks, or remove this section and `tools/marks.mjs`. Do it before a third draft is agreed. If the marks miss
+   an answer in the first draft, ask then.
