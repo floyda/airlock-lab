@@ -1588,3 +1588,5 @@ airlock finding.
 - **For airlock**: say when another criterion's tests caught an escaped break.
 
 **The lane's limits are back** at $5 a ticket and $0.75 a review. `pipelines: ignore` stays until GitHub starts jobs again.
+
+**New limits for the game's tickets**, from airlock PR 90, as agreed in [the design note](../../docs/specs/2026-12-31-airlock-keep-work-over-budget-design.md). A ticket that nears $5 now sends one message and goes on, to $25 at most, with up to 12 attempts. Three attempts that bring it no further end it. The review's and the saboteurs' caps go up by themselves too, to five times their setting. Work that a limit cuts short comes back as a tested draft, and `airlock resume RUN --usd N` carries it on. Tried on the toy for $0.91; no ticket of the game has run with it yet.
