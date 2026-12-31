@@ -1576,3 +1576,15 @@ airlock finding.
 - **The owner chose one more round** over merging it as it is: about $1.40, within the $7. It puts right "as AIs change" and adds the panel to the test that a game with `spend` never speaks of models.
 - **The review's cap is back at $1.25**, which the owner had allowed for these two tickets. I was wrong to lower it to $0.85: three of today's seven reviews were stopped by the estimate below their cap.
 - **Browser tests by hand**: 80 of 80 on both versions, 00e746c and 83c47a3.
+
+**T-067's third round** cost $0.82 ($0.13 for the worker, $0.69 for the review). The review finished, found no fault and left five notes, one of medium risk: the number of the flat-out pace is typed into the page. airlock held the ticket again, $0.15 short of one more round, so it is a handed-back ticket: $5.77 of $7, three attempts, all 111 criteria met. The browser tests passed by hand on it, 80 of 80.
+
+**The saboteurs were run by hand** on T-067's last version (0232dad), which holds T-066's work too, since the owner asked whether that could be done. A small script on the Mac called airlock's own stage, with the lane's model, words, cap and sandboxes, on copies and with a ledger of its own. Four criteria were drawn, two from each ticket's, for $0.30.
+
+- **AC-109, escaped, a real gap in the hidden tests**: when the bag of surprises is emptied, the one that came last may not come again at once. With that rule taken out all 4,629 hidden tests still pass. Five of them empty the bag, and in each the draw falls the same way with and without the last one. **The next draft needs a case where it does not.** The code is right.
+- **AC-111, caught**.
+- **AC-115, escaped by airlock's count and caught in fact**: three tests of AC-116 failed. airlock looks only at the criterion that the saboteur was given.
+- **AC-108, escaped, and no break at all**: a runaway costs nothing or at least $240, so "more than 1" is the same as "more than 0".
+- **For airlock**: say when another criterion's tests caught an escaped break.
+
+**The lane's limits are back** at $5 a ticket and $0.75 a review. `pipelines: ignore` stays until GitHub starts jobs again.
