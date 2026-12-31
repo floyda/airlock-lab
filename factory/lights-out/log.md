@@ -1518,3 +1518,8 @@ airlock finding.
 - **T-061 to T-065 now say it**: never keep something from the player for want of words, and `game/cards.ts` may get the few lines it needs. `lessons.md` has it too.
 - **AC-105 to AC-108 are in T-061's gate**, since a ticket that was handed back does not count as delivered and its criteria are not carried. Once T-061 is delivered they are.
 - **For airlock**: an agreement run is refused while a ticket's gate names criteria whose tests that very run would write; and a ticket that ends on a disputed finding is written down as `attempts_exhausted`, which is not what happened.
+
+**T-061**: $3.21, 54 minutes, three attempts, all 105 criteria met. The reviewer sent six findings back and the worker mended them all. The two that mattered: it had built the whole of T-062 and T-063 as well, and it had typed prices into the words of the cards.
+
+- **The browser tests failed on GitHub**, for the bank and for office software: the first event of the test's company is now a new one, with no source on the page (T-065) and no outcome (T-062). Those tests run on a pull request only, so no worker sees them. I had the test look for an event that has its source (lights-out PR 123): it tests what it did, and the new events join it when T-065 gives them theirs. The other reading, to merge with the failure and mend it at the end, would have hidden any other failure until then.
+- **Saboteurs**: one of two caught. The one that got away: a `spend` card answered with another choice while the free AI of `trial` runs should end the trial, and no hidden test plays that. The code does it right. A case for the next draft.
