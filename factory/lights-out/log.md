@@ -1595,7 +1595,7 @@ airlock finding.
 
 **The drawn page**, `lights-out` pull request 128, was brought up to that main and played by the owner, who found two things:
 
-- **People stood in the office all night.** When a night began from a closing drawer or card, nobody was told to go to the lift. Fixed, with a browser test for each way a day can end.
+- **People stood in the office all night.** When a night began from a closing drawer or card, nobody was told to go to the lift. Fixed, with browser tests for a day that ends with nothing waiting, with a choice, and with something that just happened.
 - **The new cards looked like a separate thing** beside the decisions and the notices under the top bar. What just happened, how an answer went and what comes back later are now cards in the decision drawer with one answer, "Carry on", ahead of the choices.
 
 Both are in version 0.0.411 (9f5ea58), checked by hand, since GitHub starts no jobs until its billing is put right. It waits for the owner to play and merge it. **No public release before GitHub's own checks, browser tests included, have passed.**
