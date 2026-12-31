@@ -55,7 +55,7 @@ lanes:
       size:   {files: ["src/**", "game/**"], skip: ["**/*.test.ts", "src/sources.ts", "src/browser.ts"], file_lines: 800}   # sources.ts is a table;
                                                               # browser.ts (1,154 lines) cannot be split by a worker: check.sh, which is
                                                               # protected, leaves only that file out of the test coverage
-      review: {model: claude-opus-5-5, usd: 0.85, whole_every: 5, whole_usd: 1.50}   # 0.75 but for T-066 and T-067: see log.md, 31 December
+      review: {model: claude-opus-5-5, usd: 1.25, whole_every: 5, whole_usd: 1.50}   # 0.75 but for T-066 and T-067: see log.md, 31 December
     review:     {max_added_lines: 4000}                      # version 2 rewrites the engine and its tests in one ticket
     credential: {kind: subscription, file: ~/.config/airlock/claude-token}
     budgets:    {iterations: 6, ticket_usd: 7.00, stage_minutes: 45, cap: meter, hard_usd: 7.50}   # pipeline_minutes: 15 goes with `gate`; 5.00 but for T-066 and T-067
