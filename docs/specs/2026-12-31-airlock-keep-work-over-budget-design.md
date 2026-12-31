@@ -1,19 +1,19 @@
-# airlock: a ticket that runs out of money keeps its work
+# airlock: limits catch a real problem, and never cost the work
 
 Proposed on 31 December 2026, after ticket T-065 of the worked example. Nothing is built until this note is merged. It adds one fixed sentence that a worker is told, so it needs the owner's agreement by name: see [What crosses](#what-crosses).
 
-Andy, 31 December: "I don't like that the last ticket was finished by hand this kinda defeats the point", and "If it was just a budget thing then work shouldn't have been lost". Later the same day: "Could we have an option to just auto accept limit increases when they get to 80%? This is a subscription token so not governed by costs in the same way as a platform api token". Then: "we need higher limits or a better way of controlling spending", and "burn rate should be over a 2 hour period as shouldn't link it to subscription period", "No 2 hours is for the burn rate", and "this is calculated every 30 seconds". Parts 4b, 4c and 6 were added for these.
+Andy, 31 December: "I don't like that the last ticket was finished by hand this kinda defeats the point", and "If it was just a budget thing then work shouldn't have been lost". Later the same day: "Could we have an option to just auto accept limit increases when they get to 80%? This is a subscription token so not governed by costs in the same way as a platform api token". Then: "we need higher limits or a better way of controlling spending", and "burn rate should be over a 2 hour period as shouldn't link it to subscription period", "No 2 hours is for the burn rate", and "this is calculated every 30 seconds". Last: "I only want to catch real issues not prevent work from completing". Part 4 is written for these.
 
 ## In short
 
-When a worker reaches the ticket's limit, airlock today deletes its sandbox with everything in it, commits included. Proposed:
+The aim is to catch real issues, and not to prevent work from completing. So:
 
-1. **Take the work out first**, committed or not, then delete the sandbox.
-2. **Test it and hand it back** as a draft pull request. This costs no model money.
-3. **Carry it on through airlock** when the owner allows more: `airlock resume RUN --usd N`. No hand finish.
-4. **At 80%, warn, or raise the limit by itself.** A lane may say `auto_raise: true`. Its limits then go up in steps, never past the lane's `hard_usd`.
-5. **Watch the burn rate**: how fast all lanes together are spending, in dollars an hour, measured over the last two hours and worked out again every 30 seconds. Going too fast pauses new work, and loses nothing.
-6. **Count better before stopping.** Today airlock can stop a session for money it has not spent. It asks the meter first.
+1. **A ticket is ended when it has stopped getting anywhere**, judged from what its attempts achieved. Not for being fast, and not for passing the cost we guessed.
+2. **Cost and speed tell the owner, and stop nothing.** With `auto_raise` on, coming near `ticket_usd` is a message. So is a high burn rate, measured over the last two hours and worked out every 30 seconds.
+3. **One high ceiling stays**, `hard_usd`, for the case nobody foresaw.
+4. **Whatever ends a ticket, its work is kept**: taken out of the sandbox, tested, and handed back as a draft. Today it is deleted, commits included.
+5. **It is carried on through airlock**, `airlock resume RUN --usd N`. No hand finish.
+6. **airlock counts better.** Today it can stop a session for money it has not spent.
 
 ## Why the work was lost
 
@@ -47,20 +47,21 @@ What is already safe: commits from **earlier** attempts. They are on the host by
 
 | | Today | With this note |
 |---|---|---|
-| At $4.00 | nothing | A notification: 80% spent, and the command that allows more. With `auto_raise`, the limit becomes $7.50 and the worker carries on |
-| At the limit, if it is still reached | sandbox deleted | worker stopped, work taken out, then sandbox deleted |
+| At $4.00 | nothing | A message: 80% of the $5 expected is spent. The worker may go on, up to $25 |
+| At $5.00 | sandbox deleted, all lost | nothing: the worker carries on |
+| If it had reached the ceiling, $25 | - | worker stopped, work taken out, then sandbox deleted |
 | On the branch | no branch | the leftovers as the worker committed them, then one commit "Unfinished work" |
 | Tested | no | yes, by the hidden tests, for no model money |
 | What the owner gets | "failed: over_budget" | a draft pull request: what is done, which criteria are met, and how to carry on |
-| To finish it | rebuild from the run's record, then by hand | `airlock resume T-065-1 --usd 7.50`: a fresh worker goes on from the branch, and the reviewer and saboteurs run as usual |
+| To finish it then | rebuild from the run's record, then by hand | `airlock resume T-065-1 --usd N`: a fresh worker goes on from the branch, and the reviewer and saboteurs run as usual |
 
-The run's record shows the work was one check short of passing the project's own checks, with the tests for the new words still to write. Whether $2.50 would have been enough is a guess. If not, the work would have been kept again.
+The run's record shows the work was one check short of passing the project's own checks, with the tests for the new words still to write. So it would most likely have finished a little past $5, which is a guess.
 
 ## What it does
 
 ### 1. Take the work out, then delete the sandbox
 
-When the limit is reached:
+When a worker is stopped for money:
 
 1. **The worker is ended**, as at a time limit: its process and all it started.
 2. **What it had not committed is committed in the sandbox**, by the sandbox's own git, as one commit on top of the worker's. The message is fixed: "Unfinished work". Files the project ignores are left out, and the project's hooks are not run. With nothing uncommitted there is no such commit.
@@ -93,78 +94,100 @@ The same is done when the meter refuses the worker at `hard_usd`.
 
 If the work needs more than `hard_usd`, the owner raises that in the lane file, or splits what is left into new tickets.
 
-### 4a. Warn at 80%
+### 4. What ends a ticket, and what only tells
 
-`limit_near` and `airlock allow RUN --usd N` exist for agreement runs. Both are opened to tickets, with the same rules: only ever upwards, never above `hard_usd`, for that run alone. If nobody answers, the limit works as above. Nothing waits.
+| What airlock sees | What it does |
+|---|---|
+| The ticket reaches 80% of `ticket_usd`, with `auto_raise` on | tells the owner, and goes on |
+| All lanes together burn faster than the lane owner's figure | tells the owner, and goes on |
+| Three attempts in a row without progress, on every lane | ends the ticket, keeps the work, hands it back with what it saw |
+| `iterations`, `stage_minutes` | as today, but set high: guards, not plans |
+| `hard_usd` | ends the ticket, keeps the work |
 
-### 4b. Raise the limit by itself
+### 4a. How progress is judged
 
-A new optional setting, off unless a lane has it:
+**By the host, from what is already in the ledger. No model is asked, and nothing of it is told to a worker.** Each attempt is compared with the best one so far in its round. The steps, from low to high:
+
+| Step reached | What is counted on that step |
+|---|---|
+| 1. It does not build | - |
+| 2. It builds, and hidden tests fail | failing checks |
+| 3. Every criterion is met, and the project's CI fails | failing jobs |
+| 4. CI passes, and a file is too long or the reviewer sent findings back | what was sent back and is not yet put right |
+| 5. Nothing is left: it is delivered | - |
+
+**An attempt has made progress when** it reaches a higher step than the best so far, or the same step with less left. On step 4 it is also progress when everything sent back last time was put right, though the reviewer then found something new.
+
+**It has not, whatever else is true, when:**
+
+- it made no new commit;
+- its files are the same as those of an earlier attempt: the work has gone in a circle;
+- a finding comes back that had been put right: the same file and the same question, as `raised.py` compares them today.
+
+**After three attempts in a row without progress the ticket ends as `stuck`.** The two attempts in a row without a commit that end a run today stay as they are. One bad attempt, or two, costs nothing: a repair often breaks something before it mends it.
+
+The draft pull request says what was seen, in fixed words: "Three attempts brought it no further. The best was attempt 4: every criterion met, one finding open. The same finding came back in attempts 5 and 7."
+
+**Inside one attempt** progress cannot be judged this way: nothing is tested until the worker finishes. A worker that goes round in circles there is ended by `stage_minutes`, its commits are kept as today, and the attempt is judged like any other.
+
+**Against the game's tickets of 30 December**, by what the log says of them:
+
+| Ticket | What happened | With this rule |
+|---|---|---|
+| T-061, T-062, T-063 | two or three attempts, and each time what was sent back was mended | never ended |
+| T-064 | seven attempts, a move done and undone, handed back once | likely handed back sooner, as a circle |
+| T-065 | one attempt, one check from the end | never ended, and it could finish |
+
+T-064 met every criterion from its first attempt. What went round was a move that the ticket itself had asked for and that could not work. It passed once a person told the worker to undo it, so an earlier hand-back is what it needed.
+
+The log does not give every attempt, so this is a reading and not a trial. The first step of the build runs the rule over the recorded ledgers, which is free. It must end no ticket whose next attempts did get further. If it does, the number three is raised before anything is switched on.
+
+### 4b. The ticket's cost
 
 ```yaml
-budgets: {ticket_usd: 5.00, hard_usd: 10.00, cap: meter, auto_raise: true}
+budgets: {iterations: 12, ticket_usd: 5.00, hard_usd: 25.00, cap: meter, auto_raise: true}
 ```
 
-**The ticket's limit.** When a run has spent 80% of its limit, airlock raises the limit by half of `ticket_usd`, and again at 80% of the new one, until it reaches `hard_usd`. With the figures above:
+`auto_raise` is a new optional setting, off unless a lane has it. With it:
 
-| Spent | The limit becomes |
-|---|---|
-| $4.00 | $7.50 |
-| $6.00 | $10.00, the ceiling |
-| $10.00 | the worker is stopped, and its work is kept as in 1 to 3 |
+- **`ticket_usd` is what a ticket is expected to cost.** At 80% of it, airlock accepts the raise by itself, up to `hard_usd`, tells the owner once, and carries on.
+- **`hard_usd` is the ceiling**, for all of a ticket's rounds together. The meter refuses every call past it, whatever airlock's own count says. A ticket that costs five times what was expected is worth a look. Its work is kept, so stopping there loses nothing.
+- **The reviewer's and the saboteurs' own caps** (`quality.review.usd`, `whole_usd`, `sabotage.usd`) work the same way: at 80% they go up to five times what the lane says, and never past the ticket's ceiling. A review is then not cut off while it writes its findings.
+- **An agreement run** may have the setting too, for the run's own limit.
 
-**The reviewer's and the saboteurs' own limits.** Each of these sessions has a small cap of its own (`quality.review.usd`, `whole_usd`, `sabotage.usd`), and today's stopped review was one of them. With `auto_raise` such a cap goes up in the same way, by half at 80%, to at most twice what the lane says. It never goes past what is left of the ticket's ceiling. A review of $0.75 may so reach $1.50.
+Every raise is in the ledger, in the report and in the pull request, so a ticket that was too large is still seen.
 
-**Agreement runs** may have the setting too, for the run's limit. The caps of a checker and of the explainer stay as they are.
-
-**What bounds it:**
-
-- **`hard_usd` is the ceiling, for all of a ticket's rounds together.** On a `cap: meter` lane the meter refuses every call past it, whatever airlock's own count says. It is fixed when the sandbox is made, so nothing raises it while a ticket runs. Left out, it is one and a half times `ticket_usd`.
-- **The burn rate** (4c) and **the meter's daily limit** hold for all lanes together.
-- **Attempts and minutes** stay: `iterations` and `stage_minutes` end a worker that goes round in circles, whatever money is left.
-- **The subscription's usage window** is what a long run really uses up. A ticket that goes on for longer leaves less of it for the next one, and for the owner's own work.
-
-**Nothing is raised in silence.** Each raise is in the ledger, sends the 80% notification with the old limit, the new one and the ceiling, and is a line in the report and the pull request. So a ticket that was too large is still seen.
-
-**Why not just a higher `ticket_usd`?** It would stop at the same place. The difference is that the lane keeps saying what a ticket should cost, and the owner hears when one costs more.
-
-**An API key** is billed for each call. `airlock check` allows the setting there, and adds a note that raises on that lane spend real money up to `hard_usd` for a ticket.
+Without `auto_raise` a ticket stops at `ticket_usd` as now, but keeps its work. It then gets the notification at 80% and `airlock allow RUN --usd N`, which only agreement runs have today. A lane with an API key, which is billed for each call, may well want that. `airlock check` notes `auto_raise` on such a lane.
 
 ### 4c. The burn rate
 
-**One limit on how fast everything spends**, all lanes and tickets together, in dollars an hour. It is meant to be the main control. A ticket's own limit is then only a guard for one that has gone wrong.
+**How fast all lanes together are spending**, in dollars an hour. It tells the owner, and stops nothing.
 
 ```
-airlock meter limit --burn-rate 20     # dollars an hour; none takes it off
+airlock meter limit --burn-rate 40     # dollars an hour; none takes it off
 ```
 
-- **It is a speed, not a budget.** The burn rate is what was spent in the last two hours, divided by two. Two hours is only how far back it looks: long enough that a short burst does not trip it. No allowance is handed out for two hours, and nothing resets at the end of them. Quiet time counts, so the rate falls as soon as less is spent.
-- **It is worked out again every 30 seconds**, while sessions work and while airlock is paused. That is how often airlock looks at the meter today (`TICK_S` in `watchdog.py`), so it costs nothing more. The dashboard and `airlock meter status` show the latest figure.
-- **It follows no other clock**: not the subscription's five-hour window, and not the calendar day.
-- **It pauses, and never stops a session.** When the rate reaches the limit, the owner is told at once, and airlock starts no new session that costs money. It says when it expects to go on, and goes on by itself at the first 30-second look that finds the rate under the limit.
-- **Nothing is lost.** A session at work is left to finish, so its work is collected as usual. The rate can go over the limit by what the sessions already at work still spend, and each of those has its own limit. When the pause comes in the middle of a ticket its sandbox is closed, and a fresh worker goes on from the branch.
-- **A pause is not a failure.** It uses up no attempt. `airlock stop` ends it, and `airlock resume` carries the run on.
-- **It needs the meter**, the one place that sees every lane. Today the meter keeps only a total for each day (`spend` in `meter/store.py`), so it must also keep when each amount was booked. `airlock check` says that a `cap: engine` lane is outside the limit. The owner's own use of Claude is outside it too: the meter does not see it.
+- **It is what was spent in the last two hours, divided by two**, worked out again every 30 seconds. That is how often airlock looks at the meter today (`TICK_S` in `watchdog.py`). Two hours is only how far back it looks: no allowance is handed out, and nothing resets.
+- **When it goes over the figure, one message** says how fast, which runs, and how each is getting on: its attempt, and whether the last one made progress. The next message comes only after the rate has been back under the figure.
+- **The dashboard and `airlock meter status`** always show it.
+- **It needs the meter**, the one place that sees every lane. Today the meter keeps only a total for each day (`spend` in `meter/store.py`), so it must also keep when each amount was booked. The owner's own use of Claude is not in it.
 
-**The figure.** From the game's log of 30 December:
+**Why it may not stop anything.** Speed does not show trouble. T-064 went round in circles at about 5 cents a minute, the slowest of the six tickets. T-065 did good work at about 24 cents, the fastest. A rule that needs both, fast and without progress, would have let T-064 go on.
+
+**The figure.** From 30 December:
 
 | Work | Spent | Time | Burn rate |
 |---|---|---|---|
 | The agreement run | $65.49 | 2 h 14 min | about $29 an hour |
 | The six tickets, one after another | $21.22 | 3 h 58 min | about $5 an hour |
-| T-065, the fastest of them | $4.94 | 21 min | about $14 an hour |
 
-| Limit | Tickets | An agreement run like that one takes |
-|---|---|---|
-| $12.50 an hour | paused only if T-065's pace went on for most of two hours | about 4 h 30 min |
-| **$20 an hour, proposed** | not paused at these paces | about 2 h 50 min |
-| $30 an hour | not paused at these paces | no longer than now |
+Worked out from the recorded sessions, the highest two-hour rate of that night was about $33 an hour, just as the agreement run ended.
 
-The last column takes the spending as even, which it is not quite. Tickets that start straight after an agreement run may wait first, until its spending has dropped out of the last two hours. The figure is one command to change, at any time.
+Proposed: **$40 an hour**, above everything that night, so that a message means something unusual.
 
-**Why not a burn rate for each ticket?** It would stop the wrong ones. T-064 went back and forth for seven attempts at about 5 cents a minute, the slowest of the six. T-065 was doing good work at about 24 cents, the fastest. What shows a ticket in trouble is its attempts and its total, and those limits stay.
+The game's operator read the subscription's figures from the recorded sessions: a five-hour window holds roughly $125 to $135 at the meter's prices, an estimate from two evenings. So at $40 an hour it would be full in a little over three hours.
 
-**When the subscription's own window runs out all the same**, the model stops answering. That is the usage limit in the next part: the work is kept, and `airlock run` tries again every half hour, as it does now.
+**When the subscription's own window runs out**, the model stops answering. That is no fault of the ticket: the work is kept, as the next part says, and `airlock run` tries again every half hour, as it does now.
 
 ### 5. The other limits
 
@@ -191,22 +214,25 @@ The first alone is likely to have saved today's review, since most of the gap wa
 
 It does not mention money. With it goes what any worker is told after a failed attempt: the criteria met, the counts, or the build failure. Nothing the earlier worker said is passed on, and nothing of a hidden test. The branch is the ticket's own work, which a fresh worker is given today after any attempt.
 
-**To the owner:** the fixed lines in the draft pull request and the notification at 80%, in figures and airlock's own words.
+**To the owner:** the fixed lines in the draft pull request and the messages of part 4, in figures and airlock's own words.
 
 ## Questions for Andy
 
 1. **May the worker be told that sentence?** Proposed: yes. Without it, a worker would find a half-done change and take it for finished.
 2. **Should the usage limit and the daily limit keep the work too?** Proposed: yes. It is the same loss and nearly the same code.
-3. **How far may `auto_raise` go?** Andy asked for the option on 31 December. Proposed: to `hard_usd`, in steps of half of `ticket_usd`, and to twice their own cap for the reviewer and the saboteurs. Off in every lane that does not name it.
-4. **Turn it on for the game's tickets once it is built?** Proposed: yes, with `ticket_usd` left at $5 and `hard_usd` raised from $7.50 to $10.
+3. **How many attempts without progress are too many?** Proposed: three in a row, checked against the recorded tickets first.
+4. **Turn `auto_raise` on for the game's tickets once it is built?** Proposed: yes, with `ticket_usd` left at $5, `hard_usd` raised from $7.50 to $25, and `iterations` from 6 to 12, since lack of progress now ends a ticket first.
+
+5. **What burn rate is worth a message?** Andy chose on 31 December to measure it over two hours, every 30 seconds. Proposed: $40 an hour.
+6. **The meter's daily limit** still stops work part way, for all lanes together. Proposed: leave it where Andy set it, since the work is now kept and carried on the next day.
 
 Merging takes the proposed answers unless the pull request says otherwise.
-
-5. **What burn rate is too fast?** Andy chose on 31 December to measure it over two hours, every 30 seconds. Proposed: $20 an hour. The daily limit stays where it is set.
 
 ## Left out
 
 - **Asking a worker near its limit to finish up.** A worker that is running cannot be told anything today, and making that possible is a larger change.
+- **Pausing or stopping for speed.** An earlier version of this note paused new work above a burn rate. It would have held up the agreement run of 30 December, which had nothing wrong with it.
+- **A model that judges progress.** It would cost money at each attempt and could be wrong; what the tests, CI and the reviewer already say is enough to start with.
 - **Tying the pace to the subscription's five-hour window.** Andy turned it down: it does not fit a working day of seven and a half hours.
 - **No ceiling at all.** Even on a subscription a worker that has gone wrong would use up the usage window and hold up every ticket behind it.
 - **Larger tickets.** T-065 was too large, and the game's log says so. A better split is still the first remedy; this note is for when the split was wrong.
@@ -228,16 +254,17 @@ Merging takes the proposed answers unless the pull request says otherwise.
 - `resume --usd` carries the run on from the unfinished commit, in the same pull request, and a pass is reviewed and delivered.
 - It is refused at or below what is spent, above `hard_usd`, on a closed pull request, and on a branch someone else pushed to.
 - `allow` and the 80% notice work for a ticket, and a worker at work uses the raised limit.
-- With `auto_raise`, a worker at 80% has its limit raised and goes on; it is raised again at 80% of the new limit; it never passes `hard_usd`, and at the ceiling the work is kept.
-- Without it, nothing is raised.
-- A reviewer's cap and a saboteur's are raised to at most twice their setting, and never past what is left of the ticket's ceiling.
-- Each raise is in the ledger, the notification, the report and the pull request.
-- At the burn-rate limit no paid session starts, on any lane; one at work finishes and its work is collected; the run goes on by itself once the rate has come down.
-- The rate is worked out every 30 seconds, during a session and during a pause, and the run goes on at the first look that finds it under the limit.
-- The rate is right across midnight and a restart of the meter, and falls while nothing is spent.
-- A short burst that leaves the two-hour average under the limit pauses nothing.
-- A pause uses up no attempt, is told to the owner once with the expected time, and can be ended and resumed.
-- With no burn-rate limit set, nothing is paused.
+- With `auto_raise`, a worker that passes `ticket_usd` goes on, the owner is told once, and nothing passes `hard_usd`; there the work is kept.
+- Without it, a ticket stops at `ticket_usd` and its work is kept.
+- A reviewer's cap and a saboteur's go up to at most five times their setting, and never past the ticket's ceiling.
+- Three attempts in a row without progress end the ticket as `stuck`, with its work on a draft that says what was seen; two do not.
+- Fewer failing checks, a higher step, or everything sent back put right each count as progress and start the count again.
+- An attempt whose files are those of an earlier one is no progress, and neither is one in which a finding that had been put right comes back.
+- The count is the same after a resume, and starts again after feedback.
+- Nothing about progress reaches a worker.
+- The rule, run over the recorded tickets, ends none that went on to get further.
+- The burn rate is worked out every 30 seconds over two hours, is right across midnight and a restart of the meter, and falls while nothing is spent.
+- Going over it sends one message and stops, pauses and delays nothing.
 - `check` notes the setting on a lane with an API key.
 - A session whose estimate passes its limit while the meter's figure and its open call do not is not stopped; when the meter does not answer, it is.
 - The estimate for a session with thinking stays above its real cost, with and without the thinking's text.
@@ -246,4 +273,4 @@ Merging takes the proposed answers unless the pull request says otherwise.
 
 ## How we would know it works
 
-A real toy ticket with a limit too low to finish: it stops, the work is on a draft, and `resume --usd` finishes it with no hand edit. A second one with `auto_raise` passes its first limit and finishes by itself. About $2 together, a guess, and it waits for Andy's word when it is built.
+A real toy ticket with a limit too low to finish: it stops, the work is on a draft, and `resume --usd` finishes it with no hand edit. A second one with `auto_raise` passes its expected cost and finishes by itself. About $2 together, a guess, and it waits for Andy's word when it is built.
