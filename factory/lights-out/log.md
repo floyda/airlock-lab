@@ -1558,3 +1558,8 @@ airlock finding.
 - **The owner chose to go on without GitHub's checks for today.** So the lane is at `pipelines: ignore`, and the graph has no pipeline stage. Hidden tests, review, saboteurs and lessons run as before. What GitHub would have run, `check.sh` and the browser tests, I run by hand on each ticket's work before it is merged.
 - **To put back when GitHub starts jobs again**: `pipelines: gate`, `pipeline_minutes: 15`, `{stage: pipeline}` as the build loop's last stage and `until: {pipeline: passed}`. The browser tests are to be green on GitHub before a release.
 - **For airlock**: a job that GitHub never started has no steps and no log. That is for a person, not for the worker.
+
+**T-066 was handed back a third time**, six cents short of the round it needed, with one medium finding open (a sentence written twice). A round is started only if the last worker's cost and the whole cap of a review are left, so the higher cap for a review made rounds harder to get. The reviews themselves cost $0.50 to $0.63.
+
+- **The review's cap is now $0.85**, between the $0.75 that cut one off and the $1.25 the owner allowed. It lowers a limit, so nobody had to be asked.
+- **I was wrong about `check.sh`**: the lane's build step is `sh check.sh`, so airlock runs it at every attempt, with or without GitHub. Only the browser tests are run by hand. They passed on f9daaeb, 80 of 80.
