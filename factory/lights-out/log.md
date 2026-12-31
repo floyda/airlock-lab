@@ -1525,3 +1525,5 @@ airlock finding.
 - **Saboteurs**: one of two caught. The one that got away: a `spend` card answered with another choice while the free AI of `trial` runs should end the trial, and no hidden test plays that. The code does it right. A case for the next draft.
 
 **T-062**: $3.71, 36 minutes, two attempts, all 108 criteria met, both saboteurs caught. One fault sent back and mended: the reasons for a change of reputation did not know the ten new decisions. The reading of the whole project ($1.08) found nothing high. Its small findings, and those left from T-061, are the first commit of T-063, which works in the same files.
+
+**T-063**: $1.76, 27 minutes, two attempts, all 109 criteria met, its saboteur caught. Sent back for `src/rules.ts`, one line over its limit, and for a sum worked out in a third place. T-064 now begins by moving the numbers of the surprises into a file of their own, since it would have run into the same limit.
