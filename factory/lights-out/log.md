@@ -1590,3 +1590,12 @@ airlock finding.
 **The lane's limits are back** at $5 a ticket and $0.75 a review. `pipelines: ignore` stays until GitHub starts jobs again.
 
 **New limits for the game's tickets**, from airlock PR 90, as agreed in [the design note](../../docs/specs/2026-12-31-airlock-keep-work-over-budget-design.md). A ticket that nears $5 now sends one message and goes on, to $25 at most, with up to 12 attempts. Three attempts that bring it no further end it. The review's and the saboteurs' caps go up by themselves too, to five times their setting. Work that a limit cuts short comes back as a tested draft, and `airlock resume RUN --usd N` carries it on. Tried on the toy for $0.91; no ticket of the game has run with it yet.
+
+**T-067 is merged** (15:28, `lights-out` pull request 132, main 618cd59) on the owner's word, since airlock had held it for $0.15. With T-066 that ends the redo. The whole of draft 38 cost about $99.50 of the $110 allowed.
+
+**The drawn page**, `lights-out` pull request 128, was brought up to that main and played by the owner, who found two things:
+
+- **People stood in the office all night.** When a night began from a closing drawer or card, nobody was told to go to the lift. Fixed, with a browser test for each way a day can end.
+- **The new cards looked like a separate thing** beside the decisions and the notices under the top bar. What just happened, how an answer went and what comes back later are now cards in the decision drawer with one answer, "Carry on", ahead of the choices.
+
+Both are in version 0.0.411 (9f5ea58), checked by hand, since GitHub starts no jobs until its billing is put right. It waits for the owner to play and merge it. **No public release before GitHub's own checks, browser tests included, have passed.**
