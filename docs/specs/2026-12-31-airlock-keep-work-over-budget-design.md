@@ -2,7 +2,7 @@
 
 Proposed on 31 December 2026, after ticket T-065 of the worked example. Nothing is built until this note is merged. It adds one fixed sentence that a worker is told, so it needs the owner's agreement by name: see [What crosses](#what-crosses).
 
-Andy, 31 December: "I don't like that the last ticket was finished by hand this kinda defeats the point", and "If it was just a budget thing then work shouldn't have been lost".
+Andy, 31 December: "I don't like that the last ticket was finished by hand this kinda defeats the point", and "If it was just a budget thing then work shouldn't have been lost". Later the same day: "Could we have an option to just auto accept limit increases when they get to 80%? This is a subscription token so not governed by costs in the same way as a platform api token". Parts 4b and 6 were added for that.
 
 ## In short
 
@@ -11,7 +11,8 @@ When a worker reaches the ticket's limit, airlock today deletes its sandbox with
 1. **Take the work out first**, committed or not, then delete the sandbox.
 2. **Test it and hand it back** as a draft pull request. This costs no model money.
 3. **Carry it on through airlock** when the owner allows more: `airlock resume RUN --usd N`. No hand finish.
-4. **Warn at 80%**, so the owner can allow more before anything is stopped.
+4. **At 80%, warn, or raise the limit by itself.** A lane may say `auto_raise: true`. Its limits then go up in steps, never past the lane's `hard_usd`.
+5. **Count better before stopping.** Today airlock can stop a session for money it has not spent. It asks the meter first.
 
 ## Why the work was lost
 
@@ -45,8 +46,8 @@ What is already safe: commits from **earlier** attempts. They are on the host by
 
 | | Today | With this note |
 |---|---|---|
-| At $4.00 | nothing | A notification: 80% spent, and the command that allows more |
-| At the limit | sandbox deleted | worker stopped, work taken out, then sandbox deleted |
+| At $4.00 | nothing | A notification: 80% spent, and the command that allows more. With `auto_raise`, the limit becomes $7.50 and the worker carries on |
+| At the limit, if it is still reached | sandbox deleted | worker stopped, work taken out, then sandbox deleted |
 | On the branch | no branch | the leftovers as the worker committed them, then one commit "Unfinished work" |
 | Tested | no | yes, by the hidden tests, for no model money |
 | What the owner gets | "failed: over_budget" | a draft pull request: what is done, which criteria are met, and how to carry on |
@@ -91,13 +92,59 @@ The same is done when the meter refuses the worker at `hard_usd`.
 
 If the work needs more than `hard_usd`, the owner raises that in the lane file, or splits what is left into new tickets.
 
-### 4. Warn at 80%
+### 4a. Warn at 80%
 
 `limit_near` and `airlock allow RUN --usd N` exist for agreement runs. Both are opened to tickets, with the same rules: only ever upwards, never above `hard_usd`, for that run alone. If nobody answers, the limit works as above. Nothing waits.
+
+### 4b. Raise the limit by itself
+
+A new optional setting, off unless a lane has it:
+
+```yaml
+budgets: {ticket_usd: 5.00, hard_usd: 10.00, cap: meter, auto_raise: true}
+```
+
+**The ticket's limit.** When a run has spent 80% of its limit, airlock raises the limit by half of `ticket_usd`, and again at 80% of the new one, until it reaches `hard_usd`. With the figures above:
+
+| Spent | The limit becomes |
+|---|---|
+| $4.00 | $7.50 |
+| $6.00 | $10.00, the ceiling |
+| $10.00 | the worker is stopped, and its work is kept as in 1 to 3 |
+
+**The reviewer's and the saboteurs' own limits.** Each of these sessions has a small cap of its own (`quality.review.usd`, `whole_usd`, `sabotage.usd`), and today's stopped review was one of them. With `auto_raise` such a cap goes up in the same way, by half at 80%, to at most twice what the lane says. It never goes past what is left of the ticket's ceiling. A review of $0.75 may so reach $1.50.
+
+**Agreement runs** may have the setting too, for the run's limit. The caps of a checker and of the explainer stay as they are.
+
+**What bounds it:**
+
+- **`hard_usd` is the ceiling, for all of a ticket's rounds together.** On a `cap: meter` lane the meter refuses every call past it, whatever airlock's own count says. It is fixed when the sandbox is made, so nothing raises it while a ticket runs. Left out, it is one and a half times `ticket_usd`.
+- **The meter's daily limit** stays, for all lanes together.
+- **Attempts and minutes** stay: `iterations` and `stage_minutes` end a worker that goes round in circles, whatever money is left.
+- **The subscription's usage window** is what a long run really uses up. A ticket that goes on for longer leaves less of it for the next one, and for the owner's own work.
+
+**Nothing is raised in silence.** Each raise is in the ledger, sends the 80% notification with the old limit, the new one and the ceiling, and is a line in the report and the pull request. So a ticket that was too large is still seen.
+
+**Why not just a higher `ticket_usd`?** It would stop at the same place. The difference is that the lane keeps saying what a ticket should cost, and the owner hears when one costs more.
+
+**An API key** is billed for each call. `airlock check` allows the setting there, and adds a note that raises on that lane spend real money up to `hard_usd` for a ticket.
 
 ### 5. The other limits
 
 A usage limit of the subscription, or the meter's daily limit, loses the running attempt in the same way: the run can be resumed, but with a fresh worker from the last collected commit. The work is taken out there too, by the same steps. It is not tested then: the resumed run's next worker goes on from it.
+
+### 6. Ask the meter before stopping for money
+
+**What happened.** On 31 December the review in the second round of run T-066-1 was stopped at its $0.75 with $0.63 booked by the meter. It was writing its findings. The figures are from the game's operator, who read the run's records.
+
+**Why.** airlock asks the meter every 30 seconds. In between it adds its own estimate (`metered.py`). The estimate prices output by the size of each line the session prints, three bytes to a token (`printed` in `prices.py`). It takes the whole line, so it also counts the long encrypted signature that comes with each block of the model's thinking. The estimate is meant to run about a third high; for this review the operator found it nearly three times the real cost of the output. A short session with a small cap is hurt most: its whole life may be only a few looks at the meter.
+
+**Proposed, two changes:**
+
+1. **On a `cap: meter` lane, ask the meter once more before stopping a session for money.** The estimate then stands only for the call that is still open. If the new figure is under the limit, the session goes on. If the meter does not answer, the session is stopped, as today. It asks at most once for each model call.
+2. **Give signatures a price of their own.** They should not simply be left out: thinking is billed as output, and where a session prints no thinking text the signature is the only trace of it. Left out, the count on a `cap: engine` lane could run low, and a worker overspend. The build compares recorded sessions with what they really cost, which is free, and sets the figure so that the estimate still runs high, by about a third.
+
+The first alone is likely to have saved today's review, since most of the gap was in calls that had ended. That is a reading of the code and of the operator's figures, not a trial.
 
 ## What crosses
 
@@ -113,14 +160,16 @@ It does not mention money. With it goes what any worker is told after a failed a
 
 1. **May the worker be told that sentence?** Proposed: yes. Without it, a worker would find a half-done change and take it for finished.
 2. **Should the usage limit and the daily limit keep the work too?** Proposed: yes. It is the same loss and nearly the same code.
-3. **Should airlock go on by itself up to `hard_usd`?** Proposed: no. `ticket_usd` would then mean nothing. It stops, keeps the work and asks.
+3. **How far may `auto_raise` go?** Andy asked for the option on 31 December. Proposed: to `hard_usd`, in steps of half of `ticket_usd`, and to twice their own cap for the reviewer and the saboteurs. Off in every lane that does not name it.
+4. **Turn it on for the game's tickets once it is built?** Proposed: yes, with `ticket_usd` left at $5 and `hard_usd` raised from $7.50 to $10.
 
 Merging takes the proposed answers unless the pull request says otherwise.
 
 ## Left out
 
 - **Asking a worker near its limit to finish up.** A worker that is running cannot be told anything today, and making that possible is a larger change.
-- **Raising the limits.** T-065 was too large, and the game's log says so. A better split is still the first remedy; this note is for when the split was wrong.
+- **No ceiling at all.** Even on a subscription a worker that has gone wrong would use up the usage window and hold up every ticket behind it.
+- **Larger tickets.** T-065 was too large, and the game's log says so. A better split is still the first remedy; this note is for when the split was wrong.
 - **Work lost to a crash, a sandbox that died, a dropped connection or Ctrl-C.** A dead sandbox has nothing to take out. For a dropped connection Andy chose a fresh worker on 20 December, and this leaves that alone. They can follow if the same steps prove sound.
 - **Rebuilding work by replaying the run's record**, as was done for T-065. It worked once, but it runs a worker's commands again and is no road to rely on.
 
@@ -139,9 +188,16 @@ Merging takes the proposed answers unless the pull request says otherwise.
 - `resume --usd` carries the run on from the unfinished commit, in the same pull request, and a pass is reviewed and delivered.
 - It is refused at or below what is spent, above `hard_usd`, on a closed pull request, and on a branch someone else pushed to.
 - `allow` and the 80% notice work for a ticket, and a worker at work uses the raised limit.
+- With `auto_raise`, a worker at 80% has its limit raised and goes on; it is raised again at 80% of the new limit; it never passes `hard_usd`, and at the ceiling the work is kept.
+- Without it, nothing is raised.
+- A reviewer's cap and a saboteur's are raised to at most twice their setting, and never past what is left of the ticket's ceiling.
+- Each raise is in the ledger, the notification, the report and the pull request.
+- `check` notes the setting on a lane with an API key.
+- A session whose estimate passes its limit while the meter's figure and its open call do not is not stopped; when the meter does not answer, it is.
+- The estimate for a session with thinking stays above its real cost, with and without the thinking's text.
 - The next worker is told the fixed sentence only when the branch ends in unfinished work.
 - After a usage limit or the daily limit, `resume` goes on from the work that was taken out.
 
 ## How we would know it works
 
-A real toy ticket with a limit too low to finish: it stops, the work is on a draft, and `resume --usd` finishes it with no hand edit. About $1, a guess, and it waits for Andy's word when it is built.
+A real toy ticket with a limit too low to finish: it stops, the work is on a draft, and `resume --usd` finishes it with no hand edit. A second one with `auto_raise` passes its first limit and finishes by itself. About $2 together, a guess, and it waits for Andy's word when it is built.
