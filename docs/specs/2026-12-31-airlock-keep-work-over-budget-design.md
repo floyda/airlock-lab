@@ -2,7 +2,7 @@
 
 Proposed on 31 December 2026, after ticket T-065 of the worked example. Nothing is built until this note is merged. It adds one fixed sentence that a worker is told, so it needs the owner's agreement by name: see [What crosses](#what-crosses).
 
-Andy, 31 December: "I don't like that the last ticket was finished by hand this kinda defeats the point", and "If it was just a budget thing then work shouldn't have been lost". Later the same day: "Could we have an option to just auto accept limit increases when they get to 80%? This is a subscription token so not governed by costs in the same way as a platform api token". Parts 4b and 6 were added for that.
+Andy, 31 December: "I don't like that the last ticket was finished by hand this kinda defeats the point", and "If it was just a budget thing then work shouldn't have been lost". Later the same day: "Could we have an option to just auto accept limit increases when they get to 80%? This is a subscription token so not governed by costs in the same way as a platform api token". Then: "we need higher limits or a better way of controlling spending", and "burn rate should be over a 2 hour period as shouldn't link it to subscription period", and "No 2 hours is for the burn rate". Parts 4b, 4c and 6 were added for these.
 
 ## In short
 
@@ -12,7 +12,8 @@ When a worker reaches the ticket's limit, airlock today deletes its sandbox with
 2. **Test it and hand it back** as a draft pull request. This costs no model money.
 3. **Carry it on through airlock** when the owner allows more: `airlock resume RUN --usd N`. No hand finish.
 4. **At 80%, warn, or raise the limit by itself.** A lane may say `auto_raise: true`. Its limits then go up in steps, never past the lane's `hard_usd`.
-5. **Count better before stopping.** Today airlock can stop a session for money it has not spent. It asks the meter first.
+5. **Watch the burn rate**: how fast all lanes together are spending, in dollars an hour, measured over the last two hours. Going too fast pauses new work, and loses nothing.
+6. **Count better before stopping.** Today airlock can stop a session for money it has not spent. It asks the meter first.
 
 ## Why the work was lost
 
@@ -119,7 +120,7 @@ budgets: {ticket_usd: 5.00, hard_usd: 10.00, cap: meter, auto_raise: true}
 **What bounds it:**
 
 - **`hard_usd` is the ceiling, for all of a ticket's rounds together.** On a `cap: meter` lane the meter refuses every call past it, whatever airlock's own count says. It is fixed when the sandbox is made, so nothing raises it while a ticket runs. Left out, it is one and a half times `ticket_usd`.
-- **The meter's daily limit** stays, for all lanes together.
+- **The burn rate** (4c) and **the meter's daily limit** hold for all lanes together.
 - **Attempts and minutes** stay: `iterations` and `stage_minutes` end a worker that goes round in circles, whatever money is left.
 - **The subscription's usage window** is what a long run really uses up. A ticket that goes on for longer leaves less of it for the next one, and for the owner's own work.
 
@@ -128,6 +129,41 @@ budgets: {ticket_usd: 5.00, hard_usd: 10.00, cap: meter, auto_raise: true}
 **Why not just a higher `ticket_usd`?** It would stop at the same place. The difference is that the lane keeps saying what a ticket should cost, and the owner hears when one costs more.
 
 **An API key** is billed for each call. `airlock check` allows the setting there, and adds a note that raises on that lane spend real money up to `hard_usd` for a ticket.
+
+### 4c. The burn rate
+
+**One limit on how fast everything spends**, all lanes and tickets together, in dollars an hour. It is meant to be the main control. A ticket's own limit is then only a guard for one that has gone wrong.
+
+```
+airlock meter limit --burn-rate 20     # dollars an hour; none takes it off
+```
+
+- **It is a speed, not a budget.** The burn rate is what was spent in the last two hours, divided by two. Two hours is only how far back it looks: long enough that a short burst does not trip it. No allowance is handed out for two hours, and nothing resets at the end of them. Quiet time counts, so the rate falls as soon as less is spent.
+- **It follows no other clock**: not the subscription's five-hour window, and not the calendar day.
+- **It pauses, and never stops a session.** Before each session that costs money, airlock asks the meter for the rate. When it is at the limit, airlock starts nothing new, tells the owner when it expects to go on, and goes on by itself once the rate has come down.
+- **Nothing is lost.** A session at work is left to finish, so its work is collected as usual. The rate can go over the limit by what the sessions already at work still spend, and each of those has its own limit. When the pause comes in the middle of a ticket its sandbox is closed, and a fresh worker goes on from the branch.
+- **A pause is not a failure.** It uses up no attempt. `airlock stop` ends it, and `airlock resume` carries the run on.
+- **It needs the meter**, the one place that sees every lane. Today the meter keeps only a total for each day (`spend` in `meter/store.py`), so it must also keep when each amount was booked. `airlock check` says that a `cap: engine` lane is outside the limit. The owner's own use of Claude is outside it too: the meter does not see it.
+
+**The figure.** From the game's log of 30 December:
+
+| Work | Spent | Time | Burn rate |
+|---|---|---|---|
+| The agreement run | $65.49 | 2 h 14 min | about $29 an hour |
+| The six tickets, one after another | $21.22 | 3 h 58 min | about $5 an hour |
+| T-065, the fastest of them | $4.94 | 21 min | about $14 an hour |
+
+| Limit | Tickets | An agreement run like that one takes |
+|---|---|---|
+| $12.50 an hour | paused only if T-065's pace went on for most of two hours | about 4 h 50 min |
+| **$20 an hour, proposed** | never paused | about 2 h 50 min |
+| $30 an hour | never paused | no longer than now |
+
+The last column takes the spending as even, which it is not quite. The figure is one command to change, at any time.
+
+**Why not a burn rate for each ticket?** It would stop the wrong ones. T-064 went back and forth for seven attempts at about 5 cents a minute, the slowest of the six. T-065 was doing good work at about 24 cents, the fastest. What shows a ticket in trouble is its attempts and its total, and those limits stay.
+
+**When the subscription's own window runs out all the same**, the model stops answering. That is the usage limit in the next part: the work is kept, and `airlock run` tries again every half hour, as it does now.
 
 ### 5. The other limits
 
@@ -165,9 +201,12 @@ It does not mention money. With it goes what any worker is told after a failed a
 
 Merging takes the proposed answers unless the pull request says otherwise.
 
+5. **What burn rate is too fast?** Andy chose on 31 December to measure it over two hours. Proposed: $20 an hour. The daily limit stays where it is set.
+
 ## Left out
 
 - **Asking a worker near its limit to finish up.** A worker that is running cannot be told anything today, and making that possible is a larger change.
+- **Tying the pace to the subscription's five-hour window.** Andy turned it down: it does not fit a working day of seven and a half hours.
 - **No ceiling at all.** Even on a subscription a worker that has gone wrong would use up the usage window and hold up every ticket behind it.
 - **Larger tickets.** T-065 was too large, and the game's log says so. A better split is still the first remedy; this note is for when the split was wrong.
 - **Work lost to a crash, a sandbox that died, a dropped connection or Ctrl-C.** A dead sandbox has nothing to take out. For a dropped connection Andy chose a fresh worker on 20 December, and this leaves that alone. They can follow if the same steps prove sound.
@@ -192,6 +231,11 @@ Merging takes the proposed answers unless the pull request says otherwise.
 - Without it, nothing is raised.
 - A reviewer's cap and a saboteur's are raised to at most twice their setting, and never past what is left of the ticket's ceiling.
 - Each raise is in the ledger, the notification, the report and the pull request.
+- At the burn-rate limit no paid session starts, on any lane; one at work finishes and its work is collected; the run goes on by itself once the rate has come down.
+- The rate is right across midnight and a restart of the meter, and falls while nothing is spent.
+- A short burst that leaves the two-hour average under the limit pauses nothing.
+- A pause uses up no attempt, is told to the owner once with the expected time, and can be ended and resumed.
+- With no burn-rate limit set, nothing is paused.
 - `check` notes the setting on a lane with an API key.
 - A session whose estimate passes its limit while the meter's figure and its open call do not is not stopped; when the meter does not answer, it is.
 - The estimate for a session with thinking stays above its real cost, with and without the thinking's text.
