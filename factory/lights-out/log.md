@@ -1552,3 +1552,9 @@ airlock finding.
 - **The owner raised the limits for these two tickets**: $7 a ticket and $1.25 a review. They go back to $5 and $0.75 afterwards. The other reading, to merge the mended work without a review, would have been the fault of T-065 again.
 - **For airlock**: the reviewer had spent $0.63, not $0.75. Between two looks at the meter airlock adds an estimate from the size of each line, encrypted signatures included, and here it was nearly three times too high for the output. The 5-hour window had nothing to do with either stop: it stood at 3 and 4 in 100.
 - **For airlock**: the rule for one more round counts on it costing as much as the last. A first round writes everything and a second mends a little: here $2.73 against $0.30.
+
+**GitHub stopped starting jobs** at about 09:15 on 31 December: "recent account payments have failed or your spending limit needs to be increased". T-066's third round had met every criterion, and airlock took the job that never started for a failed one and sent the worker to look for a fault that was not there ($0.15). I had the run stopped.
+
+- **The owner chose to go on without GitHub's checks for today.** So the lane is at `pipelines: ignore`, and the graph has no pipeline stage. Hidden tests, review, saboteurs and lessons run as before. What GitHub would have run, `check.sh` and the browser tests, I run by hand on each ticket's work before it is merged.
+- **To put back when GitHub starts jobs again**: `pipelines: gate`, `pipeline_minutes: 15`, `{stage: pipeline}` as the build loop's last stage and `until: {pipeline: passed}`. The browser tests are to be green on GitHub before a release.
+- **For airlock**: a job that GitHub never started has no steps and no log. That is for a person, not for the worker.
