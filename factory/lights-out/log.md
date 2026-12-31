@@ -1546,3 +1546,9 @@ airlock finding.
 
 - **What the tickets say that T-065 did not**: the order of the work, one look at the page at the end in place of about twenty, and what the checks on the first try found (the drawn page's list of reasons, and the notice that needs its why). They do not hold any of the code of the first try, and the workers start from main without it.
 - **From now on** a ticket that runs out of its money is split or run again, or goes to the owner. It is not finished by hand.
+
+**T-066 was handed back twice, and neither time for its work.** The first round met all 111 criteria for $3.31, and the reviewer found three medium and two low faults. airlock would not send them back to the worker, since $1.69 was less than the first round had cost. I sent them myself with `airlock feedback`, with one that I had found (it said "good name" where the page says "reputation"). The worker mended them for $0.30. Then the reviewer was stopped at its cap of $0.75 before it could write what it had found.
+
+- **The owner raised the limits for these two tickets**: $7 a ticket and $1.25 a review. They go back to $5 and $0.75 afterwards. The other reading, to merge the mended work without a review, would have been the fault of T-065 again.
+- **For airlock**: the reviewer had spent $0.63, not $0.75. Between two looks at the meter airlock adds an estimate from the size of each line, encrypted signatures included, and here it was nearly three times too high for the output. The 5-hour window had nothing to do with either stop: it stood at 3 and 4 in 100.
+- **For airlock**: the rule for one more round counts on it costing as much as the last. A first round writes everything and a second mends a little: here $2.73 against $0.30.
