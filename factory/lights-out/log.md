@@ -1523,3 +1523,5 @@ airlock finding.
 
 - **The browser tests failed on GitHub**, for the bank and for office software: the first event of the test's company is now a new one, with no source on the page (T-065) and no outcome (T-062). Those tests run on a pull request only, so no worker sees them. I had the test look for an event that has its source (lights-out PR 123): it tests what it did, and the new events join it when T-065 gives them theirs. The other reading, to merge with the failure and mend it at the end, would have hidden any other failure until then.
 - **Saboteurs**: one of two caught. The one that got away: a `spend` card answered with another choice while the free AI of `trial` runs should end the trial, and no hidden test plays that. The code does it right. A case for the next draft.
+
+**T-062**: $3.71, 36 minutes, two attempts, all 108 criteria met, both saboteurs caught. One fault sent back and mended: the reasons for a change of reputation did not know the ten new decisions. The reading of the whole project ($1.08) found nothing high. Its small findings, and those left from T-061, are the first commit of T-063, which works in the same files.
