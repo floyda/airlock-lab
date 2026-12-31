@@ -156,11 +156,11 @@ airlock meter limit --burn-rate 20     # dollars an hour; none takes it off
 
 | Limit | Tickets | An agreement run like that one takes |
 |---|---|---|
-| $12.50 an hour | paused only if T-065's pace went on for most of two hours | about 4 h 50 min |
-| **$20 an hour, proposed** | never paused | about 2 h 50 min |
-| $30 an hour | never paused | no longer than now |
+| $12.50 an hour | paused only if T-065's pace went on for most of two hours | about 4 h 30 min |
+| **$20 an hour, proposed** | not paused at these paces | about 2 h 50 min |
+| $30 an hour | not paused at these paces | no longer than now |
 
-The last column takes the spending as even, which it is not quite. The figure is one command to change, at any time.
+The last column takes the spending as even, which it is not quite. Tickets that start straight after an agreement run may wait first, until its spending has dropped out of the last two hours. The figure is one command to change, at any time.
 
 **Why not a burn rate for each ticket?** It would stop the wrong ones. T-064 went back and forth for seven attempts at about 5 cents a minute, the slowest of the six. T-065 was doing good work at about 24 cents, the fastest. What shows a ticket in trouble is its attempts and its total, and those limits stay.
 
