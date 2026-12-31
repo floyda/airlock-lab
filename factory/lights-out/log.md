@@ -1563,3 +1563,10 @@ airlock finding.
 
 - **The review's cap is now $0.85**, between the $0.75 that cut one off and the $1.25 the owner allowed. It lowers a limit, so nobody had to be asked.
 - **I was wrong about `check.sh`**: the lane's build step is `sh check.sh`, so airlock runs it at every attempt, with or without GitHub. Only the browser tests are run by hand. They passed on f9daaeb, 80 of 80.
+
+**T-066 is merged** (lights-out PR 130) as a handed-back ticket, by the owner's word: $6.57 of $7, five attempts in four rounds. All 111 criteria are met. Its last review found no fault and left four notes on tidiness, one of them medium. airlock's estimate stopped that review on its closing line, at $0.74 of $0.85, so for airlock the ticket is not reviewed, and no money was left for a round.
+
+- **The owner chose**: merge it, or allow about $1 more for one more round. They chose to merge. Nobody mended anything by hand. Two of the four notes are now items of T-067. Two are left: a line may mix words and figures, and the page decides for itself which ends say why.
+- **What it lacks**: the saboteurs and the lessons, which come after a review that passes. A handed-back ticket's criteria are not carried, so AC-109 to AC-114 are in T-067's gate.
+- **Browser tests by hand** on the final version, 99919a3: 79 of 80 at the first try. One slow test ran out of its 30 seconds while six ran at once on four cores. Alone it passed twice.
+- **Each review finds new notes** on a change of 1,400 lines, so T-067 tells its worker what they were.
