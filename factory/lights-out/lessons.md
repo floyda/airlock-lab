@@ -2,3 +2,4 @@
 - Keep what commands print short. Run the test file you are working on, not all of them, and look at the end of a long output (`| tail -40`). Read a file once, and after that only the part you need.
 - When you add a kind of something (a card, a job, a move, a news item), search `src/` for every list, table and `switch` that names the others of its kind, and add the new one wherever it belongs. One left out builds and passes the tests, and then shows the player the wrong words or none.
 - When you change what a function takes, gives back or means, search for everything that calls it before you commit.
+- Never hide something the player must see or answer because it has no words yet. Give it a short plain sentence of its own.
