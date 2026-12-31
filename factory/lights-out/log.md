@@ -1507,3 +1507,14 @@ airlock finding.
 - **`lessons` is on**, with `lessons.md`: the advice on small steps that every ticket repeated, and what the fault in T-056 taught (a new kind was left out of a list that names the others). The section is out of the tickets.
 - **A gate now names only the ticket's own criteria.** The 99 older ones are carried from the ledger, as T-059 delivered them, so nothing less is judged, and the saboteurs try what is new.
 - **Left off, with reasons**: `footprint` (the project does not hide airlock), `packages` and `lock` (no dependencies), `web_search` (a similar game is on the web), `allow_workflows` (a worker must not change the checks), `credential.command` and `agree.image` (not needed).
+
+**The answers** (30 December, 21:02 to 23:16): $65.49. 1,035 cases read by both readers, 581 new and 454 older, without one disagreement. 23 older answers changed, all of them inputs that make a game with a kind: c65-041 to 045, c65-047 to 062, c69-022 and c69-025. My guess of the cost was too low, so the limit for the whole version went from $97 to $110, asked and agreed.
+
+**The map, first of two trials**: the marks picked 616 of 4,048 older tests (15 in 100) and missed none of the 23. The checkers listed 26, the 23 among them. So the marks were safe, and the checkers picked far fewer.
+
+**T-060 was handed back, and the reviewer was right**: $4.07, 34 minutes, all 103 criteria met. The worker had left the new `spend` card out of what the pages draw, because the drawn page had no words for it and the ticket forbade any change there. So the engine dealt a card that no player could see. The reviewer called it a high fault; the worker disputed it, as the ticket told it to do what it did.
+
+- **The ticket was the fault, so I mended the work by hand** (lights-out PR 121): the card is shown, with its words from SCREEN B19. The other reading, to merge it as it was and let T-065 mend it, would have delivered a fault that a reviewer had found.
+- **T-061 to T-065 now say it**: never keep something from the player for want of words, and `game/cards.ts` may get the few lines it needs. `lessons.md` has it too.
+- **AC-105 to AC-108 are in T-061's gate**, since a ticket that was handed back does not count as delivered and its criteria are not carried. Once T-061 is delivered they are.
+- **For airlock**: an agreement run is refused while a ticket's gate names criteria whose tests that very run would write; and a ticket that ends on a disputed finding is written down as `attempts_exhausted`, which is not what happened.
