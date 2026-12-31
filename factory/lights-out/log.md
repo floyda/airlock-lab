@@ -1570,3 +1570,9 @@ airlock finding.
 - **What it lacks**: the saboteurs and the lessons, which come after a review that passes. A handed-back ticket's criteria are not carried, so AC-109 to AC-114 are in T-067's gate.
 - **Browser tests by hand** on the final version, 99919a3: 79 of 80 at the first try. One slow test ran out of its 30 seconds while six ran at once on four cores. Alone it passed twice.
 - **Each review finds new notes** on a change of 1,400 lines, so T-067 tells its worker what they were.
+
+**T-067 was handed back twice, and not for its work.** The first round met all 111 criteria for $3.05. Its review found one real fault of medium risk (the board did not say that nobody can finish a stopped job while people are at an incident, in a breach or learning) and three notes. airlock held it: another round needed $3.90 and $3.33 was left. I sent all four back with two of my own, and the worker mended them for $0.53. Then the review was stopped at $0.74 of $0.85, before it had written anything.
+
+- **The owner chose one more round** over merging it as it is: about $1.40, within the $7. It puts right "as AIs change" and adds the panel to the test that a game with `spend` never speaks of models.
+- **The review's cap is back at $1.25**, which the owner had allowed for these two tickets. I was wrong to lower it to $0.85: three of today's seven reviews were stopped by the estimate below their cap.
+- **Browser tests by hand**: 80 of 80 on both versions, 00e746c and 83c47a3.
