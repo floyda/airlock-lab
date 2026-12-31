@@ -1599,3 +1599,29 @@ airlock finding.
 - **The new cards looked like a separate thing** beside the decisions and the notices under the top bar. What just happened, how an answer went and what comes back later are now cards in the decision drawer with one answer, "Carry on", ahead of the choices.
 
 Both are in version 0.0.411 (9f5ea58), checked by hand, since GitHub starts no jobs until its billing is put right. It waits for the owner to play and merge it. **No public release before GitHub's own checks, browser tests included, have passed.**
+
+**Merged** (22:58, version 0.0.413, main 68d365a). The hold on a public release stays until GitHub's own checks have passed on main.
+
+## 31 December, evening: draft 39, decisions through the day
+
+The owner, playing 0.0.412: all the decisions appeared at the end of the day, and it was home time as soon as they were answered. "I think spread them out through the day because some things come back an hour later." They found nothing else, and at 22:58 allowed this version: about $45, stop and ask at $55.
+
+**What it is** (SPEC 5.40): the decisions worked out in the last hour of a day are held for the night and come one at a time through the next day. Measured on main 618cd59 over 1,289 days of 40 bot games: apart from a job that waits to be read, every card was dealt in a day's last hour, up to five at once.
+
+**What I settled**, with the other reading:
+
+- **Held, not drawn at other hours.** The draws stay in the last hour, so which cards come and how often does not change, nor does how hard the game is. The other reading, a draw in each hour, would change every chance in the game.
+- **Twelve kinds still come at once**: what is urgent (a breach, an outage, the supplier, a promise, the money running out), what needs an answer to go on (a job to be read, a server, how the AI is paid), and what has its own clock (the model, the letter, customers who make their own, a post).
+- **An applicant comes at once to a founder with nobody to help.** The owner said on 26 December that nobody turning up in the first days was dull. With somebody on the staff it is held like the rest.
+- **A card keeps its full stay**: what it waits is added to when it runs out.
+- **The player is not told that something is still to come.** The other reading, a count of what is waiting, would bring back the pile.
+- **An older game goes on as it was**, so the player sees this from the next company they start. This follows every earlier draft.
+
+**The inputs**: 159, in chunks 79 to 81, with two gaps left by draft 38 (the bag emptied where the draw would fall elsewhere; the card about the AI in the free and the dear days).
+
+**The map, trial 2**: the marks were written and merged before the run. They pick 681 of 4,629 older tests (15 in 100): the 36 that make a new game, and those whose input was refused. What changed and what was missed is counted once the answers are in.
+
+**Tickets**: T-068 is the rule and its source, and T-069 the notes that reviewers left on draft 38. T-068's gate also names AC-105 to AC-116, since both tickets that met them were handed back and nothing carries them.
+
+- **GitHub's checks are back in the loop** (`pipelines: gate`) from these tickets on. They wait until GitHub starts jobs again.
+- **`hard_usd` is $12 a ticket for this draft**, not $25, so that the two together cannot pass the owner's $55.
