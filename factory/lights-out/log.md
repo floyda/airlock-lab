@@ -1527,3 +1527,7 @@ airlock finding.
 **T-062**: $3.71, 36 minutes, two attempts, all 108 criteria met, both saboteurs caught. One fault sent back and mended: the reasons for a change of reputation did not know the ten new decisions. The reading of the whole project ($1.08) found nothing high. Its small findings, and those left from T-061, are the first commit of T-063, which works in the same files.
 
 **T-063**: $1.76, 27 minutes, two attempts, all 109 criteria met, its saboteur caught. Sent back for `src/rules.ts`, one line over its limit, and for a sum worked out in a third place. T-064 now begins by moving the numbers of the surprises into a file of their own, since it would have run into the same limit.
+
+**T-064**: $3.53, 66 minutes, seven attempts, all 111 criteria met from the first, both saboteurs caught. About $2 of it was my doing. I had asked for the numbers of the surprises to move out of `src/rules.ts` and be passed on from there, which the script that joins the pages cannot read. The worker moved them back and forth, and disputed the last finding rightly. Handed back once; told to undo the move, it passed. The reviewer also caught tests of the price that used an example where the old and the new price are the same.
+
+- **`src/rules.ts` is at 793 lines of 800.** T-065 adds nothing to it. Splitting it needs a change to `scripts/bundle-modules.mjs`, by hand, before the next draft.
