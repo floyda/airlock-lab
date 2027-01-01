@@ -553,6 +553,7 @@ function playOne(seed, { answer, settings, allows = () => null, put, seek, lure,
   }
   if (TOLL_KNOWN) game.toll = { breach: 0, wrong: 0, promised: 0 };
   if (SPEND_KNOWN) game.spend = structuredClone(FRESH.spend);
+  if (FRESH.spread) game.spread = true;
   if (BAG_KNOWN) {
     game.surprises = structuredClone(FRESH.surprises);
     game.moments = structuredClone(FRESH.moments);
@@ -811,7 +812,9 @@ const at = (xs, q) => sorted(xs)[Math.min(xs.length - 1, Math.floor(q * xs.lengt
 const r = (x) => Math.round(x * 10) / 10;
 
 const report = {};
-for (const [name, answer] of Object.entries(STYLES)) {
+// `PART=2/4` plays the second of every four styles, so that four runs side by side play them all.
+const [part, parts] = (process.env.PART ?? "1/1").split("/").map(Number);
+for (const [name, answer] of Object.entries(STYLES).filter((_, i) => i % parts === part - 1)) {
   const games = [];
   for (let seed = 1; seed <= SEEDS; seed += 1) games.push(playOne(seed, answer));
   const col = (k) => games.map((g) => g[k]);
