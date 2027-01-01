@@ -57,9 +57,9 @@ lanes:
       review: {model: claude-opus-5-5, usd: 0.75, whole_every: 5, whole_usd: 1.50}   # a big ticket's review cost 0.50 to 0.75: see log.md, 31 December
     review:     {max_added_lines: 4000}                      # version 2 rewrites the engine and its tests in one ticket
     credential: {kind: subscription, file: ~/.config/airlock/claude-token}
-    budgets:    {iterations: 12, ticket_usd: 5.00, stage_minutes: 45, cap: meter, hard_usd: 12.00, auto_raise: true, pipeline_minutes: 15}
+    budgets:    {iterations: 12, ticket_usd: 5.00, stage_minutes: 45, cap: meter, hard_usd: 25.00, auto_raise: true, pipeline_minutes: 15}
                                                               # $5 is what a ticket should cost: near it the owner is told once and the ticket goes on,
-                                                              # to $12 at most in draft 39 ($25 before: the owner's limit is $55 for the whole draft). Three attempts without progress end it first (airlock-lab PR 163)
+                                                              # to $25 at most. Three attempts without progress end it first (airlock-lab PR 163)
     graph:      gate
 graphs:
   gate:   # an attempt that meets every criterion is then tried on the project's own workflow (check.sh on GitHub)
