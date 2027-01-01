@@ -24,6 +24,8 @@ const AD_COST = 1000; // what an ad campaign costs to start (draft 29)
 const BONUS = 200;
 const STAFF_LIMIT = 8;
 const AGENT_LIMIT = 8;
+// The cards the player can see: a held one comes later and cannot be answered yet (draft 39).
+const open = (game) => game.cards.filter((c) => c.from === undefined);
 const people = (game) => game.staff.filter((s) => s.kind !== "agent").length;
 const agentsOn = (game) => game.staff.filter((s) => s.kind === "agent").length;
 const AGENT_FEE = 100;
@@ -595,7 +597,7 @@ function playOne(seed, { answer, settings, allows = () => null, put, seek, lure,
       if (looking) moves.push(looking);
     }
     // The founder's money goes in first: until then there is nothing in the bank for any other answer.
-    for (const card of inOrder(game.cards).sort((a, b) => (b.kind === "rescue" ? 1 : 0) - (a.kind === "rescue" ? 1 : 0))) {
+    for (const card of inOrder(open(game)).sort((a, b) => (b.kind === "rescue" ? 1 : 0) - (a.kind === "rescue" ? 1 : 0))) {
       const option = answer(game, card, spent);
       if (option === null || moves.length === 20 || (empty && (option === "hire" || (card.staff ?? founder.id) !== founder.id))) continue;
       moves.push({ do: "answer", card: card.id, option });
@@ -616,7 +618,7 @@ function playOne(seed, { answer, settings, allows = () => null, put, seek, lure,
     if (game.feud > 0) m.feudHours += 1;
     if (game.tip > 0) m.tipHours += 1;
     if (game.offers?.trial === 0) m.dearHours += 1;
-    const bid = game.moments?.last != null ? game.cards.find((c) => c.kind === "buyout") : undefined;
+    const bid = game.moments?.last != null ? open(game).find((c) => c.kind === "buyout") : undefined;
     if (bid && bid.id !== m.lastBid) {
       m.bids += 1;
       m.lastBid = bid.id;
@@ -756,8 +758,8 @@ function playOne(seed, { answer, settings, allows = () => null, put, seek, lure,
     // The rival ships after the day's users have come and gone, so what they felt is what stood before its day.
     if (m.hours % 8 === 0 && (game.behind ?? 0) - (2 + Math.floor(m.hours / 8 / 15)) >= 5) m.behindDays += 1;
     if (!m.hireDay && game.staff.some((s) => s.kind !== "founder" && s.kind !== "agent")) m.hireDay = Math.ceil(m.hours / 8);
-    if (!m.offerDay && game.cards.some((c) => c.kind === "factory")) m.offerDay = Math.ceil(m.hours / 8);
-    if (!m.trainDay && game.cards.some((c) => c.kind === "train")) m.trainDay = Math.ceil(m.hours / 8);
+    if (!m.offerDay && open(game).some((c) => c.kind === "factory")) m.offerDay = Math.ceil(m.hours / 8);
+    if (!m.trainDay && open(game).some((c) => c.kind === "train")) m.trainDay = Math.ceil(m.hours / 8);
     if (!m.builderDay && game.staff.some((s) => s.on === "agents")) m.builderDay = Math.ceil(m.hours / 8);
     if (agentsOn(game) > 0) {
       m.agentHours += 1;
