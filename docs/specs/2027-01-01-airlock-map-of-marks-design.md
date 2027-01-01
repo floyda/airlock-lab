@@ -31,7 +31,7 @@ Two limits. Each exam change was one small change. And drafts 38 and 39 changed 
 
 ## A fault found while planning this
 
-**The tool that counts which functions a test runs was leaving some out.** Node folds small, busy functions into the ones that call them, and its count then loses them. I held it against counters written into every function of the game: 17 of 413 functions were undercounted, in 3,526 of 4,782 tests. A mark on `isPerson` would have picked 1,253 tests. It should pick 3,692.
+**The tool that counts which functions a test runs was leaving some out.** Node folds small, busy functions into the ones that call them, and its count then loses them. I held it against counters written into all 828 top-level functions of the game. Of the 413 that the tests run, 17 were undercounted, in 3,526 of 4,782 tests. A mark on `isPerson` would have picked 1,253 tests. It should pick 3,692.
 
 - **No result above changes for draft 39 or the exam.** None of their marks was on such a function, and I counted both again. The 19 past versions and draft 38 were not counted again. They too missed nothing.
 - **It is fixed here** in `factory/lights-out/tools/marks.mjs`, by turning that folding off. The count then agrees with the counters in every test.
