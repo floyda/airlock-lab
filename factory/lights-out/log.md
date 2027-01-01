@@ -1632,3 +1632,7 @@ The owner, playing 0.0.412: all the decisions appeared at the end of the day, an
 - **23 older answers changed**, each only by `spread`: c65-041 to 045, c65-047 to 062, c69-022 and c69-025.
 
 **The map, trial 2**: the marks picked 681 of 4,629 and missed none of the 23. The checkers listed 31, with all 23 among them, for about $5. Another 489 were read again as a sample, and none of them differed. The same 23 tests changed in draft 38 and for the same reason, so the two trials say little about a change to an older rule. The decision is now the owner's.
+
+**T-068 passed** (1 January, `lights-out` pull request 133, $2.23 of the $5 expected, 39 minutes, two attempts). All 114 criteria are met. The review sent it back once, with one point of medium risk and one of low, and the second review left one note about a comment, which is now item 8 of T-069. Both saboteurs were caught. One was AC-109's, which had escaped in draft 38. It stayed far below $5, so `auto_raise` has still not been tried on a real ticket.
+
+**The bots** now see only open cards, as a player does (`tools/balance.mjs`).
