@@ -1623,5 +1623,12 @@ The owner, playing 0.0.412: all the decisions appeared at the end of the day, an
 
 **Tickets**: T-068 is the rule and its source, and T-069 the notes that reviewers left on draft 38. T-068's gate also names AC-105 to AC-116, since both tickets that met them were handed back and nothing carries them.
 
-- **GitHub's checks are back in the loop** (`pipelines: gate`) from these tickets on. They wait until GitHub starts jobs again.
-- **`hard_usd` is $12 a ticket for this draft**, not $25, so that the two together cannot pass the owner's $55.
+- **GitHub's checks are back in the loop** (`pipelines: gate`) from these tickets on. GitHub started jobs again on 1 January: main 68d365a passed its checks and the browser tests.
+- **`hard_usd` is $12 a ticket for this draft**, not $25, so that one ticket cannot use up what the owner allowed.
+
+**The answers are agreed** (run pool-86, $42.49, no disagreement, nothing handed back). It stopped at my limit of $38 with 49 cases left. The two readers that were cut off had to start again, which cost $3.87 for nothing. The owner then allowed $47 for the run and $60 for the draft.
+
+- **I put the stop too low.** I had guessed $25 to $35, and draft 38 had cost $65. A stop in the middle of a pair of readers throws that pair away.
+- **23 older answers changed**, each only by `spread`: c65-041 to 045, c65-047 to 062, c69-022 and c69-025.
+
+**The map, trial 2**: the marks picked 681 of 4,629 and missed none of the 23. The checkers listed 31, with all 23 among them, for about $5. Another 489 were read again as a sample, and none of them differed. The same 23 tests changed in draft 38 and for the same reason, so the two trials say little about a change to an older rule. The decision is now the owner's.
