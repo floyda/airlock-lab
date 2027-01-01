@@ -95,7 +95,7 @@ Run from `../airlock`. Keep the Mac's lid open: closing it puts the Mac to sleep
 
 ## Marks for the map, a report only
 
-For the next two drafts after 37 (Andy, 29 December; `docs/specs/2026-12-29-airlock-map-sieve-design.md`). A *mark* says
+Since draft 38 (Andy, 29 December; `docs/specs/2026-12-29-airlock-map-sieve-design.md`). A *mark* says
 "this rule change touches this function of the game". The session that writes the change to the specification writes
 them. Nothing is skipped because of them, and no reader, checker or worker is told of them.
 
@@ -112,6 +112,6 @@ them. Nothing is skipped because of them, and no reader, checker or worker is to
 3. **Commit the marks before the run starts**, and do not change them afterwards.
 4. Once the new answers are merged, run the same line with the new holdouts commit at the end. Write in `log.md` how many
    were picked, how many answers changed and how many of those the marks missed. Tell Andy.
-5. **After the second of the two drafts, put the decision to Andy**, with both drafts' counts: build the sieve in airlock
-   on these marks, or remove this section and `tools/marks.mjs`. Do it before a third draft is agreed. If the marks miss
-   an answer in the first draft, ask then.
+5. **Keep doing this until airlock does it itself.** Both drafts missed nothing, and Andy chose on 1 January 2027 to build
+   the map into airlock: `docs/specs/2027-01-01-airlock-map-of-marks-design.md`. This section goes when that is in use. If
+   the marks miss an answer before then, tell Andy at once.
