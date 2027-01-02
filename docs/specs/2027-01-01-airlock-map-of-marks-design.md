@@ -64,11 +64,27 @@ One file, kept beside the hidden tests and never in the specification, since rea
 
 An *edit* is one unbroken passage of changed lines, named by a hash of its words. Drafts 36 to 39 had 12 to 18 each.
 
+**A skill tells the agent how to write them.** Andy asked for it on 2 January. Without one, each agent would work out the rules for itself, and a wrong guess is a missed test. It is called `write-marks` and ships with airlock beside `review-spec` and the others, so `airlock skills install` puts it in place. It is about a page long and says:
+
+| Question | What the skill says |
+|---|---|
+| What may I put? | The name of a function in the product, as `file:function`. Nothing else: no condition, no test, no section of the specification |
+| Where do I find the names? | In the product's code on the base branch. airlock keeps the list of names from the last run that played the tests, and `airlock check` holds each mark against it |
+| Which function? | The narrowest one whose result could change **for an older test**. For a changed number, every function that uses it |
+| What does not get a mark? | Something that only happens for a new input, and a place that only joins the new code to the old. Put no places, and say why |
+| What about a reworded sentence? | It has an entry like any other. If the meaning is the same, put no places and say so |
+| When is `refused_inputs` true? | When the change lets in an input that was refused before |
+| How do I know I am done? | `airlock check` lists no edit without an entry and no unknown name |
+
+It also holds the agent to three rules. Never open the tests' answers. Never take a mark out to make the count smaller. When unsure, mark it: a mark too many costs a little, and one too few can hide a wrong test.
+
+When an edit has no entry, `airlock check` names the skill, so the step is not forgotten.
+
 ### 2. Hold the marks to the change
 
 - **Every edit needs an entry**, a reworded one too: places, or the reason for none. A changed answer format needs one as well.
 - **An edit made after the marks were written has a new name**, so its entry is missing and the map is not used. Old marks can't be used by mistake.
-- `airlock check` lists the edits that have no entry, each with its name and first words. It costs nothing and comes before the run.
+- `airlock check` lists the edits that have no entry, each with its name and first words. It also names any marked function missing from the list kept by the last run. It costs nothing and comes before the run. On the first run there is no list yet, so a wrong name is found once the tests are played, before a checker is paid.
 - When chunks were agreed on different older specifications, each one's edits must all have entries.
 
 ### 3. Play
@@ -133,7 +149,7 @@ These are estimates, at $0.25 to $0.35 a checker.
 ## How we prove it
 
 1. **Tests in airlock**, listed below.
-2. **The exam again, free, through the built code**: the same 8 changes, and one that mixes several of them, since a real version does. None may be missed.
+2. **The exam again, free, through the built code**: the same 8 changes, and one that mixes several of them, since a real version does. Fresh Claudes write the marks again with only the skill to go by, which tries the skill too. None may be missed.
 3. **A rehearsal on the Mac**, with no model: the real build and tracer in real sandboxes. I ask before it.
 4. **The game's next version**, which is paid for anyway. Afterwards I report how many tests were picked, how many answers changed and whether any was missed.
 
@@ -155,6 +171,7 @@ One missed answer in steps 2 to 4 turns the map off until we know why.
 ## What merging approves
 
 - Building the plan above, with the three recommended choices, as a pull request in airlock for Andy to review.
+- The `write-marks` skill, in the same pull request.
 - The game's tracer, in `lights-out-holdouts`.
 - **Not** the rehearsal on the Mac, **not** a paid run, and **not** turning `map` on in the game's lane. Each is asked for by itself.
 
@@ -163,6 +180,8 @@ One missed answer in steps 2 to 4 turns the map off until we know why.
 - With no `map`, a run is exactly as before.
 - An edit with no entry, a changed edit, or a place that does not exist sends every test to the checkers, and the report says why.
 - `check` names each edit that has no entry, before anything is paid for.
+- `check` names a marked function that is not in the kept list, and names the skill when an entry is missing.
+- The skill is generic, gives the format airlock reads, and forbids opening the answers.
 - A test with no trace, or whose printed answer is not its agreed one, is picked.
 - The product is built and played only in sandboxes, and the test sandbox holds no agreed answer.
 - Each pack holds at most 120 tests of one older specification and format.
