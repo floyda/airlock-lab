@@ -1,6 +1,6 @@
 # airlock: a map picks the older tests, before the checker
 
-Proposed on 29 December 2026, after a free spike that Andy asked for. **Approved when merged**, as [What merging approves](#what-merging-approves) says: the plan and three choices, not a paid run and not a build. **Not being built:** its trial failed twice, as [What the trial showed](#what-the-trial-showed-29-december) says. Marks by whoever writes the change are tried next, as a report only.
+Proposed on 29 December 2026, after a free spike that Andy asked for. **Approved when merged**, as [What merging approves](#what-merging-approves) says: the plan and three choices, not a paid run and not a build. **Not being built:** its trial failed twice, as [What the trial showed](#what-the-trial-showed-29-december) says. Marks by whoever writes the change were tried next, as a report only, and passed. What is to be built is in [the design note of 1 January 2027](2027-01-01-airlock-map-of-marks-design.md), which replaces this one.
 
 After an edit to the specification, airlock asks a cheap model, the *checker*, which older tests the edit could alter. It shows the checker every older test, so the bill grows with the product. This note puts a sieve in front. A map of which code each test uses picks the tests the edit could reach, and the checker looks only at those.
 

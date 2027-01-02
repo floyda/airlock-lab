@@ -13,6 +13,7 @@ import inspector from "node:inspector";
 import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import v8 from "node:v8";
 
 const [game, gameAt, tests, testsAt, marksFile, newAt] = process.argv.slice(2);
 if (!marksFile) {
@@ -77,6 +78,9 @@ if (unknown.length || typeof marks.refused_inputs !== "boolean") {
   process.exit(2);
 }
 
+// Without this, V8 folds small functions into their callers once they are busy, and its count then leaves them out: 17 of
+// the game's functions went missing from some tests, `rules.ts:isPerson` from 2,439 of them.
+v8.setFlagsFromString("--no-opt");
 const session = new inspector.Session();
 session.connect();
 const post = (method, params) => {
