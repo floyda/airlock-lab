@@ -35,20 +35,32 @@ Two limits. Each exam change was one small change. And drafts 38 and 39 changed 
 
 - **No result above changes for draft 39 or the exam.** None of their marks was on such a function, and I counted both again. The 19 past versions and draft 38 were not counted again. They too missed nothing.
 - **It is fixed here** in `factory/lights-out/tools/marks.mjs`, by turning that folding off. The count then agrees with the counters in every test.
-- **airlock will not trust one count.** See [Play](#3-play).
+- **airlock's own way does not have the fault.** It starts the product afresh for each test, so no function gets busy enough to be folded. See [Play](#3-play).
 
 ## The change
 
-A new optional setting, `map`, inside `recheck`. It works inside the agreement run, so there is no command to remember.
+**The map turns itself on.** Andy asked on 2 January that it not be a manual step. Every agreement lane with `recheck` uses it when all of these hold, and otherwise goes on as today:
+
+| What must hold | Why |
+|---|---|
+| The rule change has its marks | They say what to pick |
+| More than 120 older tests are to be checked | Fewer fit one checker already, so there is nothing to save |
+| A product is on the ticket lane's base branch | There must be something to play |
+| airlock can trace the product's language | See [Play](#3-play) |
+| The trial has passed | See [Play](#3-play) |
+
+`airlock check` and the run's report say whether the map was used, and if not, which of these was missing. Nothing has to go in the lane file. These settings are for the exceptions:
 
 ```yaml
 recheck:
   model: claude-sonnet-5-5
   usd: 0.60
+  map: off          # never use it
+  # or:
   map:
-    lane:  lights-out                        # the ticket lane whose product is played
-    marks: ../../lights-out-holdouts/marks.json
-    trace: ../../lights-out-holdouts/trace    # the owner's program that plays the tests
+    lane:  NAME     # only when several ticket lanes use these hidden tests
+    marks: PATH     # when they are not in marks.json beside the cases folder
+    trace: PATH     # the owner's own tracer, for a language airlock can't trace
 ```
 
 ### 1. Marks
@@ -89,14 +101,19 @@ When an edit has no entry, `airlock check` names the skill, so the step is not f
 
 ### 3. Play
 
-A new first stage, `map`. It builds the ticket lane's base branch in a build sandbox, then plays the older tests in a test sandbox with no network, as a judge run does. No model is called, and the host runs nothing a worker wrote.
+A new first stage, `map`. It builds the ticket lane's base branch in a build sandbox, then runs the older tests' hidden tests on it in a test sandbox with no network, just as a judge run does. It also notes which functions each one ran. No model is called, and the host runs nothing a worker wrote. airlock treats what comes back as data.
 
-The owner's `trace` program gives, for each test, the functions it ran and the answer it printed, and once, the names of all functions. airlock treats this as data. The game's tracer takes the count two ways, by Node's own count and by counters written into the functions, and fails if they differ.
+**airlock brings the tracer.** Node and Python can both report the functions a program runs, with no change to the program. airlock turns that on from outside. I tried both on 2 January:
+
+- **Node**, on the game: 1,596 of its tests, each started afresh, against counters written into the game's functions. The two lists were the same in every test, and every answer was unchanged. At about 0.07 seconds a test, all 4,788 should take under 6 minutes one by one, and less side by side.
+- **Python**, on a program of a few lines only: it listed the right functions and left the answer and exit status alone. It needs a proper try when it is built.
+
+Neither has been tried inside the sealed test sandbox yet. That is part of the rehearsal. For another language the owner gives a `trace` program, or the lane goes on without the map.
 
 **A test is picked when any of these holds:**
 
 - it ran a marked function;
-- the product did not give its agreed answer, so its code can't speak for it;
+- its hidden test did not pass, or it has none, so the product's code can't speak for it;
 - its input is refused, and `refused_inputs` is true;
 - there is no trace of it.
 
@@ -104,12 +121,12 @@ The owner's `trace` program gives, for each test, the functions it ran and the a
 
 | Step | What it finds out | Cost |
 |---|---|---|
-| `airlock check` | The ticket lane named under `map` exists, its images are built, the tracer is there and can be run, and the trial below has passed | Free, starts nothing |
+| `airlock check` | The ticket lane's images are built, and the trial below has passed for this tracer and image | Free, starts nothing |
 | The trial | The tracer works inside the real test sandbox, with no network. The product does one test at a time | Free, no model; one build and one test sandbox |
 
 The trial plays 40 of the older tests, spread over the chunks (all of them if there are fewer), then the same 40 in the opposite order. Each test must give the same answer and the same functions both times. If not, one test is changing another, and the map can't be used. Nobody writes tests for it. The `map` stage runs it first, so it adds no command. To have the answer sooner, `airlock stubs` on the ticket lane runs it too. A pass is kept in the ledger, and is needed again only when the tracer or the test image changes.
 
-`airlock check` then says one of these for each lane with `map`:
+`airlock check` then says one of these for each lane with `recheck`:
 
 ```
 note: lane NAME: map: ready
@@ -124,8 +141,8 @@ These are notes and not errors, because a run without the map is still a right o
 1. Write the specification and the inputs of the first tests. The readers agree the answers, and airlock writes the hidden tests.
 2. airlock tries those tests on its stubs, with no product.
 3. A worker builds the first tickets, and they are merged. Now there is a product.
-4. When checking the older tests starts to cost something, write the tracer and turn `map` on.
-5. The next agreement run does the trial first.
+4. A rule changes. The Claude that changes it writes the marks, as the skill says.
+5. Once more than 120 older tests are to be checked, the run does the trial first, then uses the map. Nobody turns anything on.
 
 Before step 3, `check` says there is no product to play.
 
@@ -153,7 +170,7 @@ The sample stays at 1 in 10, drawn apart from the two groups: picked but not lis
 | What | What airlock does |
 |---|---|
 | An edit has no entry, or a marked function does not exist | Does not use the map; the checkers see every test, as today. The report says why |
-| The build, the sandbox or the tracer fails, or the two counts differ | The same |
+| The build, the sandbox or the tracer fails | The same |
 | A mark is missing and the sample sees it | Drops the map and checks the rest in the same command |
 | A mark is missing and the sample does not see it | A hidden test keeps an old answer. Once a worker has built the new rule, that test fails. If only carried tests fail, airlock already stops the ticket for the owner |
 
@@ -175,13 +192,13 @@ These are estimates, at $0.25 to $0.35 a checker.
 
 1. **A checker may be given tests from several chunks.** Andy turned this down on 23 December as riskier, and the sieve's note, merged on 29 December, proposed it again. I recommend it: without it the map is not worth building.
 2. **The sample stays at 1 in 10.** I recommend keeping it for at least one real version.
-3. **The map is used from the game's next version**, with no further report-only version. I recommend it: two versions and the exam have been that, and every failure goes back to today's way.
+3. **The map is used from the game's next version**, with no further report-only version, because it turns itself on. I recommend it: two versions and the exam have been that, and every failure goes back to today's way.
 
 ## How we prove it
 
 1. **Tests in airlock**, listed below.
 2. **The exam again, free, through the built code**: the same 8 changes, and one that mixes several of them, since a real version does. Fresh Claudes write the marks again with only the skill to go by, which tries the skill too. None may be missed.
-3. **A rehearsal on the Mac**, with no model: the real build and tracer in real sandboxes. I ask before it.
+3. **A rehearsal on the Mac**, with no model: the real build and tracer in real sandboxes. I ask before it. Because the map turns itself on, steps 1 to 3 come **before** the airlock pull request is merged.
 4. **The game's next version**, which is paid for anyway. Afterwards I report how many tests were picked, how many answers changed and whether any was missed.
 
 One missed answer in steps 2 to 4 turns the map off until we know why.
@@ -195,9 +212,9 @@ One missed answer in steps 2 to 4 turns the map off until we know why.
 
 ## Limits
 
-- **The map does not work for every project.** A project must have two things. Without them, leave `map` out: airlock checks all the older tests, as it does today.
+- **The map does not work for every project.** A project must have two things. Without them airlock checks all the older tests, as it does today.
   1. **The product can do one test at a time**: one test in, one answer out, then the next. If tests run together, airlock cannot tell which test used which function. The game does this. A website whose tests share one database may not, because one test can change the result of the next.
-  2. **A tracer**: a small program that runs the product and lists the functions each test used, such as "test 12 used `wageOf` and `fire`; test 13 used `fire` only". A mark on `wageOf` then picks test 12 and not test 13. The owner supplies it, and each programming language needs its own.
+  2. **airlock can see which functions a test used**, such as "test 12 used `wageOf` and `fire`; test 13 used `fire` only". A mark on `wageOf` then picks test 12 and not test 13. airlock can do this for Node and Python. Another language needs a small program from the owner.
 - The product's own code runs beside the counters, so a hostile product could hide a function. The sample and the hidden tests stand behind that.
 - A changed table or number has no function of its own. Every function that uses it must be marked.
 
@@ -205,12 +222,14 @@ One missed answer in steps 2 to 4 turns the map off until we know why.
 
 - Building the plan above, with the three recommended choices, as a pull request in airlock for Andy to review.
 - The `write-marks` skill, in the same pull request.
-- The game's tracer, in `lights-out-holdouts`.
-- **Not** the rehearsal on the Mac, **not** a paid run, and **not** turning `map` on in the game's lane. Each is asked for by itself.
+- The map turning itself on, for the game too, once that pull request is merged and the Mac has it.
+- **Not** the rehearsal on the Mac and **not** a paid run. Each is asked for by itself.
 
 ## Tests, when it is built
 
-- With no `map`, a run is exactly as before.
+- With `map: off`, or with any condition missing, a run is exactly as before, and the report says which was missing.
+- With nothing in the lane file about it, a lane that meets every condition uses the map.
+- The Node and Python tracers list the same functions as counters written into a program, and change no answer.
 - An edit with no entry, a changed edit, or a place that does not exist sends every test to the checkers, and the report says why.
 - `check` names each edit that has no entry, before anything is paid for.
 - `check` names a marked function that is not in the kept list, and names the skill when an entry is missing.
@@ -218,8 +237,8 @@ One missed answer in steps 2 to 4 turns the map off until we know why.
 - A product whose tests change one another fails the trial, and the run goes on without the map.
 - A passed trial is asked for again when the tracer or the test image changes.
 - The skill is generic, gives the format airlock reads, and forbids opening the answers.
-- A test with no trace, or whose printed answer is not its agreed one, is picked.
-- The product is built and played only in sandboxes, and the test sandbox holds no agreed answer.
+- A test with no trace, or whose hidden test does not pass, is picked.
+- The product is built and played only in sandboxes, and can read neither the hidden tests nor the trace.
 - Each pack holds at most 120 tests of one older specification and format.
 - A checker and a reader are told nothing about the map.
 - A test carried past the checkers is marked as carried, so `carried_suspect` still works.
