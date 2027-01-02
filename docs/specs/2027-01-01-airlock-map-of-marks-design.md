@@ -100,6 +100,25 @@ The owner's `trace` program gives, for each test, the functions it ran and the a
 - its input is refused, and `refused_inputs` is true;
 - there is no trace of it.
 
+**Can this project use the map?** That is settled while the sandboxes are being set up, not in the middle of a paid run. Andy raised this on 2 January. It takes two steps, because `airlock check` starts nothing: it can see that an image is missing, but not whether a tracer works inside it.
+
+| Step | What it finds out | Cost |
+|---|---|---|
+| `airlock check` | The ticket lane named under `map` exists, its images are built, the tracer is there and can be run, and the trial below has passed | Free, starts nothing |
+| The trial | The tracer works inside the real test sandbox, with no network. The product does one test at a time | Free, no model; one build and one test sandbox |
+
+The trial plays 40 tests spread over the chunks, then the same 40 in the opposite order. Each test must give the same answer and the same functions both times. If not, one test is changing another, and the map can't be used. It runs as part of `airlock stubs`, which a project already runs when it is set up, so it adds no command. If nobody has run it, the `map` stage does it first. A pass is kept in the ledger, and is needed again only when the tracer or the test image changes.
+
+`airlock check` then says one of these for each lane with `map`:
+
+```
+note: lane NAME: map: ready
+note: lane NAME: map: not tried yet; run airlock stubs --lane TICKETS, or the next run tries it first
+note: lane NAME: map: cannot be used, every older test will be checked: 3 of 40 tests changed when played in another order
+```
+
+These are notes and not errors, because a run without the map is still a right one. Before the product exists there is nothing to play, and `check` says that instead. A trial of 40 tests can miss a rare case, so the full play and the sample still stand behind it.
+
 ### 4. Check, in packs
 
 Picked tests go to checkers in packs of at most 120, whichever chunk they come from. Without packs the map saves almost nothing on a wide change, because the picked tests are spread over nearly every chunk:
@@ -183,6 +202,9 @@ One missed answer in steps 2 to 4 turns the map off until we know why.
 - An edit with no entry, a changed edit, or a place that does not exist sends every test to the checkers, and the report says why.
 - `check` names each edit that has no entry, before anything is paid for.
 - `check` names a marked function that is not in the kept list, and names the skill when an entry is missing.
+- `check` says whether the map is ready, not tried, or can't be used and why, and starts nothing.
+- A product whose tests change one another fails the trial, and the run goes on without the map.
+- A passed trial is asked for again when the tracer or the test image changes.
 - The skill is generic, gives the format airlock reads, and forbids opening the answers.
 - A test with no trace, or whose printed answer is not its agreed one, is picked.
 - The product is built and played only in sandboxes, and the test sandbox holds no agreed answer.
