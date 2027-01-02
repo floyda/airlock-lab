@@ -164,7 +164,9 @@ One missed answer in steps 2 to 4 turns the map off until we know why.
 
 ## Limits
 
-- It needs a product that runs one test at a time and a program that can say which functions ran. A project without one leaves `map` out, and nothing changes.
+- **The map does not work for every project.** A project must have two things. Without them, leave `map` out: airlock checks all the older tests, as it does today.
+  1. **The product can do one test at a time**: one test in, one answer out, then the next. If tests run together, airlock cannot tell which test used which function. The game does this. A website whose tests share one database may not, because one test can change the result of the next.
+  2. **A tracer**: a small program that runs the product and lists the functions each test used, such as "test 12 used `wageOf` and `fire`; test 13 used `fire` only". A mark on `wageOf` then picks test 12 and not test 13. The owner supplies it, and each programming language needs its own.
 - The product's own code runs beside the counters, so a hostile product could hide a function. The sample and the hidden tests stand behind that.
 - A changed table or number has no function of its own. Every function that uses it must be marked.
 
