@@ -100,14 +100,14 @@ The owner's `trace` program gives, for each test, the functions it ran and the a
 - its input is refused, and `refused_inputs` is true;
 - there is no trace of it.
 
-**Can this project use the map?** That is settled while the sandboxes are being set up, not in the middle of a paid run. Andy raised this on 2 January. It takes two steps, because `airlock check` starts nothing: it can see that an image is missing, but not whether a tracer works inside it.
+**Can this project use the map?** That is settled before a model is paid. Andy raised this on 2 January. It takes two steps, because `airlock check` starts nothing: it can see that an image is missing, but not whether a tracer works inside it.
 
 | Step | What it finds out | Cost |
 |---|---|---|
 | `airlock check` | The ticket lane named under `map` exists, its images are built, the tracer is there and can be run, and the trial below has passed | Free, starts nothing |
 | The trial | The tracer works inside the real test sandbox, with no network. The product does one test at a time | Free, no model; one build and one test sandbox |
 
-The trial plays 40 tests spread over the chunks, then the same 40 in the opposite order. Each test must give the same answer and the same functions both times. If not, one test is changing another, and the map can't be used. It runs as part of `airlock stubs`, which a project already runs when it is set up, so it adds no command. If nobody has run it, the `map` stage does it first. A pass is kept in the ledger, and is needed again only when the tracer or the test image changes.
+The trial plays 40 of the older tests, spread over the chunks (all of them if there are fewer), then the same 40 in the opposite order. Each test must give the same answer and the same functions both times. If not, one test is changing another, and the map can't be used. Nobody writes tests for it. The `map` stage runs it first, so it adds no command. To have the answer sooner, `airlock stubs` on the ticket lane runs it too. A pass is kept in the ledger, and is needed again only when the tracer or the test image changes.
 
 `airlock check` then says one of these for each lane with `map`:
 
@@ -117,7 +117,19 @@ note: lane NAME: map: not tried yet; run airlock stubs --lane TICKETS, or the ne
 note: lane NAME: map: cannot be used, every older test will be checked: 3 of 40 tests changed when played in another order
 ```
 
-These are notes and not errors, because a run without the map is still a right one. Before the product exists there is nothing to play, and `check` says that instead. A trial of 40 tests can miss a rare case, so the full play and the sample still stand behind it.
+These are notes and not errors, because a run without the map is still a right one.
+
+**When it happens in a new project.** The trial can't be part of the first set-up, because there is no product to play yet:
+
+1. Write the specification and the inputs of the first tests. The readers agree the answers, and airlock writes the hidden tests.
+2. airlock tries those tests on its stubs, with no product.
+3. A worker builds the first tickets, and they are merged. Now there is a product.
+4. When checking the older tests starts to cost something, write the tracer and turn `map` on.
+5. The next agreement run does the trial first.
+
+Before step 3, `check` says there is no product to play.
+
+A trial of 40 tests can miss a rare case, so the full play and the sample still stand behind it.
 
 ### 4. Check, in packs
 
