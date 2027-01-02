@@ -1644,3 +1644,17 @@ The owner, playing 0.0.412: all the decisions appeared at the end of the day, an
 **The whole of draft 39** cost $46.14 of the $60 the owner allowed: $42.49 for the answers and $3.65 for the two tickets. Neither ticket came near $5, so `auto_raise` and `hard_usd` have still not been tried on a real ticket. `hard_usd` is back at the $25 the owner merged on 31 December; it was $12 for this version only.
 
 **The bots** now see only open cards, as a player does (`tools/balance.mjs`).
+
+## 2 January 2027: an API, so that an AI agent can play
+
+`lights-out` issue 131. The owner allowed $40; it cost **$5.41**: $0.74 for the answers, $2.88 for T-070 and $1.79 for T-071. No rule of the game changed.
+
+- **Kept apart from the game's specification.** The API has its own short specification (branch `api` of `lights-out-spec`), its own two lanes, its own tickets (`api-tickets/`) and its own hidden tests (`lights-out-holdouts`, folder `api`). The other reading was a chapter in the game's own specification. That would have had the game's older tests checked again, for about $25 to $35.
+- **The answers**: 65 of 65 agreed, one of them after fresh readers. The 62 tests from whole games are made by the game's own engine, and the hidden side was tried first on a throwaway API (all passed) and on broken ones (each caught).
+- **T-070 passed on its second go.** The first was handed back as stuck, and the fault was mine: the specification didn't say what the log's hash is of before any play is accepted. One sentence in the specification, two more tests, and the second go met 12 of 12.
+- **T-071 passed** with 13 of 13 in each of its four attempts. Its review sent it back three times over points of care.
+- **Two saboteurs escaped**: starting again after the end of a game (now a hidden test), and a request of exactly the greatest length (now an ordinary test in `lights-out`).
+- **The container was tried on the machine** before its pull request was merged (`lights-out` 142). The game's container reaches nothing outside its network, only one port answers, and a player in another container played whole games. An agent's container on an ordinary Docker network can reach services on the machine itself, so the guide warns of it.
+- **Afterwards**, `airlock judge` on both lanes: the game 114 of 114, the API 13 of 13.
+
+**A fixed step from now on**: before a game version is merged, make the API's whole-game tests again (`lights-out-holdouts`, `api/README.md`) and run `airlock judge` on lane `lights-out-api`. It is free.
