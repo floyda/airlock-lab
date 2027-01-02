@@ -64,7 +64,7 @@ One file, kept beside the hidden tests and never in the specification, since rea
 
 An *edit* is one unbroken passage of changed lines, named by a hash of its words. Drafts 36 to 39 had 12 to 18 each.
 
-**A skill tells the agent how to write them.** Andy asked for it on 2 January. Without one, each agent would work out the rules for itself, and a wrong guess is a missed test. It is called `write-marks` and ships with airlock beside `review-spec` and the others, so `airlock skills install` puts it in place. It is about a page long and says:
+**A skill tells the agent how to write them.** Andy raised the need for one on 2 January. Without one, each agent would work out the rules for itself, and a wrong guess is a missed test. It is called `write-marks` and ships with airlock beside `review-spec` and the others, so `airlock skills install` puts it in place. It is about a page long and says:
 
 | Question | What the skill says |
 |---|---|
