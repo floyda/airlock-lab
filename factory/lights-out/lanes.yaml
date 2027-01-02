@@ -25,6 +25,24 @@ lanes:
     budgets:    {ticket_usd: 50.00, stage_minutes: 45, cap: meter, hard_usd: 65.00}   # per run, which now takes every older chunk: about $15 for
                                                               # checkers and $4 to $12 for each of 4 or 5 pairs of readers;
                                                               # `airlock allow` or `resume` may raise a run to hard_usd
+  # The API an agent plays the game through (lights-out issue 131). It has a specification of its own, the branch `api`
+  # of lights-out-spec checked out beside the others as lights-out-api-spec, so that an edit to one of the two never has
+  # the other's cases read again, and hidden tests of its own, in lights-out-holdouts/api.
+  lights-out-api-agree:
+    agree:
+      spec:    ../../lights-out-api-spec
+      cases:   ../../lights-out-holdouts/api/cases
+      answers: ../../lights-out-holdouts/api/answers
+      format:  ../../lights-out-holdouts/api/cases/answer.schema.json
+      readers: [{model: claude-sonnet-5-5}, {model: claude-opus-5-5}]
+      scenarios:
+        template: ../../lights-out-holdouts/api/cases/scenarios.yaml
+        holdouts: ../../lights-out-holdouts/api/holdouts
+      explain:   {model: claude-sonnet-5-5, usd: 0.50}
+      recheck:   {model: claude-sonnet-5-5, usd: 0.60}
+      relook:    {max: 10}
+    credential: {kind: subscription, file: ~/.config/airlock/claude-token}
+    budgets:    {ticket_usd: 4.00, stage_minutes: 45, cap: meter, hard_usd: 8.00}
   lights-out:
     repo:       {forge: github, name: floyda/lights-out, base: main, pipelines: gate}   # the project's own checks are in the repair loop
     commit:     {name: airlock worker, email: 2824846+floyda@users.noreply.github.com}
@@ -43,6 +61,7 @@ lanes:
       - scripts/bundle*.mjs                                   # not scripts/check-page.mjs or _typos.toml: tickets have to change
       - images/*                                              #  those when the page gets new rows, links or source titles
       - .githooks/*
+      - src/api/*.test.ts                                     # the API's own tests: a game ticket may not loosen them
     packages:   []                                            # no dependencies: the build downloads nothing
     sabotage:   {model: claude-sonnet-5-5, usd: 0.40, sample: 2}   # breaks two of the ticket's own criteria on purpose, to see whether the
                                                               # hidden tests notice. Report only. Name only new criteria in a gate:
@@ -60,6 +79,39 @@ lanes:
     budgets:    {iterations: 12, ticket_usd: 5.00, stage_minutes: 45, cap: meter, hard_usd: 25.00, auto_raise: true, pipeline_minutes: 15}
                                                               # $5 is what a ticket should cost: near it the owner is told once and the ticket goes on,
                                                               # to $25 at most. Three attempts without progress end it first (airlock-lab PR 163)
+    graph:      gate
+  lights-out-api:
+    repo:       {forge: github, name: floyda/lights-out, base: main, pipelines: gate}
+    commit:     {name: airlock worker, email: 2824846+floyda@users.noreply.github.com}
+    spec:       ../../lights-out-api-spec
+    holdouts:   ../../lights-out-holdouts/api/holdouts
+    build:      {command: "sh check.sh", built_dir: out, max_mb: 50}
+    tickets:    api-tickets
+    images:     {dev: images/dev.Dockerfile, run: images/run.Dockerfile}
+    protected:                                                # as for the game, and the pages, which the API has no part in
+      - check.sh
+      - build.sh
+      - biome.json
+      - tsconfig.json
+      - tsconfig.build.json
+      - package.json
+      - scripts/*
+      - images/*
+      - .githooks/*
+      - game/**
+      - web/**
+      - browser-tests/**
+    packages:   []
+    sabotage:   {model: claude-sonnet-5-5, usd: 0.40, sample: 2}
+    lessons:    {file: lessons.md, model: claude-sonnet-5-5, usd: 0.30}
+    web_search: false
+    quality:
+      guidelines: docs/guidelines.md
+      size:   {files: ["src/api/**"], skip: ["**/*.test.ts"], file_lines: 800}
+      review: {model: claude-opus-5-5, usd: 0.75, whole_every: 5, whole_usd: 1.50}
+    review:     {max_added_lines: 4000}
+    credential: {kind: subscription, file: ~/.config/airlock/claude-token}
+    budgets:    {iterations: 12, ticket_usd: 5.00, stage_minutes: 45, cap: meter, hard_usd: 12.00, auto_raise: true, pipeline_minutes: 15}
     graph:      gate
 graphs:
   gate:   # an attempt that meets every criterion is then tried on the project's own workflow (check.sh on GitHub)
