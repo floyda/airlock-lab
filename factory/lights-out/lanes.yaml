@@ -61,7 +61,7 @@ lanes:
       - scripts/bundle*.mjs                                   # not scripts/check-page.mjs or _typos.toml: tickets have to change
       - images/*                                              #  those when the page gets new rows, links or source titles
       - .githooks/*
-      - src/api/*.test.ts                                     # the API's own tests: a game ticket may not loosen them
+      - src/api/**/*.test.ts                                  # the API's own tests: a game ticket may not loosen them
     packages:   []                                            # no dependencies: the build downloads nothing
     sabotage:   {model: claude-sonnet-5-5, usd: 0.40, sample: 2}   # breaks two of the ticket's own criteria on purpose, to see whether the
                                                               # hidden tests notice. Report only. Name only new criteria in a gate:
