@@ -9,6 +9,8 @@ The operator's side of the third worked example, a management game with the work
   `.airlock/lessons-suggested.md` after a run; the operator takes one over only after reading it.
 - `notify/to-log`: the notify receiver. It appends each event to `notifications.jsonl` here and shows a macOS
   notification with the event's kind and run. It sends nothing off the machine.
+- `running-a-version.md`: what the operator does from a note to a release, in order. Start there when you take
+  this over.
 - `log.md`: the operator's log. Every choice made on Andy's behalf, every cost and every airlock finding.
 - `.airlock/`: the ledger and each run's files, made by airlock, ignored by git.
 
@@ -19,12 +21,13 @@ private repositories on GitHub. The product will be `lights-out`.
 ## Who runs it
 
 An operator, a Claude session, runs every step here. Andy gives ideas and says what he thinks after playing. The
-operator's limits, set by Andy on 13 December:
+operator's limits:
 
-- $50 a day and $300 a week for this game, inside the meter's $100 a day; $5 a ticket and $50 an agreement run,
-  which since 28 December holds every chunk of every draft (one lane where there were twelve). The operator may let
-  a run go on to $65 when that will finish it (step 7 below). Andy raised the
-  day to $100 on 17 December, to $150 for 18 December only, and the week of 14 December to $500.
+- **Each version has a sum of its own**, which Andy allows on a card before its paid run, with the sum at which the
+  operator stops and asks (`running-a-version.md`). A yes covers one version. The first limits, $50 a day and $300 a
+  week, were raised many times in December: `log.md` has each.
+- The limits of one run are in `lanes.yaml`: $50 an agreement run, which holds every chunk of every draft, and $65 when
+  that will finish it (step 7 below); $5 a ticket, which may go on by itself to $25.
 - The subscription token. One run at a time on the machine, and the parcel demo's runs go first.
 - The operator settles what the specification means and merges product pull requests that pass, and logs each
   choice in `log.md`. It never changes airlock: a finding goes to Andy.
